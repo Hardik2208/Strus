@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import {
-  BrowserRouter,
+  HashRouter,
   Route,
   Routes,
 } from "react-router-dom";
@@ -26,7 +26,7 @@ export default function App() {
   }, []);
 
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
         <Route element={<AdminPublicRoute />}>
           <Route path="/login" element={<AdminLoginPage />} />
@@ -71,6 +71,6 @@ export default function App() {
 
         <Route path="*" element={<AdminNotFoundPage />} />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
