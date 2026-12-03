@@ -1,0 +1,162 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend quality gates
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: strus_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      postgres-shadow:
+        image: postgres:16
+        env:
+          POSTGRES_DB: strus_shadow
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    defaults:
+      run:
+        working-directory: strus-backend
+
+    env:
+      NODE_ENV: test
+      HOST: 0.0.0.0
+      PORT: "3000"
+      APP_NAME: Strus
+      APP_URL: http://localhost:3000
+      API_PREFIX: /api/v1
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/strus_test?schema=public
+      SHADOW_DATABASE_URL: postgresql://postgres:postgres@localhost:5433/strus_shadow?schema=public
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci-only-access-secret-at-least-thirty-two-characters
+      JWT_REFRESH_SECRET: ci-only-refresh-secret-at-least-thirty-two-characters
+      JWT_ACCESS_EXPIRES_IN: 15m
+      JWT_REFRESH_EXPIRES_IN: 30d
+      JWT_RESET_SECRET: ci-only-reset-secret-at-least-thirty-two-characters
+      GOOGLE_CLIENT_ID: ci-google-client-id
+      GOOGLE_CLIENT_SECRET: ci-google-client-secret
+      GOOGLE_CALLBACK_URL: http://localhost:3000/api/v1/auth/google/callback
+      SMTP_HOST: localhost
+      SMTP_PORT: "1025"
+      SMTP_USER: ci-smtp-user
+      SMTP_PASS: ci-smtp-password
+      SMTP_FROM: Strus CI <no-reply@example.com>
+      EMAIL_VERIFICATION_OTP_EXPIRY_MINUTES: "10"
+      BCRYPT_ROUNDS: "10"
+      COOKIE_SECRET: ci-only-cookie-secret-at-least-thirty-two-characters
+      FRONTEND_URL: http://localhost:5173
+      CLOUDINARY_CLOUD_NAME: ci-cloudinary-cloud
+      CLOUDINARY_API_KEY: ci-cloudinary-key
+      CLOUDINARY_API_SECRET: ci-cloudinary-secret
+      CLOUDINARY_AUTH_TOKEN_KEY: "0123456789abcdef0123456789abcdef"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: strus-backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npm run db:generate
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Apply migrations to a clean database
+        run: npx prisma migrate deploy
+
+      - name: Verify migrations match the Prisma schema
+        run: npx prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --exit-code
+
+      - name: Database integration tests
+        run: STRUS_DB_INTEGRATION=1 npx tsx --test tests/outbox-integration.test.ts
+
+      - name: Socket pub/sub integration test
+        run: STRUS_DB_INTEGRATION=1 npx tsx --test tests/socket-pubsub-integration.test.ts
+
+  frontend:
+    name: Frontend quality gates
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: strus-frontend
+
+    env:
+      VITE_API_BASE_URL: http://localhost:3000/api/v1
+      VITE_GOOGLE_CLIENT_ID: ci-google-client-id
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: strus-frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck and build
+        run: npm run build
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test

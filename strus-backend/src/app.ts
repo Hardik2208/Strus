@@ -1,7 +1,10 @@
 import express from "express";
 
+import { env } from "./core/config/env.js";
+
 import {
   helmetMiddleware,
+  permissionsPolicyMiddleware,
   corsMiddleware,
   compressionMiddleware,
 } from "./core/plugins/index.js";
@@ -27,36 +30,48 @@ import { eventRoutes } from "./modules/event/index.js";
 import { negotiationRoutes } from "./modules/negotiation/index.js";
 import { disputeRoutes } from "./modules/dispute/index.js";
 import { actionRequestRoutes } from "./modules/action-request/index.js";
+import { adminRoutes } from "./modules/admin/index.js";
 
 const app = express();
 
 app.use(helmetMiddleware);
 
+app.use(permissionsPolicyMiddleware);
+
 app.use(corsMiddleware);
 
 app.use(compressionMiddleware);
 
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
 
-app.use(express.urlencoded({ extended: true }));
+app.use(
+  express.urlencoded({
+    extended: true,
+    limit: "100kb",
+  })
+);
 
 app.use(requestIdMiddleware);
 
 app.use(requestLoggerMiddleware);
 
-app.use("/api/v1", healthRoutes);
-app.use("/api/v1/auth", authRoutes);
-app.use("/api/v1/users", userRoutes);
-app.use("/api/v1/workspaces", workspaceRoutes);
-app.use("/api/v1/project", projectRoutes);
-app.use("/api/v1/agreement", agreementRoutes);
-app.use("/api/v1/execution", executionRoutes);
-app.use("/api/v1/dashboard", dashboardRoutes);
-app.use("/api/v1/communication", communicationRoutes);
-app.use("/api/v1/events", eventRoutes);
-app.use("/api/v1/negotiation", negotiationRoutes);
-app.use("/api/v1/disputes", disputeRoutes);
-app.use("/api/v1/action-requests", actionRequestRoutes);
+const apiPrefix = env.API_PREFIX;
+
+// Health endpoints live under ${API_PREFIX}/health: /, /live and /ready.
+app.use(`${apiPrefix}/health`, healthRoutes);
+app.use(`${apiPrefix}/auth`, authRoutes);
+app.use(`${apiPrefix}/users`, userRoutes);
+app.use(`${apiPrefix}/workspaces`, workspaceRoutes);
+app.use(`${apiPrefix}/project`, projectRoutes);
+app.use(`${apiPrefix}/agreement`, agreementRoutes);
+app.use(`${apiPrefix}/execution`, executionRoutes);
+app.use(`${apiPrefix}/dashboard`, dashboardRoutes);
+app.use(`${apiPrefix}/communication`, communicationRoutes);
+app.use(`${apiPrefix}/events`, eventRoutes);
+app.use(`${apiPrefix}/negotiation`, negotiationRoutes);
+app.use(`${apiPrefix}/disputes`, disputeRoutes);
+app.use(`${apiPrefix}/action-requests`, actionRequestRoutes);
+app.use(`${apiPrefix}/admin`, adminRoutes);
 
 app.use(notFoundMiddleware);
 

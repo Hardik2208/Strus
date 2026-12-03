@@ -1,4 +1,5 @@
 import { redis } from "../../../core/cache/redis.js";
+import { safeJsonGet } from "../../../core/cache/safe-json-get.js";
 
 import type {
   DisputeListResponse,
@@ -49,22 +50,9 @@ export class DisputeCache {
     DisputeListResponse | null
   > {
 
-    const cached =
-      await redis.get(
-        this.key(
-          milestoneId,
-          page,
-          limit
-        )
-      );
-
-    if (!cached) {
-      return null;
-    }
-
-    return JSON.parse(
-      cached
-    ) as DisputeListResponse;
+    return safeJsonGet<DisputeListResponse>(
+      this.key(milestoneId, page, limit)
+    );
 
   }
 
@@ -108,10 +96,26 @@ export class DisputeCache {
     const pattern =
       `disputes:${milestoneId}:*`;
 
-    const keys =
-      await redis.keys(
-        pattern
-      );
+    const keys: string[] =
+      [];
+
+    for await (
+      const key of redis.scanIterator({
+        MATCH: pattern,
+      })
+    ) {
+      if (
+        Array.isArray(key)
+      ) {
+        keys.push(
+          ...key
+        );
+      } else {
+        keys.push(
+          key
+        );
+      }
+    }
 
     if (
       keys.length > 0
@@ -131,10 +135,31 @@ export class DisputeCache {
 
   static async invalidateAll(): Promise<void> {
 
-    const keys =
-      await redis.keys(
-        "disputes:*"
-      );
+    const keys: string[] =
+      [];
+
+    for (const pattern of [
+      "disputes:*",
+      "dispute:*",
+    ]) {
+      for await (
+        const key of redis.scanIterator({
+          MATCH: pattern,
+        })
+      ) {
+        if (
+          Array.isArray(key)
+        ) {
+          keys.push(
+            ...key
+          );
+        } else {
+          keys.push(
+            key
+          );
+        }
+      }
+    }
 
     if (
       keys.length > 0
@@ -176,20 +201,9 @@ export class DisputeCache {
     DisputeResponse | null
   > {
 
-    const cached =
-      await redis.get(
-        this.disputeKey(
-          disputeId
-        )
-      );
-
-    if (!cached) {
-      return null;
-    }
-
-    return JSON.parse(
-      cached
-    ) as DisputeResponse;
+    return safeJsonGet<DisputeResponse>(
+      this.disputeKey(disputeId)
+    );
 
   }
 

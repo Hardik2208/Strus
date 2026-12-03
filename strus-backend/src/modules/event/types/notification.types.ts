@@ -57,6 +57,8 @@ export enum NotificationJobType {
 
   MILESTONE_COMPLETED = "MILESTONE_COMPLETED",
 
+  MILESTONE_REJECTED = "MILESTONE_REJECTED",
+
 // ======================================================
 // Negotiation
 // ======================================================
@@ -349,6 +351,13 @@ export interface MilestoneCompletedPayload {
   agreementParticipantId: string;
 }
 
+export interface MilestoneRejectedPayload {
+  createdById: string;
+  projectId: string;
+  milestoneId: string;
+  agreementParticipantId: string;
+}
+
 export interface SubmissionCreatedPayload {
   createdById: string;
   projectId: string;
@@ -570,6 +579,9 @@ export interface NotificationPayloadMap {
 [NotificationJobType.MILESTONE_COMPLETED]:
   MilestoneCompletedPayload;
 
+[NotificationJobType.MILESTONE_REJECTED]:
+  MilestoneRejectedPayload;
+
 // ======================================================
 // Negotiation
 // ======================================================
@@ -750,6 +762,10 @@ export type NotificationJob =
   | {
       type: NotificationJobType.MILESTONE_COMPLETED;
       payload: MilestoneCompletedPayload;
+    }
+  | {
+      type: NotificationJobType.MILESTONE_REJECTED;
+      payload: MilestoneRejectedPayload;
     }
     
     // ======================================================

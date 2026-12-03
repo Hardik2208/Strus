@@ -1,9 +1,12 @@
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 
+import { UserStatus } from "../../../generated/prisma/enums.js";
+
 import { AuthRepository } from "../repositories/auth.repository.js";
 
 import { PasswordUtil } from "../utils/password.util.js";
+import { passwordHashForTimingVerification } from "../utils/timing-safe-password.js";
 
 import { SessionService } from "./session.service.js";
 
@@ -30,37 +33,37 @@ export class LoginService {
         email
       );
 
-    if (!user) {
-      throw new AppError(
-        "Invalid email or password.",
-        401,
-        ErrorCode.INVALID_CREDENTIALS
-      );
-    }
-
-    if (!user.passwordHash) {
-      throw new AppError(
-        "This account doesn't have a password. Continue with Google or create one using Forgot Password.",
-        401,
-        ErrorCode.PASSWORD_NOT_SET
-      );
-    }
-
-    // ------------------------------------------
-    // Verify Password
-    // ------------------------------------------
-
+    // Always run one bcrypt comparison. Missing accounts and accounts without
+    // a password otherwise return before the hash work and reveal themselves
+    // through response timing. The error responses below are unchanged.
     const valid =
       await PasswordUtil.verify(
         data.password,
-        user.passwordHash
+        passwordHashForTimingVerification(
+          user
+        )
       );
 
-    if (!valid) {
+    if (
+      !user ||
+      !user.passwordHash ||
+      !valid
+    ) {
       throw new AppError(
         "Invalid email or password.",
         401,
         ErrorCode.INVALID_CREDENTIALS
+      );
+    }
+
+    if (
+      user.status !== UserStatus.ACTIVE ||
+      user.deletedAt
+    ) {
+      throw new AppError(
+        "Account is inactive.",
+        403,
+        ErrorCode.FORBIDDEN
       );
     }
 

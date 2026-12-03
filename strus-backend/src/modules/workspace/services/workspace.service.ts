@@ -13,6 +13,7 @@ import type { UpdateWorkspaceDto } from "../dtos/update-workspace.dto.js";
 import { WorkspaceValidator } from "../validators/workspace.validator.js";
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
+import { isPrismaUniqueConstraintError } from "../../../core/errors/prisma-error.js";
 import type { WorkspaceResponse } from "../interfaces/workspace-response.interface.js";
 import type { MemberListResponse } from "../interfaces/member-list-response.interface.js";
 import type { MemberSearchQueryDto } from "../dtos/member-search-query.dto.js";
@@ -30,6 +31,7 @@ import { WorkspaceAuditRepository } from "../repositories/workspace-audit.reposi
 import { AuditAction } from "../../../generated/prisma/enums.js";
 import { ConversationService } from "../../communication/services/conversation.service.js";
 import { ConversationParticipantRepository } from "../../communication/repositories/conversation-participant.repository.js";
+import { canListWorkspaceInvitations } from "../utils/invitation-access.js";
 
 export class WorkspaceService {
 
@@ -44,7 +46,17 @@ export class WorkspaceService {
         ? `${input.firstName} ${input.lastName}'s Workspace`
         : "Personal Workspace";
 
-    const slug = WorkspaceSlugUtil.generate(input.username);
+    const baseSlug =
+      WorkspaceSlugUtil.generate(input.username) ||
+      "workspace";
+
+    let slug = baseSlug;
+
+    while (
+      await WorkspaceRepository.slugExists(slug, tx)
+    ) {
+      slug = `${baseSlug}-${crypto.randomUUID().slice(0, 8)}`;
+    }
 
     const workspace = await WorkspaceRepository.createWorkspace(tx, {
       ownerId: input.userId,
@@ -156,6 +168,27 @@ static async getWorkspace(
     membership.workspace,
     membership.role
   );
+}
+
+static async getWorkspaceRole(
+  workspaceId: string,
+  userId: string
+): Promise<WorkspaceRole> {
+  const membership =
+    await WorkspaceRepository.findById(
+      workspaceId,
+      userId
+    );
+
+  if (!membership) {
+    throw new AppError(
+      "Workspace not found.",
+      404,
+      ErrorCode.WORKSPACE_NOT_FOUND
+    );
+  }
+
+  return membership.role;
 }
 
 static async updateWorkspace(
@@ -296,6 +329,32 @@ static async deleteWorkspace(
       "Only the workspace owner can delete the workspace.",
       403,
       ErrorCode.INSUFFICIENT_PERMISSIONS
+    );
+  }
+
+  // Projects reference workspaces with RESTRICT. Confirm the dependent rows
+  // on the same transaction as the delete and surface them as a controlled
+  // 409 instead of letting the database raise a raw FK error.
+  const dependencies =
+    await WorkspaceRepository.findDeletionDependencies(
+      workspaceId,
+      tx
+    );
+
+  if (dependencies.count > 0) {
+    throw new AppError(
+      `Workspace has ${dependencies.count} dependent project(s). Delete or move them before deleting the workspace.`,
+      409,
+      ErrorCode.WORKSPACE_HAS_DEPENDENCIES,
+      true,
+      {
+        workspaceId,
+        projectCount: dependencies.count,
+        projects: dependencies.projects,
+        truncated:
+          dependencies.count >
+          dependencies.projects.length,
+      }
     );
   }
 
@@ -601,7 +660,8 @@ if (!user) {
 const existingMember =
   await WorkspaceRepository.findMember(
     workspaceId,
-    user.id
+    user.id,
+    tx
   );
 
 if (existingMember) {
@@ -619,7 +679,8 @@ if (existingMember) {
   const existingInvitation =
     await WorkspaceRepository.findPendingInvitation(
   workspaceId,
-  user.id
+  user.id,
+  tx
 );
 
   if (existingInvitation) {
@@ -645,16 +706,34 @@ if (existingMember) {
   // Create
   // ------------------------------------------
 
-  const invitation =
-    await WorkspaceRepository.createInvitation(
-  tx,
-  {
-    workspaceId,
-    invitedByUserId: ownerId,
-    invitedUserId: user.id,
-    expiresAt,
+  let invitation: Awaited<
+    ReturnType<typeof WorkspaceRepository.createInvitation>
+  >;
+
+  try {
+    invitation =
+      await WorkspaceRepository.createInvitation(
+        tx,
+        {
+          workspaceId,
+          invitedByUserId: ownerId,
+          invitedUserId: user.id,
+          expiresAt,
+        }
+      );
+  } catch (error) {
+    // The duplicate pre-check is transactional; the partial unique index
+    // still decides concurrent requests.
+    if (isPrismaUniqueConstraintError(error)) {
+      throw new AppError(
+        "Invitation already exists.",
+        409,
+        ErrorCode.INVITATION_ALREADY_EXISTS
+      );
+    }
+
+    throw error;
   }
-);
 
 await WorkspaceAuditRepository.create(tx, {
   workspaceId,
@@ -689,6 +768,15 @@ static async getWorkspaceInvitations(
       "Workspace not found.",
       404,
       ErrorCode.WORKSPACE_NOT_FOUND
+    );
+  }
+
+  // Documented workspace rule: only the OWNER may list invitations.
+  if (!canListWorkspaceInvitations(membership.role)) {
+    throw new AppError(
+      "Only the workspace owner can view invitations.",
+      403,
+      ErrorCode.INSUFFICIENT_PERMISSIONS
     );
   }
 
@@ -735,10 +823,12 @@ static async acceptInvitation(
   userId: string
 ): Promise<{
   workspaceId: string;
+  expired?: boolean;
 }> {
   const invitation =
     await WorkspaceRepository.findInvitationById(
-      invitationId
+      invitationId,
+      tx
     );
 
   if (!invitation) {
@@ -746,6 +836,17 @@ static async acceptInvitation(
       "Invitation not found.",
       404,
       ErrorCode.INVITATION_NOT_FOUND
+    );
+  }
+
+  if (
+    invitation.invitedUserId !==
+    userId
+  ) {
+    throw new AppError(
+      "You are not the recipient of this invitation.",
+      403,
+      ErrorCode.INSUFFICIENT_PERMISSIONS
     );
   }
 
@@ -769,17 +870,17 @@ static async acceptInvitation(
       WorkspaceInvitationStatus.EXPIRED
     );
 
-    throw new AppError(
-      "Invitation has expired.",
-      400,
-      ErrorCode.INVITATION_EXPIRED
-    );
+    return {
+      workspaceId: invitation.workspaceId,
+      expired: true,
+    };
   }
 
   const existingMember =
     await WorkspaceRepository.findAcceptedMember(
       invitation.workspaceId,
-      userId
+      userId,
+      tx
     );
 
   if (existingMember) {
@@ -787,6 +888,25 @@ static async acceptInvitation(
       "Already a workspace member.",
       409,
       ErrorCode.MEMBER_ALREADY_EXISTS
+    );
+  }
+
+  // ------------------------------------------
+  // Claim Pending Invitation
+  // ------------------------------------------
+
+  const claimed =
+    await WorkspaceRepository.claimPendingInvitation(
+      tx,
+      invitation.id,
+      WorkspaceInvitationStatus.ACCEPTED
+    );
+
+  if (claimed !== 1) {
+    throw new AppError(
+      "Invitation is no longer valid.",
+      409,
+      ErrorCode.CONFLICT
     );
   }
 
@@ -801,16 +921,6 @@ static async acceptInvitation(
       userId,
       role: WorkspaceRole.MEMBER,
     }
-  );
-
-  // ------------------------------------------
-  // Mark Invitation Accepted
-  // ------------------------------------------
-
-  await WorkspaceRepository.updateInvitationStatus(
-    tx,
-    invitation.id,
-    WorkspaceInvitationStatus.ACCEPTED
   );
 
   // ------------------------------------------
@@ -864,10 +974,12 @@ static async declineInvitation(
   userId: string
 ): Promise<{
   workspaceId: string;
+  expired?: boolean;
 }> {
   const invitation =
     await WorkspaceRepository.findInvitationById(
-      invitationId
+      invitationId,
+      tx
     );
 
   if (!invitation) {
@@ -875,6 +987,17 @@ static async declineInvitation(
       "Invitation not found.",
       404,
       ErrorCode.INVITATION_NOT_FOUND
+    );
+  }
+
+  if (
+    invitation.invitedUserId !==
+    userId
+  ) {
+    throw new AppError(
+      "You are not the recipient of this invitation.",
+      403,
+      ErrorCode.INSUFFICIENT_PERMISSIONS
     );
   }
 
@@ -898,18 +1021,26 @@ static async declineInvitation(
       WorkspaceInvitationStatus.EXPIRED
     );
 
-    throw new AppError(
-      "Invitation has expired.",
-      400,
-      ErrorCode.INVITATION_EXPIRED
-    );
+    return {
+      workspaceId: invitation.workspaceId,
+      expired: true,
+    };
   }
 
-  await WorkspaceRepository.updateInvitationStatus(
-    tx,
-    invitation.id,
-    WorkspaceInvitationStatus.DECLINED
-  );
+  const claimed =
+    await WorkspaceRepository.claimPendingInvitation(
+      tx,
+      invitation.id,
+      WorkspaceInvitationStatus.DECLINED
+    );
+
+  if (claimed !== 1) {
+    throw new AppError(
+      "Invitation is no longer valid.",
+      409,
+      ErrorCode.CONFLICT
+    );
+  }
 
   await WorkspaceAuditRepository.create(tx, {
     workspaceId: invitation.workspaceId,
@@ -969,7 +1100,8 @@ static async cancelInvitation(
 
   const invitation =
     await WorkspaceRepository.findInvitationById(
-      invitationId
+      invitationId,
+      tx
     );
 
   if (!invitation) {

@@ -16,7 +16,12 @@ export const ProjectDetailPage: React.FC = () => {
   const location = useLocation();
   const { user } = useAuthStore();
 
-  const { data: project, isLoading: isProjectLoading, isError } = useProjectDetail(projectId!);
+  const {
+    data: project,
+    isLoading: isProjectLoading,
+    isError,
+    refetch: refetchProject,
+  } = useProjectDetail(projectId!);
   const { isLoading: isWorkspaceLoading } = useWorkspaceDetail(workspaceId!);
   
   const statusMutation = useUpdateProjectStatus();
@@ -29,7 +34,19 @@ export const ProjectDetailPage: React.FC = () => {
     );
   }
 
-  if (isError || !project) {
+  if (isError) {
+    return (
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: 'var(--space-24)', textAlign: 'center' }}>
+        <h3 style={{ fontSize: 'var(--text-lg)', fontWeight: 600, marginBottom: 'var(--space-8)' }}>Unable to load project.</h3>
+        <div style={{ display: 'flex', gap: 'var(--space-8)', justifyContent: 'center' }}>
+          <Button variant="outline" onClick={() => void refetchProject()}>Retry</Button>
+          <Button variant="outline" onClick={() => navigate(`/workspaces/${workspaceId}`)}>Return to Workspace</Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!project) {
     return (
       <div style={{ maxWidth: '1200px', margin: '0 auto', padding: 'var(--space-24)', textAlign: 'center' }}>
         <h3 style={{ fontSize: 'var(--text-lg)', fontWeight: 600, marginBottom: 'var(--space-8)' }}>Project not found.</h3>

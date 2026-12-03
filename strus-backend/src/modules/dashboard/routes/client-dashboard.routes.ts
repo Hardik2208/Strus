@@ -17,6 +17,12 @@ router.get(
 );
 
 router.get(
+  "/client-dashboard/workspaces",
+  authenticate,
+  ClientDashboardController.getWorkspaces
+);
+
+router.get(
   "/client-dashboard/requires-attention",
   authenticate,
   ClientDashboardController.getRequiresAttention

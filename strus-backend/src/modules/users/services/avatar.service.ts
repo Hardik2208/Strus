@@ -8,6 +8,7 @@ import { CloudinaryService } from "../../../core/storage/cloudinary.service.js";
 import { ProfileCache } from "../cache/profile.cache.js";
 
 import { profileRepository } from "../repositories/profile.repository.js";
+import { logger } from "../../../core/logger/index.js";
 
 import { ProfileMapper } from "../mappers/profile.mapper.js";
 
@@ -44,17 +45,7 @@ export class AvatarService {
     }
 
     // ------------------------------------------
-    // Delete Previous Avatar
-    // ------------------------------------------
-
-    if (profile.avatarPublicId) {
-      await CloudinaryService.delete(
-        profile.avatarPublicId
-      );
-    }
-
-    // ------------------------------------------
-    // Upload New Avatar
+    // Upload New Avatar First
     // ------------------------------------------
 
     const uploaded =
@@ -72,8 +63,10 @@ export class AvatarService {
     // Save
     // ------------------------------------------
 
-    const updated =
-      await prisma.$transaction(
+    let updated;
+
+    try {
+      updated = await prisma.$transaction(
         async (tx) => {
           return profileRepository.updateAvatar(
             tx,
@@ -83,6 +76,24 @@ export class AvatarService {
           );
         }
       );
+    } catch (error) {
+      // The old avatar is still intact. Remove the orphaned upload without
+      // masking the original database failure.
+      await CloudinaryService.delete(
+        uploaded.publicId
+      ).catch((cleanupError) => {
+        logger.error(
+          {
+            err: cleanupError,
+            userId,
+            publicId: uploaded.publicId,
+          },
+          "Failed to clean up an uncommitted avatar upload."
+        );
+      });
+
+      throw error;
+    }
 
     // ------------------------------------------
     // Cache
@@ -91,6 +102,31 @@ export class AvatarService {
     await ProfileCache.invalidate(
       userId
     );
+
+    // ------------------------------------------
+    // Best-Effort Post-Commit Cleanup
+    // ------------------------------------------
+
+    const previousPublicId =
+      profile.avatarPublicId;
+
+    if (
+      previousPublicId &&
+      previousPublicId !== uploaded.publicId
+    ) {
+      await CloudinaryService.delete(
+        previousPublicId
+      ).catch((cleanupError) => {
+        logger.error(
+          {
+            err: cleanupError,
+            userId,
+            publicId: previousPublicId,
+          },
+          "Avatar was replaced in the database but its previous asset could not be deleted."
+        );
+      });
+    }
 
     return ProfileMapper.toAvatarResponse(
       updated

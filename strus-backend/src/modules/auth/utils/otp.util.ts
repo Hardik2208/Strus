@@ -2,9 +2,10 @@ import crypto from "node:crypto";
 
 export class OtpUtil {
   static generate(): string {
-    return Math.floor(
-      100000 + Math.random() * 900000
-    ).toString();
+    return crypto
+      .randomInt(0, 1000000)
+      .toString()
+      .padStart(6, "0");
   }
 
   static hash(otp: string): string {

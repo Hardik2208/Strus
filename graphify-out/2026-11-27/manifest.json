@@ -1,0 +1,4304 @@
+{
+  "docker-compose.prod.yml": {
+    "mtime": 1795715579.200826,
+    "seen": 1795792739.2979681,
+    "ast_hash": "26b761dc6a5199ed769416e951b3ce2a",
+    "semantic_hash": "26b761dc6a5199ed769416e951b3ce2a"
+  },
+  "docker-compose.yml": {
+    "mtime": 1795715585.0184522,
+    "seen": 1795792739.297972,
+    "ast_hash": "67f3b994a8aad4dfb75d55cc552a5425",
+    "semantic_hash": "67f3b994a8aad4dfb75d55cc552a5425"
+  },
+  "strus-backend/package.json": {
+    "mtime": 1795715572.4844668,
+    "seen": 1795792739.297974,
+    "ast_hash": "70b4b53f1759df93c8fec230f6581463",
+    "semantic_hash": "70b4b53f1759df93c8fec230f6581463"
+  },
+  "strus-backend/prisma.config.ts": {
+    "mtime": 1782917596.130192,
+    "seen": 1795792739.297975,
+    "ast_hash": "f6143a6083213d512c0beaa8d98daf63",
+    "semantic_hash": "f6143a6083213d512c0beaa8d98daf63"
+  },
+  "strus-backend/prisma/migrations/20260702091353_init_auth/migration.sql": {
+    "mtime": 1782983633.6070788,
+    "seen": 1795792739.297976,
+    "ast_hash": "911789f654b293bfc1d437e001144cc2",
+    "semantic_hash": "911789f654b293bfc1d437e001144cc2"
+  },
+  "strus-backend/prisma/migrations/20260702111219_verification_code_refactor/migration.sql": {
+    "mtime": 1782990739.2469447,
+    "seen": 1795792739.297976,
+    "ast_hash": "4cf083cffee1678e375779df959805c8",
+    "semantic_hash": "4cf083cffee1678e375779df959805c8"
+  },
+  "strus-backend/prisma/migrations/20260702124025_remove_verification_expiry/migration.sql": {
+    "mtime": 1782996025.5817926,
+    "seen": 1795792739.297977,
+    "ast_hash": "fcc4ce09bfc17b71d2fe5ee779ed11e8",
+    "semantic_hash": "fcc4ce09bfc17b71d2fe5ee779ed11e8"
+  },
+  "strus-backend/prisma/migrations/20260704123041_add_workspace/migration.sql": {
+    "mtime": 1783168241.2509243,
+    "seen": 1795792739.2979782,
+    "ast_hash": "0d1a82187874ff13106ccd7fb894f669",
+    "semantic_hash": "0d1a82187874ff13106ccd7fb894f669"
+  },
+  "strus-backend/prisma/migrations/20261126234000_add_missing_domain_schema/migration.sql": {
+    "mtime": 1795715441.1442497,
+    "seen": 1795792739.2979782,
+    "ast_hash": "8e30d51d27e6428201e08bd4cc22ec69",
+    "semantic_hash": "8e30d51d27e6428201e08bd4cc22ec69"
+  },
+  "strus-backend/src/app.ts": {
+    "mtime": 1787560601.8987992,
+    "seen": 1795792739.2979789,
+    "ast_hash": "00c851cbaafa2bc0a2c26b83c7ebb2ba",
+    "semantic_hash": "00c851cbaafa2bc0a2c26b83c7ebb2ba"
+  },
+  "strus-backend/src/core/cache/index.ts": {
+    "mtime": 1782979845.803196,
+    "seen": 1795792739.2979789,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/core/cache/invalidate-after-commit.ts": {
+    "mtime": 1795716853.496442,
+    "seen": 1795792739.2979798,
+    "ast_hash": "bba61e120d2a067dccf38b27d39b20c3",
+    "semantic_hash": "bba61e120d2a067dccf38b27d39b20c3"
+  },
+  "strus-backend/src/core/cache/redis.ts": {
+    "mtime": 1784900500.759662,
+    "seen": 1795792739.297981,
+    "ast_hash": "e44dc14f2e80c474ae5a579589b61ffb",
+    "semantic_hash": "e44dc14f2e80c474ae5a579589b61ffb"
+  },
+  "strus-backend/src/core/config/env.ts": {
+    "mtime": 1783075763.2647328,
+    "seen": 1795792739.297981,
+    "ast_hash": "e4d63d3243b0f589c522dd8f25b17078",
+    "semantic_hash": "e4d63d3243b0f589c522dd8f25b17078"
+  },
+  "strus-backend/src/core/config/index.ts": {
+    "mtime": 1782979845.802977,
+    "seen": 1795792739.297982,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/core/config/schema.ts": {
+    "mtime": 1783155033.684256,
+    "seen": 1795792739.297982,
+    "ast_hash": "71c48fbe3017879d6f0021e7ce329af6",
+    "semantic_hash": "71c48fbe3017879d6f0021e7ce329af6"
+  },
+  "strus-backend/src/core/database/index.ts": {
+    "mtime": 1782979845.803099,
+    "seen": 1795792739.297983,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/core/database/prisma.ts": {
+    "mtime": 1782984273.6502984,
+    "seen": 1795792739.297983,
+    "ast_hash": "dc31ebc196412e86056c2cec78aded0a",
+    "semantic_hash": "dc31ebc196412e86056c2cec78aded0a"
+  },
+  "strus-backend/src/core/email/mail.service.ts": {
+    "mtime": 1783066089.5514097,
+    "seen": 1795792739.297984,
+    "ast_hash": "11de7743bbc957b44da5f49049fc473a",
+    "semantic_hash": "11de7743bbc957b44da5f49049fc473a"
+  },
+  "strus-backend/src/core/email/mailer.ts": {
+    "mtime": 1783066070.6670756,
+    "seen": 1795792739.297984,
+    "ast_hash": "468bcdc7e1eb7e106d9c16e5631bb843",
+    "semantic_hash": "468bcdc7e1eb7e106d9c16e5631bb843"
+  },
+  "strus-backend/src/core/errors/AppError.ts": {
+    "mtime": 1782981822.423886,
+    "seen": 1795792739.297985,
+    "ast_hash": "9884dce0d558086593068e8c36a7e942",
+    "semantic_hash": "9884dce0d558086593068e8c36a7e942"
+  },
+  "strus-backend/src/core/errors/ErrorCodes.ts": {
+    "mtime": 1785071957.8974354,
+    "seen": 1795792739.297985,
+    "ast_hash": "81fd95889ec8352ad3e208c8dccb8dbb",
+    "semantic_hash": "81fd95889ec8352ad3e208c8dccb8dbb"
+  },
+  "strus-backend/src/core/errors/ErrorFactory.ts": {
+    "mtime": 1783144795.6071732,
+    "seen": 1795792739.297986,
+    "ast_hash": "60dea9bda0004c7e88a3eaa31ee9cf92",
+    "semantic_hash": "60dea9bda0004c7e88a3eaa31ee9cf92"
+  },
+  "strus-backend/src/core/errors/conflict.error.ts": {
+    "mtime": 1782985007.2405431,
+    "seen": 1795792739.297986,
+    "ast_hash": "397a99c50baa0c064475fa8539dd6e05",
+    "semantic_hash": "397a99c50baa0c064475fa8539dd6e05"
+  },
+  "strus-backend/src/core/errors/index.ts": {
+    "mtime": 1782981810.4200351,
+    "seen": 1795792739.297987,
+    "ast_hash": "0429a358811f20a67058520839fd5b25",
+    "semantic_hash": "0429a358811f20a67058520839fd5b25"
+  },
+  "strus-backend/src/core/logger/index.ts": {
+    "mtime": 1782982768.9835413,
+    "seen": 1795792739.297987,
+    "ast_hash": "72f79bfac99df7bbc18f1522446530bb",
+    "semantic_hash": "72f79bfac99df7bbc18f1522446530bb"
+  },
+  "strus-backend/src/core/logger/logger.ts": {
+    "mtime": 1782982460.53723,
+    "seen": 1795792739.2979882,
+    "ast_hash": "1f2bd8f32ddffac3f904a7cf0e50da77",
+    "semantic_hash": "1f2bd8f32ddffac3f904a7cf0e50da77"
+  },
+  "strus-backend/src/core/logger/transport.ts": {
+    "mtime": 1782979845.803298,
+    "seen": 1795792739.2979882,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/core/middleware/error.middleware.ts": {
+    "mtime": 1783155583.0505946,
+    "seen": 1795792739.2979891,
+    "ast_hash": "7706f9224986450a30935c07e610a346",
+    "semantic_hash": "7706f9224986450a30935c07e610a346"
+  },
+  "strus-backend/src/core/middleware/index.ts": {
+    "mtime": 1782982813.0665684,
+    "seen": 1795792739.2979891,
+    "ast_hash": "8adad43218a2bccc9103c7967262f84f",
+    "semantic_hash": "8adad43218a2bccc9103c7967262f84f"
+  },
+  "strus-backend/src/core/middleware/notFound.middleware.ts": {
+    "mtime": 1782982417.2033746,
+    "seen": 1795792739.2979898,
+    "ast_hash": "8851ea7d526c3412b80b64632cf114e7",
+    "semantic_hash": "8851ea7d526c3412b80b64632cf114e7"
+  },
+  "strus-backend/src/core/middleware/requestId.middleware.ts": {
+    "mtime": 1782982377.02915,
+    "seen": 1795792739.2979898,
+    "ast_hash": "6076ac8d7e8a6fc51003bb7b6eafacbf",
+    "semantic_hash": "6076ac8d7e8a6fc51003bb7b6eafacbf"
+  },
+  "strus-backend/src/core/middleware/requestLogger.middleware.ts": {
+    "mtime": 1782982460.9256475,
+    "seen": 1795792739.2979908,
+    "ast_hash": "c96bb98b21b43584beef59ffbb55ccc3",
+    "semantic_hash": "c96bb98b21b43584beef59ffbb55ccc3"
+  },
+  "strus-backend/src/core/middleware/upload-avatar.middleware.ts": {
+    "mtime": 1783155591.5819173,
+    "seen": 1795792739.2979908,
+    "ast_hash": "1ce0f32693229a8a1e8a55d6330e385f",
+    "semantic_hash": "1ce0f32693229a8a1e8a55d6330e385f"
+  },
+  "strus-backend/src/core/plugins/compression.ts": {
+    "mtime": 1782982562.294985,
+    "seen": 1795792739.297992,
+    "ast_hash": "eb39ba73521aab77d21be7045332f17c",
+    "semantic_hash": "eb39ba73521aab77d21be7045332f17c"
+  },
+  "strus-backend/src/core/plugins/cors.ts": {
+    "mtime": 1782982557.7897246,
+    "seen": 1795792739.297992,
+    "ast_hash": "e21389540966732b3b41c9106ec4261d",
+    "semantic_hash": "e21389540966732b3b41c9106ec4261d"
+  },
+  "strus-backend/src/core/plugins/helmet.ts": {
+    "mtime": 1782982552.3286946,
+    "seen": 1795792739.297993,
+    "ast_hash": "7777384435085f452dc411c7a1605413",
+    "semantic_hash": "7777384435085f452dc411c7a1605413"
+  },
+  "strus-backend/src/core/plugins/index.ts": {
+    "mtime": 1782982567.3133519,
+    "seen": 1795792739.297993,
+    "ast_hash": "23b3e186cceb4d3cfcdca1dce8f81713",
+    "semantic_hash": "23b3e186cceb4d3cfcdca1dce8f81713"
+  },
+  "strus-backend/src/core/plugins/rateLimit.ts": {
+    "mtime": 1782979845.803966,
+    "seen": 1795792739.297994,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/core/queues/bull.ts": {
+    "mtime": 1785075053.3538241,
+    "seen": 1795792739.297994,
+    "ast_hash": "6dc58882799c74fb9e13f717806e6dc1",
+    "semantic_hash": "6dc58882799c74fb9e13f717806e6dc1"
+  },
+  "strus-backend/src/core/queues/index.ts": {
+    "mtime": 1785075641.2382214,
+    "seen": 1795792739.297995,
+    "ast_hash": "9ee0aaa9b2ea75141681eb646a032e01",
+    "semantic_hash": "9ee0aaa9b2ea75141681eb646a032e01"
+  },
+  "strus-backend/src/core/queues/queue.constants.ts": {
+    "mtime": 1785085979.5455332,
+    "seen": 1795792739.297995,
+    "ast_hash": "8a7e247ddefb96c2739d9c185142598f",
+    "semantic_hash": "8a7e247ddefb96c2739d9c185142598f"
+  },
+  "strus-backend/src/core/queues/queue.service.ts": {
+    "mtime": 1785956020.9298377,
+    "seen": 1795792739.297996,
+    "ast_hash": "1d63a8168d9a1b2863c795b7f2a5719a",
+    "semantic_hash": "1d63a8168d9a1b2863c795b7f2a5719a"
+  },
+  "strus-backend/src/core/queues/queue.types.ts": {
+    "mtime": 1785956020.929835,
+    "seen": 1795792739.297997,
+    "ast_hash": "eb253740daec04a53953ecc3a1915920",
+    "semantic_hash": "eb253740daec04a53953ecc3a1915920"
+  },
+  "strus-backend/src/core/queues/queues/event.queue.ts": {
+    "mtime": 1785082346.0015926,
+    "seen": 1795792739.297997,
+    "ast_hash": "6b0b5289700b670f278c97c9db6cddf6",
+    "semantic_hash": "6b0b5289700b670f278c97c9db6cddf6"
+  },
+  "strus-backend/src/core/queues/workers/event.worker.ts": {
+    "mtime": 1785956020.9298184,
+    "seen": 1795792739.2979982,
+    "ast_hash": "1e144ac46f5c2cccbde6583573b0fef3",
+    "semantic_hash": "1e144ac46f5c2cccbde6583573b0fef3"
+  },
+  "strus-backend/src/core/rate-limit/rate-limit.config.ts": {
+    "mtime": 1795712283.287892,
+    "seen": 1795792739.2979982,
+    "ast_hash": "067fe0f0825ea24f6cecc6c0c90180b7",
+    "semantic_hash": "067fe0f0825ea24f6cecc6c0c90180b7"
+  },
+  "strus-backend/src/core/rate-limit/rate-limit.middleware.ts": {
+    "mtime": 1795712375.5258908,
+    "seen": 1795792739.2979991,
+    "ast_hash": "b68a1f9839ea52b4953ea36b6f0d37c8",
+    "semantic_hash": "b68a1f9839ea52b4953ea36b6f0d37c8"
+  },
+  "strus-backend/src/core/rate-limit/rate-limit.service.ts": {
+    "mtime": 1784900596.0515606,
+    "seen": 1795792739.2979991,
+    "ast_hash": "965ef283f9467b63ae322ccb15697a45",
+    "semantic_hash": "965ef283f9467b63ae322ccb15697a45"
+  },
+  "strus-backend/src/core/rate-limit/socket-rate-limit.ts": {
+    "mtime": 1784900008.6199882,
+    "seen": 1795792739.2979999,
+    "ast_hash": "c6d753b3c929c2fb7a950e12f6115e9a",
+    "semantic_hash": "c6d753b3c929c2fb7a950e12f6115e9a"
+  },
+  "strus-backend/src/core/socket/communication.socket.ts": {
+    "mtime": 1785956020.9298592,
+    "seen": 1795792739.2979999,
+    "ast_hash": "5080f107dd1947d147f374d750c8f670",
+    "semantic_hash": "5080f107dd1947d147f374d750c8f670"
+  },
+  "strus-backend/src/core/socket/negotiation.socket.ts": {
+    "mtime": 1786186018.6350095,
+    "seen": 1795792739.2980008,
+    "ast_hash": "6843b65cd051641501dec04ffabae88d",
+    "semantic_hash": "6843b65cd051641501dec04ffabae88d"
+  },
+  "strus-backend/src/core/socket/socket-auth.ts": {
+    "mtime": 1795712409.5422387,
+    "seen": 1795792739.2980008,
+    "ast_hash": "4681dac997d3be96a07f69bb9e7982af",
+    "semantic_hash": "4681dac997d3be96a07f69bb9e7982af"
+  },
+  "strus-backend/src/core/socket/socket-events.ts": {
+    "mtime": 1793804021.536044,
+    "seen": 1795792739.298002,
+    "ast_hash": "45ee02253a360a7b674a287fd2ab5548",
+    "semantic_hash": "45ee02253a360a7b674a287fd2ab5548"
+  },
+  "strus-backend/src/core/socket/socket.ts": {
+    "mtime": 1785956020.9298136,
+    "seen": 1795792739.298002,
+    "ast_hash": "70c5e5b3ce2958c5bcc308a2dd6bbd2b",
+    "semantic_hash": "70c5e5b3ce2958c5bcc308a2dd6bbd2b"
+  },
+  "strus-backend/src/core/socket/submission-review.socket.ts": {
+    "mtime": 1783871123.716568,
+    "seen": 1795792739.298003,
+    "ast_hash": "b18a075b9c6a4d99e55bd42f935c540b",
+    "semantic_hash": "b18a075b9c6a4d99e55bd42f935c540b"
+  },
+  "strus-backend/src/core/storage/cloudinary.service.ts": {
+    "mtime": 1784652944.8085368,
+    "seen": 1795792739.298003,
+    "ast_hash": "e11b858de5cdb3a5a06724c669460c42",
+    "semantic_hash": "e11b858de5cdb3a5a06724c669460c42"
+  },
+  "strus-backend/src/core/storage/cloudinary.ts": {
+    "mtime": 1783154513.3944335,
+    "seen": 1795792739.298004,
+    "ast_hash": "152406c70ba0c83d2e1e207f7422bb4a",
+    "semantic_hash": "152406c70ba0c83d2e1e207f7422bb4a"
+  },
+  "strus-backend/src/core/utils/token.util.ts": {
+    "mtime": 1782989540.0830264,
+    "seen": 1795792739.298004,
+    "ast_hash": "e64523d343cc07f195d7ad6fe5fc45d4",
+    "semantic_hash": "e64523d343cc07f195d7ad6fe5fc45d4"
+  },
+  "strus-backend/src/core/validation/index.ts": {
+    "mtime": 1782979845.804093,
+    "seen": 1795792739.298005,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/core/validation/validate.ts": {
+    "mtime": 1782979845.804053,
+    "seen": 1795792739.298005,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/action-request/cache/action-request.cache.ts": {
+    "mtime": 1786209825.878385,
+    "seen": 1795792739.298006,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/action-request/controllers/action-request.controller.ts": {
+    "mtime": 1787305623.4612525,
+    "seen": 1795792739.298006,
+    "ast_hash": "a532db96b096543957ed6d2f42360514",
+    "semantic_hash": "a532db96b096543957ed6d2f42360514"
+  },
+  "strus-backend/src/modules/action-request/dtos/respond-action-request.dto.ts": {
+    "mtime": 1787150689.0186775,
+    "seen": 1795792739.298007,
+    "ast_hash": "066661d880ef8d0bf1468e416564e3eb",
+    "semantic_hash": "066661d880ef8d0bf1468e416564e3eb"
+  },
+  "strus-backend/src/modules/action-request/index.ts": {
+    "mtime": 1787154336.0652966,
+    "seen": 1795792739.298007,
+    "ast_hash": "1a4671d0222f8b4ddf0bc2c7ee2d21e4",
+    "semantic_hash": "1a4671d0222f8b4ddf0bc2c7ee2d21e4"
+  },
+  "strus-backend/src/modules/action-request/mappers/action-request.mapper.ts": {
+    "mtime": 1786209825.878399,
+    "seen": 1795792739.298008,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/action-request/repositories/action-request-participant.repository.ts": {
+    "mtime": 1795716810.4580889,
+    "seen": 1795792739.298008,
+    "ast_hash": "d161a9131dd03bdbc6af79592da00ad2",
+    "semantic_hash": "d161a9131dd03bdbc6af79592da00ad2"
+  },
+  "strus-backend/src/modules/action-request/repositories/action-request.repository.ts": {
+    "mtime": 1787150565.3394306,
+    "seen": 1795792739.2980092,
+    "ast_hash": "8d5db19ffdcbc61ee65f2e835dad847f",
+    "semantic_hash": "8d5db19ffdcbc61ee65f2e835dad847f"
+  },
+  "strus-backend/src/modules/action-request/routes/action-request.routes.ts": {
+    "mtime": 1787154327.4865375,
+    "seen": 1795792739.2980092,
+    "ast_hash": "99e04443d51ae61055d7c5c5935c0c6c",
+    "semantic_hash": "99e04443d51ae61055d7c5c5935c0c6c"
+  },
+  "strus-backend/src/modules/action-request/services/action-request.service.ts": {
+    "mtime": 1795716816.9564474,
+    "seen": 1795792739.29801,
+    "ast_hash": "308a75559298d5fb1186448ccc8490f0",
+    "semantic_hash": "308a75559298d5fb1186448ccc8490f0"
+  },
+  "strus-backend/src/modules/action-request/services/dispute-continuation.service.ts": {
+    "mtime": 1786209825.878323,
+    "seen": 1795792739.29801,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/action-request/services/negotiation-continuation.service.ts": {
+    "mtime": 1786209825.878306,
+    "seen": 1795792739.2980108,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/action-request/types/action-request.types.ts": {
+    "mtime": 1787148490.8684256,
+    "seen": 1795792739.2980108,
+    "ast_hash": "f8efbe526e492cd394e1366cd668d29b",
+    "semantic_hash": "f8efbe526e492cd394e1366cd668d29b"
+  },
+  "strus-backend/src/modules/agreement/cache/agreement-audit.cache.ts": {
+    "mtime": 1785956020.9299753,
+    "seen": 1795792739.298012,
+    "ast_hash": "964384402f135bb9af967580be63e6ea",
+    "semantic_hash": "964384402f135bb9af967580be63e6ea"
+  },
+  "strus-backend/src/modules/agreement/cache/agreement-participant.cache.ts": {
+    "mtime": 1785956020.9299304,
+    "seen": 1795792739.298012,
+    "ast_hash": "7dbb7ad0e9e292ee27ba353d3e55cf2c",
+    "semantic_hash": "7dbb7ad0e9e292ee27ba353d3e55cf2c"
+  },
+  "strus-backend/src/modules/agreement/cache/agreement.cache.ts": {
+    "mtime": 1785956020.9299376,
+    "seen": 1795792739.298013,
+    "ast_hash": "09ad4eb0813b39f89ae75fafa52e442b",
+    "semantic_hash": "09ad4eb0813b39f89ae75fafa52e442b"
+  },
+  "strus-backend/src/modules/agreement/controllers/agreement-audit.controller.ts": {
+    "mtime": 1795717528.489787,
+    "seen": 1795792739.298013,
+    "ast_hash": "6bafe1889799cae2b78915ae31b04e94",
+    "semantic_hash": "6bafe1889799cae2b78915ae31b04e94"
+  },
+  "strus-backend/src/modules/agreement/controllers/agreement-participant.controller.ts": {
+    "mtime": 1795717005.774858,
+    "seen": 1795792739.298014,
+    "ast_hash": "d7589f773dffe512690e375478446cc5",
+    "semantic_hash": "d7589f773dffe512690e375478446cc5"
+  },
+  "strus-backend/src/modules/agreement/controllers/agreement.controller.ts": {
+    "mtime": 1795716958.6818886,
+    "seen": 1795792739.298014,
+    "ast_hash": "0faaa50a29cb6a90eeb9bc641fa70393",
+    "semantic_hash": "0faaa50a29cb6a90eeb9bc641fa70393"
+  },
+  "strus-backend/src/modules/agreement/dtos/create-agreement.dto.ts": {
+    "mtime": 1783606450.8033435,
+    "seen": 1795792739.2980149,
+    "ast_hash": "612a55242ea06c2e3d7471aa3bddccdf",
+    "semantic_hash": "612a55242ea06c2e3d7471aa3bddccdf"
+  },
+  "strus-backend/src/modules/agreement/dtos/invite-professional.dto.ts": {
+    "mtime": 1783617710.5581684,
+    "seen": 1795792739.2980149,
+    "ast_hash": "8482976cf45441b43d474714bda67dc5",
+    "semantic_hash": "8482976cf45441b43d474714bda67dc5"
+  },
+  "strus-backend/src/modules/agreement/dtos/list-agreement-audits.dto.ts": {
+    "mtime": 1785956020.9299085,
+    "seen": 1795792739.298016,
+    "ast_hash": "2c4e5a151082bce148b2aeb774c30919",
+    "semantic_hash": "2c4e5a151082bce148b2aeb774c30919"
+  },
+  "strus-backend/src/modules/agreement/dtos/list-pending-agreement-invitations.dto.ts": {
+    "mtime": 1787748193.281104,
+    "seen": 1795792739.298016,
+    "ast_hash": "578275bd189aac6316a95d9cf85f71e4",
+    "semantic_hash": "578275bd189aac6316a95d9cf85f71e4"
+  },
+  "strus-backend/src/modules/agreement/dtos/update-agreement.dto.ts": {
+    "mtime": 1783606478.4021742,
+    "seen": 1795792739.298017,
+    "ast_hash": "3916516706b03c85d81894271415e44d",
+    "semantic_hash": "3916516706b03c85d81894271415e44d"
+  },
+  "strus-backend/src/modules/agreement/dtos/update-invitation-status.dto.ts": {
+    "mtime": 1785956020.9300823,
+    "seen": 1795792739.298017,
+    "ast_hash": "5766f9b3a473e54571e1fb89656880e7",
+    "semantic_hash": "5766f9b3a473e54571e1fb89656880e7"
+  },
+  "strus-backend/src/modules/agreement/index.ts": {
+    "mtime": 1783611416.4238608,
+    "seen": 1795792739.298018,
+    "ast_hash": "01b61b4f09f41ef7e673b0be7e08f82c",
+    "semantic_hash": "01b61b4f09f41ef7e673b0be7e08f82c"
+  },
+  "strus-backend/src/modules/agreement/interfaces/agreement.interface.ts": {
+    "mtime": 1785956020.930023,
+    "seen": 1795792739.2980192,
+    "ast_hash": "b3b2675fa3a9fdefd7d73bb12b11e10b",
+    "semantic_hash": "b3b2675fa3a9fdefd7d73bb12b11e10b"
+  },
+  "strus-backend/src/modules/agreement/mappers/agreement-audit.mapper.ts": {
+    "mtime": 1785956020.9300652,
+    "seen": 1795792739.2980192,
+    "ast_hash": "7f733abc7fd8d613a738507e440a46cb",
+    "semantic_hash": "7f733abc7fd8d613a738507e440a46cb"
+  },
+  "strus-backend/src/modules/agreement/mappers/agreement-participant.mapper.ts": {
+    "mtime": 1787748270.963279,
+    "seen": 1795792739.2980201,
+    "ast_hash": "54513d3cabace84575519cbdaf96a6fd",
+    "semantic_hash": "54513d3cabace84575519cbdaf96a6fd"
+  },
+  "strus-backend/src/modules/agreement/mappers/agreement.mapper.ts": {
+    "mtime": 1785956020.9300318,
+    "seen": 1795792739.2980201,
+    "ast_hash": "493499e857df705b9a4a7ddead7b79d4",
+    "semantic_hash": "493499e857df705b9a4a7ddead7b79d4"
+  },
+  "strus-backend/src/modules/agreement/repositories/agreement-audit.repository.ts": {
+    "mtime": 1785956020.929898,
+    "seen": 1795792739.298021,
+    "ast_hash": "da44088cc5b037839a528e667a5cfa12",
+    "semantic_hash": "da44088cc5b037839a528e667a5cfa12"
+  },
+  "strus-backend/src/modules/agreement/repositories/agreement-participant.repository.ts": {
+    "mtime": 1793900547.5697064,
+    "seen": 1795792739.298021,
+    "ast_hash": "d63cf968b17faee8353ae1f03e40785c",
+    "semantic_hash": "d63cf968b17faee8353ae1f03e40785c"
+  },
+  "strus-backend/src/modules/agreement/repositories/agreement.repository.ts": {
+    "mtime": 1785956020.9299114,
+    "seen": 1795792739.298021,
+    "ast_hash": "9df640f333d61fcbde3d76b617069e7e",
+    "semantic_hash": "9df640f333d61fcbde3d76b617069e7e"
+  },
+  "strus-backend/src/modules/agreement/routes/agreement.routes.ts": {
+    "mtime": 1787748299.7158825,
+    "seen": 1795792739.2980218,
+    "ast_hash": "a45bd14a3401706e32c7011240be7277",
+    "semantic_hash": "a45bd14a3401706e32c7011240be7277"
+  },
+  "strus-backend/src/modules/agreement/routes/index.ts": {
+    "mtime": 1783611506.8427465,
+    "seen": 1795792739.2980218,
+    "ast_hash": "28abafab188d5666f36ae98771dde65b",
+    "semantic_hash": "28abafab188d5666f36ae98771dde65b"
+  },
+  "strus-backend/src/modules/agreement/services/agreement-audit.service.ts": {
+    "mtime": 1785956020.930051,
+    "seen": 1795792739.298023,
+    "ast_hash": "85e67a071d648246a23f45ad9ce6ec9b",
+    "semantic_hash": "85e67a071d648246a23f45ad9ce6ec9b"
+  },
+  "strus-backend/src/modules/agreement/services/agreement-participant.service.ts": {
+    "mtime": 1795716913.798248,
+    "seen": 1795792739.298023,
+    "ast_hash": "4321cf5ad317ac7d2e80f5cf05fa3698",
+    "semantic_hash": "4321cf5ad317ac7d2e80f5cf05fa3698"
+  },
+  "strus-backend/src/modules/agreement/services/agreement-permission.service.ts": {
+    "mtime": 1785956020.9299157,
+    "seen": 1795792739.298024,
+    "ast_hash": "e1fe35961bc5c6cdef8fe4dbf4c46db5",
+    "semantic_hash": "e1fe35961bc5c6cdef8fe4dbf4c46db5"
+  },
+  "strus-backend/src/modules/agreement/services/agreement.service.ts": {
+    "mtime": 1795716870.2200065,
+    "seen": 1795792739.298024,
+    "ast_hash": "8d91d7018506b5f93300569cb0b3e5a1",
+    "semantic_hash": "8d91d7018506b5f93300569cb0b3e5a1"
+  },
+  "strus-backend/src/modules/agreement/utils/agreement.constants.ts": {
+    "mtime": 1783602918.0465844,
+    "seen": 1795792739.298025,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/agreement/validators/agreement-participant.validator.ts": {
+    "mtime": 1785956020.9301503,
+    "seen": 1795792739.298025,
+    "ast_hash": "aadbebb5c35c98add8050e83b97ada58",
+    "semantic_hash": "aadbebb5c35c98add8050e83b97ada58"
+  },
+  "strus-backend/src/modules/agreement/validators/agreement.validator.ts": {
+    "mtime": 1785956020.9299328,
+    "seen": 1795792739.298026,
+    "ast_hash": "644311f3968800d824f4504844cafccb",
+    "semantic_hash": "644311f3968800d824f4504844cafccb"
+  },
+  "strus-backend/src/modules/auth/cache/forgot-password-cache.service.ts": {
+    "mtime": 1795712719.0249026,
+    "seen": 1795792739.298026,
+    "ast_hash": "8a77a4934289b7d571933005e57337cd",
+    "semantic_hash": "8a77a4934289b7d571933005e57337cd"
+  },
+  "strus-backend/src/modules/auth/constants/auth.constants.ts": {
+    "mtime": 1783074697.3348389,
+    "seen": 1795792739.298027,
+    "ast_hash": "f24602b60139d34c4d61d07ab76d71d8",
+    "semantic_hash": "f24602b60139d34c4d61d07ab76d71d8"
+  },
+  "strus-backend/src/modules/auth/constants/redis.keys.ts": {
+    "mtime": 1783000324.5218208,
+    "seen": 1795792739.298027,
+    "ast_hash": "663efedc6013f03db614498c3ae4241f",
+    "semantic_hash": "663efedc6013f03db614498c3ae4241f"
+  },
+  "strus-backend/src/modules/auth/controllers/auth.controller.ts": {
+    "mtime": 1783089766.5520556,
+    "seen": 1795792739.298028,
+    "ast_hash": "fea096ad30f247c9e46c1be26359946e",
+    "semantic_hash": "fea096ad30f247c9e46c1be26359946e"
+  },
+  "strus-backend/src/modules/auth/controllers/forgot-password.controller.ts": {
+    "mtime": 1783076345.0851412,
+    "seen": 1795792739.298028,
+    "ast_hash": "937b3dc59ef6e0f350e8722ddfec8858",
+    "semantic_hash": "937b3dc59ef6e0f350e8722ddfec8858"
+  },
+  "strus-backend/src/modules/auth/controllers/password.controller.ts": {
+    "mtime": 1783084000.258978,
+    "seen": 1795792739.298029,
+    "ast_hash": "b63ab180af9852bf4639b6c236705e7c",
+    "semantic_hash": "b63ab180af9852bf4639b6c236705e7c"
+  },
+  "strus-backend/src/modules/auth/controllers/session.controller.ts": {
+    "mtime": 1785956020.9302506,
+    "seen": 1795792739.298029,
+    "ast_hash": "1c4eba0c65cd775fc7c3a5ec7e8361cc",
+    "semantic_hash": "1c4eba0c65cd775fc7c3a5ec7e8361cc"
+  },
+  "strus-backend/src/modules/auth/email/auth-email.service.ts": {
+    "mtime": 1785956020.9302514,
+    "seen": 1795792739.2980301,
+    "ast_hash": "71340d8903fcf233433fccfe8a597746",
+    "semantic_hash": "71340d8903fcf233433fccfe8a597746"
+  },
+  "strus-backend/src/modules/auth/index.ts": {
+    "mtime": 1782985510.631088,
+    "seen": 1795792739.2980301,
+    "ast_hash": "d69eefb155d02086326c1f6cd4c5e0a3",
+    "semantic_hash": "d69eefb155d02086326c1f6cd4c5e0a3"
+  },
+  "strus-backend/src/modules/auth/interfaces/auth.interface.ts": {
+    "mtime": 1783181692.3854356,
+    "seen": 1795792739.298031,
+    "ast_hash": "7262701666c1e74c9a6d9be7228ab838",
+    "semantic_hash": "7262701666c1e74c9a6d9be7228ab838"
+  },
+  "strus-backend/src/modules/auth/interfaces/session.interface.ts": {
+    "mtime": 1785956020.9303186,
+    "seen": 1795792739.298031,
+    "ast_hash": "05f806f7b052219560bcc68220a44bae",
+    "semantic_hash": "05f806f7b052219560bcc68220a44bae"
+  },
+  "strus-backend/src/modules/auth/mappers/auth.mapper.ts": {
+    "mtime": 1782979853.8105633,
+    "seen": 1795792739.298032,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/auth/middleware/auth-rate-limit.middleware.ts": {
+    "mtime": 1795712289.5936894,
+    "seen": 1795792739.298032,
+    "ast_hash": "854657e5fa477329242a3384c4f37f13",
+    "semantic_hash": "854657e5fa477329242a3384c4f37f13"
+  },
+  "strus-backend/src/modules/auth/middleware/auth.middleware.ts": {
+    "mtime": 1795712403.5961618,
+    "seen": 1795792739.298033,
+    "ast_hash": "a94d8ff5708866eb1aae671b9ca68eb0",
+    "semantic_hash": "a94d8ff5708866eb1aae671b9ca68eb0"
+  },
+  "strus-backend/src/modules/auth/oauth/google.client.ts": {
+    "mtime": 1785956020.9303071,
+    "seen": 1795792739.298033,
+    "ast_hash": "b778d68b44adf9a74db1434c1db3746d",
+    "semantic_hash": "b778d68b44adf9a74db1434c1db3746d"
+  },
+  "strus-backend/src/modules/auth/oauth/google.controller.ts": {
+    "mtime": 1783180810.6738584,
+    "seen": 1795792739.298034,
+    "ast_hash": "2e5276bda34df3301014201a128724eb",
+    "semantic_hash": "2e5276bda34df3301014201a128724eb"
+  },
+  "strus-backend/src/modules/auth/oauth/google.repository.ts": {
+    "mtime": 1785956020.9302795,
+    "seen": 1795792739.298034,
+    "ast_hash": "2b3b9900a42eef113f887331972f67cb",
+    "semantic_hash": "2b3b9900a42eef113f887331972f67cb"
+  },
+  "strus-backend/src/modules/auth/oauth/google.routes.ts": {
+    "mtime": 1795712360.5199795,
+    "seen": 1795792739.298035,
+    "ast_hash": "86f06797c0b1a8d69dde559464c46091",
+    "semantic_hash": "86f06797c0b1a8d69dde559464c46091"
+  },
+  "strus-backend/src/modules/auth/oauth/google.service.ts": {
+    "mtime": 1795712195.1128895,
+    "seen": 1795792739.298035,
+    "ast_hash": "7d822e964018a34a568a52f43cbde8a8",
+    "semantic_hash": "7d822e964018a34a568a52f43cbde8a8"
+  },
+  "strus-backend/src/modules/auth/oauth/google.types.ts": {
+    "mtime": 1783079749.2544677,
+    "seen": 1795792739.2980359,
+    "ast_hash": "e271ac6daf0d7737ba927c58c588f8ee",
+    "semantic_hash": "e271ac6daf0d7737ba927c58c588f8ee"
+  },
+  "strus-backend/src/modules/auth/repositories/auth.repository.ts": {
+    "mtime": 1795716771.6066067,
+    "seen": 1795792739.2980359,
+    "ast_hash": "83b0166b7e73057aa2162d9867414088",
+    "semantic_hash": "83b0166b7e73057aa2162d9867414088"
+  },
+  "strus-backend/src/modules/auth/repositories/password.repository.ts": {
+    "mtime": 1785956020.930241,
+    "seen": 1795792739.298037,
+    "ast_hash": "bde4a5b8ad19d9949878ef60272ed2be",
+    "semantic_hash": "bde4a5b8ad19d9949878ef60272ed2be"
+  },
+  "strus-backend/src/modules/auth/repositories/session.repository.ts": {
+    "mtime": 1795716766.3265963,
+    "seen": 1795792739.298037,
+    "ast_hash": "f834e886f4d7f40f5af7cb5002d7c83a",
+    "semantic_hash": "f834e886f4d7f40f5af7cb5002d7c83a"
+  },
+  "strus-backend/src/modules/auth/routes/auth.routes.ts": {
+    "mtime": 1795712356.6093764,
+    "seen": 1795792739.298038,
+    "ast_hash": "e70c14e2a6e48fef669cb7479bb2e434",
+    "semantic_hash": "e70c14e2a6e48fef669cb7479bb2e434"
+  },
+  "strus-backend/src/modules/auth/services/email.service.ts": {
+    "mtime": 1785956020.9301853,
+    "seen": 1795792739.298038,
+    "ast_hash": "8e183346718800d517afca99c841bfed",
+    "semantic_hash": "8e183346718800d517afca99c841bfed"
+  },
+  "strus-backend/src/modules/auth/services/forgot-password.service.ts": {
+    "mtime": 1795712482.5806632,
+    "seen": 1795792739.298039,
+    "ast_hash": "98e3206934695ed334031a3cb75a3772",
+    "semantic_hash": "98e3206934695ed334031a3cb75a3772"
+  },
+  "strus-backend/src/modules/auth/services/login.service.ts": {
+    "mtime": 1795712148.6695545,
+    "seen": 1795792739.298039,
+    "ast_hash": "fb1b8a42d0003e02d51207f1a2cf78e6",
+    "semantic_hash": "fb1b8a42d0003e02d51207f1a2cf78e6"
+  },
+  "strus-backend/src/modules/auth/services/logout.service.ts": {
+    "mtime": 1795716792.6317403,
+    "seen": 1795792739.2980402,
+    "ast_hash": "94845df6ba14525225261e0b76a2f941",
+    "semantic_hash": "94845df6ba14525225261e0b76a2f941"
+  },
+  "strus-backend/src/modules/auth/services/oauth.service.ts": {
+    "mtime": 1785956020.9303317,
+    "seen": 1795792739.2980402,
+    "ast_hash": "047d71cfa0e4c7ff49d3f00174ff0a4e",
+    "semantic_hash": "047d71cfa0e4c7ff49d3f00174ff0a4e"
+  },
+  "strus-backend/src/modules/auth/services/otp.service.ts": {
+    "mtime": 1795712454.8928218,
+    "seen": 1795792739.298041,
+    "ast_hash": "d69d7672c1de8385560e5bb595b8d9da",
+    "semantic_hash": "d69d7672c1de8385560e5bb595b8d9da"
+  },
+  "strus-backend/src/modules/auth/services/password.service.ts": {
+    "mtime": 1785956020.9302683,
+    "seen": 1795792739.298041,
+    "ast_hash": "ab7c6021ea984cd9e0863d8b19ceb502",
+    "semantic_hash": "ab7c6021ea984cd9e0863d8b19ceb502"
+  },
+  "strus-backend/src/modules/auth/services/refresh-token.service.ts": {
+    "mtime": 1795716788.0125866,
+    "seen": 1795792739.298042,
+    "ast_hash": "b773a9ee725571941a7fa79cfb3ffc71",
+    "semantic_hash": "b773a9ee725571941a7fa79cfb3ffc71"
+  },
+  "strus-backend/src/modules/auth/services/registration-cache.service.ts": {
+    "mtime": 1795712853.047179,
+    "seen": 1795792739.298042,
+    "ast_hash": "b32628169c52067d7700f0fde7c87c2a",
+    "semantic_hash": "b32628169c52067d7700f0fde7c87c2a"
+  },
+  "strus-backend/src/modules/auth/services/registration.service.ts": {
+    "mtime": 1785956020.9302068,
+    "seen": 1795792739.2980428,
+    "ast_hash": "5c8a9e173fdbab4b860f2bea45d1d27f",
+    "semantic_hash": "5c8a9e173fdbab4b860f2bea45d1d27f"
+  },
+  "strus-backend/src/modules/auth/services/reset-password.service.ts": {
+    "mtime": 1795712732.3746703,
+    "seen": 1795792739.2980428,
+    "ast_hash": "bdcabee53ab5aa96728855400a9a3a4c",
+    "semantic_hash": "bdcabee53ab5aa96728855400a9a3a4c"
+  },
+  "strus-backend/src/modules/auth/services/session.service.ts": {
+    "mtime": 1795716777.5558074,
+    "seen": 1795792739.298044,
+    "ast_hash": "4918689478563728d6f1a89ac8e89164",
+    "semantic_hash": "4918689478563728d6f1a89ac8e89164"
+  },
+  "strus-backend/src/modules/auth/services/verification.service.ts": {
+    "mtime": 1795712806.740964,
+    "seen": 1795792739.298044,
+    "ast_hash": "c054e962ee92b9196863c8add6882440",
+    "semantic_hash": "c054e962ee92b9196863c8add6882440"
+  },
+  "strus-backend/src/modules/auth/templates/verify-email.template.ts": {
+    "mtime": 1782985836.2587748,
+    "seen": 1795792739.298045,
+    "ast_hash": "e3093b453cb585653a2327cf41dce064",
+    "semantic_hash": "e3093b453cb585653a2327cf41dce064"
+  },
+  "strus-backend/src/modules/auth/types/auth-response.ts": {
+    "mtime": 1783089677.4509897,
+    "seen": 1795792739.298045,
+    "ast_hash": "1d83237d60c26b8403555da7c651ad5d",
+    "semantic_hash": "1d83237d60c26b8403555da7c651ad5d"
+  },
+  "strus-backend/src/modules/auth/types/create-session-request.ts": {
+    "mtime": 1785956020.9302218,
+    "seen": 1795792739.2980459,
+    "ast_hash": "05f806f7b052219560bcc68220a44bae",
+    "semantic_hash": "05f806f7b052219560bcc68220a44bae"
+  },
+  "strus-backend/src/modules/auth/types/forgot-password-session.ts": {
+    "mtime": 1795712224.155298,
+    "seen": 1795792739.2980459,
+    "ast_hash": "f4e26cd4a3b2ea2ab365b15d2575f3de",
+    "semantic_hash": "f4e26cd4a3b2ea2ab365b15d2575f3de"
+  },
+  "strus-backend/src/modules/auth/types/google-login-request.ts": {
+    "mtime": 1785956020.9302826,
+    "seen": 1795792739.298047,
+    "ast_hash": "9f8e07bfc34245f353e27700390b584b",
+    "semantic_hash": "9f8e07bfc34245f353e27700390b584b"
+  },
+  "strus-backend/src/modules/auth/types/google-oauth-request.ts": {
+    "mtime": 1785956020.9303215,
+    "seen": 1795792739.298047,
+    "ast_hash": "55a49c89216ae475928bc0e282772b76",
+    "semantic_hash": "55a49c89216ae475928bc0e282772b76"
+  },
+  "strus-backend/src/modules/auth/types/google-profile.ts": {
+    "mtime": 1783180336.4050984,
+    "seen": 1795792739.298048,
+    "ast_hash": "e271ac6daf0d7737ba927c58c588f8ee",
+    "semantic_hash": "e271ac6daf0d7737ba927c58c588f8ee"
+  },
+  "strus-backend/src/modules/auth/types/jwt-payload.ts": {
+    "mtime": 1783001885.931672,
+    "seen": 1795792739.298048,
+    "ast_hash": "b65358fcd3d56eaf6f200ed22a59624a",
+    "semantic_hash": "b65358fcd3d56eaf6f200ed22a59624a"
+  },
+  "strus-backend/src/modules/auth/types/login-request.ts": {
+    "mtime": 1785956020.9302204,
+    "seen": 1795792739.298049,
+    "ast_hash": "aa18badb48aae19c364f601aa62dcc21",
+    "semantic_hash": "aa18badb48aae19c364f601aa62dcc21"
+  },
+  "strus-backend/src/modules/auth/types/registration-session.ts": {
+    "mtime": 1783098240.4080741,
+    "seen": 1795792739.298049,
+    "ast_hash": "47ec5c58f57a1fd812cebe3e3f1dd267",
+    "semantic_hash": "47ec5c58f57a1fd812cebe3e3f1dd267"
+  },
+  "strus-backend/src/modules/auth/utils/device.util.ts": {
+    "mtime": 1783000571.1584458,
+    "seen": 1795792739.2980502,
+    "ast_hash": "d70cb094c60c38c0ab383332672867a6",
+    "semantic_hash": "d70cb094c60c38c0ab383332672867a6"
+  },
+  "strus-backend/src/modules/auth/utils/jwt.util.ts": {
+    "mtime": 1795712384.902063,
+    "seen": 1795792739.2980502,
+    "ast_hash": "d02c715470a3aaab100c1204eab0fab5",
+    "semantic_hash": "d02c715470a3aaab100c1204eab0fab5"
+  },
+  "strus-backend/src/modules/auth/utils/mail.util.ts": {
+    "mtime": 1785956020.9301841,
+    "seen": 1795792739.298051,
+    "ast_hash": "1901465b6a574a9c1c15cc027c7c6055",
+    "semantic_hash": "1901465b6a574a9c1c15cc027c7c6055"
+  },
+  "strus-backend/src/modules/auth/utils/otp.util.ts": {
+    "mtime": 1795712136.6858397,
+    "seen": 1795792739.298051,
+    "ast_hash": "34109dd6e3ba6a4ad99ee4c6c387219f",
+    "semantic_hash": "34109dd6e3ba6a4ad99ee4c6c387219f"
+  },
+  "strus-backend/src/modules/auth/utils/password.util.ts": {
+    "mtime": 1785956020.9301748,
+    "seen": 1795792739.298052,
+    "ast_hash": "3ae9f8278622b415985b837c54112e2f",
+    "semantic_hash": "3ae9f8278622b415985b837c54112e2f"
+  },
+  "strus-backend/src/modules/auth/utils/registration-session.util.ts": {
+    "mtime": 1783098738.369668,
+    "seen": 1795792739.298052,
+    "ast_hash": "baf2325c657d100cc5d58fd3d1f350d9",
+    "semantic_hash": "baf2325c657d100cc5d58fd3d1f350d9"
+  },
+  "strus-backend/src/modules/auth/utils/retry.util.ts": {
+    "mtime": 1783004090.3568902,
+    "seen": 1795792739.298053,
+    "ast_hash": "8f095679c785b0a2b06d984e184ee5d4",
+    "semantic_hash": "8f095679c785b0a2b06d984e184ee5d4"
+  },
+  "strus-backend/src/modules/auth/utils/token.util.ts": {
+    "mtime": 1783000598.6867378,
+    "seen": 1795792739.298053,
+    "ast_hash": "6bc1394af10affce86d3ccf30c82dc7f",
+    "semantic_hash": "6bc1394af10affce86d3ccf30c82dc7f"
+  },
+  "strus-backend/src/modules/auth/validators/auth.validator.ts": {
+    "mtime": 1782979853.8104477,
+    "seen": 1795792739.298054,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/auth/validators/change-password.schema.ts": {
+    "mtime": 1783064721.143865,
+    "seen": 1795792739.298054,
+    "ast_hash": "cc4cd078277a6d909152d9eb6d7dfd3b",
+    "semantic_hash": "cc4cd078277a6d909152d9eb6d7dfd3b"
+  },
+  "strus-backend/src/modules/auth/validators/forgot-password.schema.ts": {
+    "mtime": 1783074294.5756838,
+    "seen": 1795792739.298055,
+    "ast_hash": "a8f0d1a99efa74d6e051f760d902e3cf",
+    "semantic_hash": "a8f0d1a99efa74d6e051f760d902e3cf"
+  },
+  "strus-backend/src/modules/auth/validators/google-login.schema.ts": {
+    "mtime": 1785956020.9303052,
+    "seen": 1795792739.298055,
+    "ast_hash": "1849bc474783cf3434bb38064f126c82",
+    "semantic_hash": "1849bc474783cf3434bb38064f126c82"
+  },
+  "strus-backend/src/modules/auth/validators/login.schema.ts": {
+    "mtime": 1783001084.2231727,
+    "seen": 1795792739.298056,
+    "ast_hash": "852228d63d40e7e445f7c6c0e9c92fb7",
+    "semantic_hash": "852228d63d40e7e445f7c6c0e9c92fb7"
+  },
+  "strus-backend/src/modules/auth/validators/logout.schema.ts": {
+    "mtime": 1783009180.692047,
+    "seen": 1795792739.298056,
+    "ast_hash": "9c205a10abc16e798f4e41185ef96931",
+    "semantic_hash": "9c205a10abc16e798f4e41185ef96931"
+  },
+  "strus-backend/src/modules/auth/validators/refresh-token.schema.ts": {
+    "mtime": 1783003502.2269526,
+    "seen": 1795792739.2980568,
+    "ast_hash": "afcc146766c46ec8b0ddc37f7b9ccd71",
+    "semantic_hash": "afcc146766c46ec8b0ddc37f7b9ccd71"
+  },
+  "strus-backend/src/modules/auth/validators/register.schema.ts": {
+    "mtime": 1783098051.816398,
+    "seen": 1795792739.2980568,
+    "ast_hash": "272fd182255aaa5c41f8ea38245e1bd5",
+    "semantic_hash": "272fd182255aaa5c41f8ea38245e1bd5"
+  },
+  "strus-backend/src/modules/auth/validators/resend-otp.schema.ts": {
+    "mtime": 1783001102.9879081,
+    "seen": 1795792739.298058,
+    "ast_hash": "07bbb55df10b4b0f69d12d9b1020509f",
+    "semantic_hash": "07bbb55df10b4b0f69d12d9b1020509f"
+  },
+  "strus-backend/src/modules/auth/validators/reset-password.schema.ts": {
+    "mtime": 1783074328.8667965,
+    "seen": 1795792739.298058,
+    "ast_hash": "18aee44478ab1b7169809c71369b9bb5",
+    "semantic_hash": "18aee44478ab1b7169809c71369b9bb5"
+  },
+  "strus-backend/src/modules/auth/validators/verify-email.schema.ts": {
+    "mtime": 1783001095.4439983,
+    "seen": 1795792739.298059,
+    "ast_hash": "51a5632f694f46c3c096c9d74fe65cdb",
+    "semantic_hash": "51a5632f694f46c3c096c9d74fe65cdb"
+  },
+  "strus-backend/src/modules/auth/validators/verify-forgot-password.schema.ts": {
+    "mtime": 1783074308.7149434,
+    "seen": 1795792739.298059,
+    "ast_hash": "1a0947ef466a0b9d0d66863620850160",
+    "semantic_hash": "1a0947ef466a0b9d0d66863620850160"
+  },
+  "strus-backend/src/modules/communication/cache/conversation.cache.ts": {
+    "mtime": 1795710102.4051118,
+    "seen": 1795792739.298059,
+    "ast_hash": "c3f12d3a0b650eeb01ec220855981466",
+    "semantic_hash": "c3f12d3a0b650eeb01ec220855981466"
+  },
+  "strus-backend/src/modules/communication/constants/communication.constants.ts": {
+    "mtime": 1784461899.2395515,
+    "seen": 1795792739.29806,
+    "ast_hash": "11bd38df1ae32cee5fdccc23a3cb6710",
+    "semantic_hash": "11bd38df1ae32cee5fdccc23a3cb6710"
+  },
+  "strus-backend/src/modules/communication/controllers/conversation.controller.ts": {
+    "mtime": 1784730011.203793,
+    "seen": 1795792739.2980611,
+    "ast_hash": "1d6ed5bd59e4c2576e277d6430715684",
+    "semantic_hash": "1d6ed5bd59e4c2576e277d6430715684"
+  },
+  "strus-backend/src/modules/communication/controllers/message.controller.ts": {
+    "mtime": 1784913274.4740586,
+    "seen": 1795792739.2980611,
+    "ast_hash": "41f514f188a325c5bebb231e9401a44b",
+    "semantic_hash": "41f514f188a325c5bebb231e9401a44b"
+  },
+  "strus-backend/src/modules/communication/dtos/conversation-response.dto.ts": {
+    "mtime": 1784461835.9545512,
+    "seen": 1795792739.298062,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/communication/dtos/create-conversation.dto.ts": {
+    "mtime": 1784461835.9528604,
+    "seen": 1795792739.298062,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/communication/dtos/delete-message.dto.ts": {
+    "mtime": 1784649283.0041158,
+    "seen": 1795792739.298063,
+    "ast_hash": "4de38ec4c67653aa68518e30fc36943d",
+    "semantic_hash": "4de38ec4c67653aa68518e30fc36943d"
+  },
+  "strus-backend/src/modules/communication/dtos/get-conversation-messages.dto.ts": {
+    "mtime": 1784648549.162914,
+    "seen": 1795792739.298063,
+    "ast_hash": "1e24b3c9fa25ed53afe17792cce093d5",
+    "semantic_hash": "1e24b3c9fa25ed53afe17792cce093d5"
+  },
+  "strus-backend/src/modules/communication/dtos/get-conversations.dto.ts": {
+    "mtime": 1784726579.9278936,
+    "seen": 1795792739.2980638,
+    "ast_hash": "deecc52aae4d29cdb6587f9ec8029402",
+    "semantic_hash": "deecc52aae4d29cdb6587f9ec8029402"
+  },
+  "strus-backend/src/modules/communication/dtos/get-message.dto.ts": {
+    "mtime": 1784649030.2140539,
+    "seen": 1795792739.2980638,
+    "ast_hash": "d857c545a9c28d1f1c778333281dfd74",
+    "semantic_hash": "d857c545a9c28d1f1c778333281dfd74"
+  },
+  "strus-backend/src/modules/communication/dtos/get-read-receipts.dto.ts": {
+    "mtime": 1784713060.3036866,
+    "seen": 1795792739.298065,
+    "ast_hash": "50f3a725bf5bbed0c48156d7220d4982",
+    "semantic_hash": "50f3a725bf5bbed0c48156d7220d4982"
+  },
+  "strus-backend/src/modules/communication/dtos/mark-conversation-read.dto.ts": {
+    "mtime": 1784711682.449634,
+    "seen": 1795792739.298065,
+    "ast_hash": "93964d3d2bffd04ef8f8c4e48fcd160c",
+    "semantic_hash": "93964d3d2bffd04ef8f8c4e48fcd160c"
+  },
+  "strus-backend/src/modules/communication/dtos/send-message.dto.ts": {
+    "mtime": 1785956020.9304738,
+    "seen": 1795792739.298066,
+    "ast_hash": "b56189960e17dd2ea1d4d536ee6c3380",
+    "semantic_hash": "b56189960e17dd2ea1d4d536ee6c3380"
+  },
+  "strus-backend/src/modules/communication/dtos/update-message.dto.ts": {
+    "mtime": 1784704003.3281991,
+    "seen": 1795792739.298066,
+    "ast_hash": "6899510fcd4319f48c3c43256b3db0eb",
+    "semantic_hash": "6899510fcd4319f48c3c43256b3db0eb"
+  },
+  "strus-backend/src/modules/communication/index.ts": {
+    "mtime": 1784568225.0742476,
+    "seen": 1795792739.2980669,
+    "ast_hash": "2782047437a87d8b6ce241a304dbc7dc",
+    "semantic_hash": "2782047437a87d8b6ce241a304dbc7dc"
+  },
+  "strus-backend/src/modules/communication/interfaces/conversation-response.interface.ts": {
+    "mtime": 1785956020.9303303,
+    "seen": 1795792739.2980669,
+    "ast_hash": "b2ff18fa3b78cf36e328f8a608b00768",
+    "semantic_hash": "b2ff18fa3b78cf36e328f8a608b00768"
+  },
+  "strus-backend/src/modules/communication/mappers/conversation.mapper.ts": {
+    "mtime": 1785956020.9303575,
+    "seen": 1795792739.298068,
+    "ast_hash": "bf2af67bb9f33adbf68b4df657f78ca2",
+    "semantic_hash": "bf2af67bb9f33adbf68b4df657f78ca2"
+  },
+  "strus-backend/src/modules/communication/mappers/message.mapper.ts": {
+    "mtime": 1784651591.708505,
+    "seen": 1795792739.298068,
+    "ast_hash": "2d6b88fe5dbda4334680392ba7b6440b",
+    "semantic_hash": "2d6b88fe5dbda4334680392ba7b6440b"
+  },
+  "strus-backend/src/modules/communication/mappers/read-receipt.mapper.ts": {
+    "mtime": 1784914180.014995,
+    "seen": 1795792739.298069,
+    "ast_hash": "29d9165a6c3645e8e16c73bbe9d32941",
+    "semantic_hash": "29d9165a6c3645e8e16c73bbe9d32941"
+  },
+  "strus-backend/src/modules/communication/middleware/message-upload.middleware.ts": {
+    "mtime": 1785956020.9305582,
+    "seen": 1795792739.298069,
+    "ast_hash": "2f326f70a970d2f8d37c08f8e5375784",
+    "semantic_hash": "2f326f70a970d2f8d37c08f8e5375784"
+  },
+  "strus-backend/src/modules/communication/middleware/upload-message-attachments.middleware.ts": {
+    "mtime": 1784712541.3407452,
+    "seen": 1795792739.29807,
+    "ast_hash": "a22962d474d9bbff4821013ebe32e560",
+    "semantic_hash": "a22962d474d9bbff4821013ebe32e560"
+  },
+  "strus-backend/src/modules/communication/middleware/validate-message-attachments.ts": {
+    "mtime": 1785956020.930599,
+    "seen": 1795792739.29807,
+    "ast_hash": "f96f29cd9014fb652e077ef9fc158028",
+    "semantic_hash": "f96f29cd9014fb652e077ef9fc158028"
+  },
+  "strus-backend/src/modules/communication/repositories/conversation-participant.repository.ts": {
+    "mtime": 1785956020.9301121,
+    "seen": 1795792739.2980711,
+    "ast_hash": "66d8330f37c8aa169e22b75193670b79",
+    "semantic_hash": "66d8330f37c8aa169e22b75193670b79"
+  },
+  "strus-backend/src/modules/communication/repositories/conversation.repository.ts": {
+    "mtime": 1795710131.193616,
+    "seen": 1795792739.2980711,
+    "ast_hash": "d7d91b744c1d0520f01d3fcb1f556ba9",
+    "semantic_hash": "d7d91b744c1d0520f01d3fcb1f556ba9"
+  },
+  "strus-backend/src/modules/communication/repositories/message.repository.ts": {
+    "mtime": 1793887977.5581043,
+    "seen": 1795792739.298072,
+    "ast_hash": "a9ff021e0e70fc2a45d445863f180c54",
+    "semantic_hash": "a9ff021e0e70fc2a45d445863f180c54"
+  },
+  "strus-backend/src/modules/communication/routes/conversation.routes.ts": {
+    "mtime": 1785956020.9305782,
+    "seen": 1795792739.298072,
+    "ast_hash": "7872c9fe9b9068f88baec4e77fa3b483",
+    "semantic_hash": "7872c9fe9b9068f88baec4e77fa3b483"
+  },
+  "strus-backend/src/modules/communication/routes/index.ts": {
+    "mtime": 1784568212.424212,
+    "seen": 1795792739.298073,
+    "ast_hash": "896bcf529ec15baab78e05bb5a052ab8",
+    "semantic_hash": "896bcf529ec15baab78e05bb5a052ab8"
+  },
+  "strus-backend/src/modules/communication/services/conversation-permission.service.ts": {
+    "mtime": 1785956020.9306002,
+    "seen": 1795792739.298073,
+    "ast_hash": "9e3266b9d33a3376181785008b59805d",
+    "semantic_hash": "9e3266b9d33a3376181785008b59805d"
+  },
+  "strus-backend/src/modules/communication/services/conversation.service.ts": {
+    "mtime": 1795710157.1115127,
+    "seen": 1795792739.298074,
+    "ast_hash": "c77d2f3158d8d537cd3dfffc809497b9",
+    "semantic_hash": "c77d2f3158d8d537cd3dfffc809497b9"
+  },
+  "strus-backend/src/modules/communication/services/message-attachment.service.ts": {
+    "mtime": 1785956020.9305372,
+    "seen": 1795792739.298074,
+    "ast_hash": "271e8cd576a13b2b66b0231dd4682ae1",
+    "semantic_hash": "271e8cd576a13b2b66b0231dd4682ae1"
+  },
+  "strus-backend/src/modules/communication/services/message.service.ts": {
+    "mtime": 1793888014.1159806,
+    "seen": 1795792739.298075,
+    "ast_hash": "4172073dd4649e517a5f8158797ffbc2",
+    "semantic_hash": "4172073dd4649e517a5f8158797ffbc2"
+  },
+  "strus-backend/src/modules/communication/services/project-conversation.service.ts": {
+    "mtime": 1793901188.2732868,
+    "seen": 1795792739.298075,
+    "ast_hash": "f1e32ec2d1da58ff9637097627e11457",
+    "semantic_hash": "f1e32ec2d1da58ff9637097627e11457"
+  },
+  "strus-backend/src/modules/communication/types/conversation.types.ts": {
+    "mtime": 1785956020.9306061,
+    "seen": 1795792739.298076,
+    "ast_hash": "45934c0498219bbe8f50fb29396dd23c",
+    "semantic_hash": "45934c0498219bbe8f50fb29396dd23c"
+  },
+  "strus-backend/src/modules/communication/types/message.include.ts": {
+    "mtime": 1785956020.9305007,
+    "seen": 1795792739.298076,
+    "ast_hash": "c72b187abfc84c63d40e39fed81c61cc",
+    "semantic_hash": "c72b187abfc84c63d40e39fed81c61cc"
+  },
+  "strus-backend/src/modules/communication/types/message.types.ts": {
+    "mtime": 1785956020.9305034,
+    "seen": 1795792739.2980769,
+    "ast_hash": "08730d4f303ff35d99b9da657062cf85",
+    "semantic_hash": "08730d4f303ff35d99b9da657062cf85"
+  },
+  "strus-backend/src/modules/communication/types/read-receipt.types.ts": {
+    "mtime": 1785956020.9306152,
+    "seen": 1795792739.2980769,
+    "ast_hash": "0d029977dd737c7ad60877b062027008",
+    "semantic_hash": "0d029977dd737c7ad60877b062027008"
+  },
+  "strus-backend/src/modules/communication/types/socket-events.types.ts": {
+    "mtime": 1784729362.9343731,
+    "seen": 1795792739.298078,
+    "ast_hash": "fe9cef6114ebaca92b3d6c9d057e62e0",
+    "semantic_hash": "fe9cef6114ebaca92b3d6c9d057e62e0"
+  },
+  "strus-backend/src/modules/communication/utils/conversation.utils.ts": {
+    "mtime": 1784461835.9862459,
+    "seen": 1795792739.298078,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/communication/validators/conversation.validator.ts": {
+    "mtime": 1784461835.9708822,
+    "seen": 1795792739.298079,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dashboard/client-dashboard-cache/overview.cache.ts": {
+    "mtime": 1785956020.9306219,
+    "seen": 1795792739.298079,
+    "ast_hash": "3f3abd4eeff3d3fbcdd7899157a3d12a",
+    "semantic_hash": "3f3abd4eeff3d3fbcdd7899157a3d12a"
+  },
+  "strus-backend/src/modules/dashboard/client-dashboard-cache/requires-attention.cache.ts": {
+    "mtime": 1785956020.9290273,
+    "seen": 1795792739.29808,
+    "ast_hash": "6a11b9ff84c5ead75cabbd70bbfcc81b",
+    "semantic_hash": "6a11b9ff84c5ead75cabbd70bbfcc81b"
+  },
+  "strus-backend/src/modules/dashboard/client-dashboard-cache/workspaces.cache.ts": {
+    "mtime": 1785956020.9306285,
+    "seen": 1795792739.29808,
+    "ast_hash": "410e9d8bbd85cd0374a089ca73bd0993",
+    "semantic_hash": "410e9d8bbd85cd0374a089ca73bd0993"
+  },
+  "strus-backend/src/modules/dashboard/controllers/client-dashboard.controller.ts": {
+    "mtime": 1785072783.1417909,
+    "seen": 1795792739.298081,
+    "ast_hash": "34ce741a2d0cd6b58e728dde4f928067",
+    "semantic_hash": "34ce741a2d0cd6b58e728dde4f928067"
+  },
+  "strus-backend/src/modules/dashboard/controllers/professional-dashboard.controller.ts": {
+    "mtime": 1787588536.224226,
+    "seen": 1795792739.298081,
+    "ast_hash": "8b6913c4709347add3ebc4d882b7bb4e",
+    "semantic_hash": "8b6913c4709347add3ebc4d882b7bb4e"
+  },
+  "strus-backend/src/modules/dashboard/dtos/get-client-dashboard.dto.ts": {
+    "mtime": 1784281321.7202818,
+    "seen": 1795792739.298082,
+    "ast_hash": "b63fd6d68dceb71172b5bbfb515d2572",
+    "semantic_hash": "b63fd6d68dceb71172b5bbfb515d2572"
+  },
+  "strus-backend/src/modules/dashboard/dtos/get-professional-dashboard.dto.ts": {
+    "mtime": 1784304049.3255694,
+    "seen": 1795792739.298082,
+    "ast_hash": "6b3ddba4e665d3d9f1f148110886017a",
+    "semantic_hash": "6b3ddba4e665d3d9f1f148110886017a"
+  },
+  "strus-backend/src/modules/dashboard/dtos/get-professional-projects.dto.ts": {
+    "mtime": 1784281077.8081164,
+    "seen": 1795792739.298083,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dashboard/dtos/get-workspace-projects.dto.ts": {
+    "mtime": 1784281077.8065846,
+    "seen": 1795792739.298083,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dashboard/index.ts": {
+    "mtime": 1784281623.8917274,
+    "seen": 1795792739.298084,
+    "ast_hash": "df8231e05fb270ae59c6b68f63f587cb",
+    "semantic_hash": "df8231e05fb270ae59c6b68f63f587cb"
+  },
+  "strus-backend/src/modules/dashboard/interfaces/client-dashboard.interface.ts": {
+    "mtime": 1784281077.8097804,
+    "seen": 1795792739.298084,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dashboard/interfaces/dashboard-activity.interface.ts": {
+    "mtime": 1784281077.8133693,
+    "seen": 1795792739.2980852,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dashboard/interfaces/dashboard-overview.interface.ts": {
+    "mtime": 1784281077.8154733,
+    "seen": 1795792739.2980852,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dashboard/interfaces/professional-dashboard.interface.ts": {
+    "mtime": 1785072841.4344077,
+    "seen": 1795792739.298086,
+    "ast_hash": "15579740dbeee59444ef33692092faca",
+    "semantic_hash": "15579740dbeee59444ef33692092faca"
+  },
+  "strus-backend/src/modules/dashboard/interfaces/project-summary.interface.ts": {
+    "mtime": 1784281077.8194025,
+    "seen": 1795792739.298086,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dashboard/interfaces/requires-attention.interface.ts": {
+    "mtime": 1784281077.8209224,
+    "seen": 1795792739.298087,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dashboard/interfaces/workspace-summary.interface.ts": {
+    "mtime": 1784281077.8175104,
+    "seen": 1795792739.298087,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dashboard/mappers/client-dashboard.mapper.ts": {
+    "mtime": 1784281077.822628,
+    "seen": 1795792739.2980878,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dashboard/mappers/dashboard-overview.mapper.ts": {
+    "mtime": 1784281077.828561,
+    "seen": 1795792739.2980878,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dashboard/mappers/professional-dashboard.mapper.ts": {
+    "mtime": 1784281077.8244433,
+    "seen": 1795792739.298089,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dashboard/professional-dashboard-cache/active-projects.cache.ts": {
+    "mtime": 1785956020.930671,
+    "seen": 1795792739.298089,
+    "ast_hash": "62bb28e37919980560a9a0d7e6144ded",
+    "semantic_hash": "62bb28e37919980560a9a0d7e6144ded"
+  },
+  "strus-backend/src/modules/dashboard/professional-dashboard-cache/overview.cache.ts": {
+    "mtime": 1785956020.9306762,
+    "seen": 1795792739.29809,
+    "ast_hash": "1fc1568ebcab877ada5b5d4aa4ac8fc1",
+    "semantic_hash": "1fc1568ebcab877ada5b5d4aa4ac8fc1"
+  },
+  "strus-backend/src/modules/dashboard/repositories/client-dashboard.repository.ts": {
+    "mtime": 1785956020.9306462,
+    "seen": 1795792739.29809,
+    "ast_hash": "c6f91073a33dc3f1eb647cb8bd03381a",
+    "semantic_hash": "c6f91073a33dc3f1eb647cb8bd03381a"
+  },
+  "strus-backend/src/modules/dashboard/repositories/professional-dashboard.repository.ts": {
+    "mtime": 1785956020.9306583,
+    "seen": 1795792739.298091,
+    "ast_hash": "d73db35c1544a35fd19013f2ca8c5171",
+    "semantic_hash": "d73db35c1544a35fd19013f2ca8c5171"
+  },
+  "strus-backend/src/modules/dashboard/routes/client-dashboard.routes.ts": {
+    "mtime": 1785072892.5610986,
+    "seen": 1795792739.298091,
+    "ast_hash": "7068895352e04af162bb248b6d645107",
+    "semantic_hash": "7068895352e04af162bb248b6d645107"
+  },
+  "strus-backend/src/modules/dashboard/routes/index.ts": {
+    "mtime": 1784311697.8957255,
+    "seen": 1795792739.2980921,
+    "ast_hash": "8c6d9a5f06beff781ea40eee89f992b4",
+    "semantic_hash": "8c6d9a5f06beff781ea40eee89f992b4"
+  },
+  "strus-backend/src/modules/dashboard/routes/professional-dashboard.routes.ts": {
+    "mtime": 1787588550.7956557,
+    "seen": 1795792739.2980921,
+    "ast_hash": "cb04f329592fd360b392467dc7be8c87",
+    "semantic_hash": "cb04f329592fd360b392467dc7be8c87"
+  },
+  "strus-backend/src/modules/dashboard/services/client-dashboard.service.ts": {
+    "mtime": 1785956020.9306502,
+    "seen": 1795792739.298093,
+    "ast_hash": "b1297e1edc91679c671d53976c1e839f",
+    "semantic_hash": "b1297e1edc91679c671d53976c1e839f"
+  },
+  "strus-backend/src/modules/dashboard/services/dashboard-permission.service.ts": {
+    "mtime": 1784281077.8462536,
+    "seen": 1795792739.298094,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dashboard/services/professional-dashboard.service.ts": {
+    "mtime": 1787588536.2214315,
+    "seen": 1795792739.298094,
+    "ast_hash": "4b339d4d24951d5be325da5ef59604cc",
+    "semantic_hash": "4b339d4d24951d5be325da5ef59604cc"
+  },
+  "strus-backend/src/modules/dashboard/types/client-dashboard-response.type.ts": {
+    "mtime": 1785073001.5101912,
+    "seen": 1795792739.298095,
+    "ast_hash": "0a6cc8cbc992199f6994c3d2afc37321",
+    "semantic_hash": "0a6cc8cbc992199f6994c3d2afc37321"
+  },
+  "strus-backend/src/modules/dashboard/types/dashboard-activity.type.ts": {
+    "mtime": 1784299855.756526,
+    "seen": 1795792739.298095,
+    "ast_hash": "6a114700392396a087e9dd2fb179db05",
+    "semantic_hash": "6a114700392396a087e9dd2fb179db05"
+  },
+  "strus-backend/src/modules/dashboard/types/dashboard-attention.type.ts": {
+    "mtime": 1784299836.2269902,
+    "seen": 1795792739.2980962,
+    "ast_hash": "c9a0e675de46f186fbb75a54cd34058a",
+    "semantic_hash": "c9a0e675de46f186fbb75a54cd34058a"
+  },
+  "strus-backend/src/modules/dashboard/types/dashboard.types.ts": {
+    "mtime": 1784281077.8496168,
+    "seen": 1795792739.2980962,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dashboard/validators/dashboard.validator.ts": {
+    "mtime": 1784281077.8478928,
+    "seen": 1795792739.298097,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dispute/cache/dispute.cache.ts": {
+    "mtime": 1786184135.7481122,
+    "seen": 1795792739.298097,
+    "ast_hash": "d36198cdbd12ee8fd2a60928f8eb2d47",
+    "semantic_hash": "d36198cdbd12ee8fd2a60928f8eb2d47"
+  },
+  "strus-backend/src/modules/dispute/controllers/dispute.controller.ts": {
+    "mtime": 1795711383.46908,
+    "seen": 1795792739.2980978,
+    "ast_hash": "d2c978337882b30a879db72a7c11e065",
+    "semantic_hash": "d2c978337882b30a879db72a7c11e065"
+  },
+  "strus-backend/src/modules/dispute/dtos/create-dispute.dto.ts": {
+    "mtime": 1786183846.5239024,
+    "seen": 1795792739.2980978,
+    "ast_hash": "0c32e1ab4c153cec0265ac7b2a4feb95",
+    "semantic_hash": "0c32e1ab4c153cec0265ac7b2a4feb95"
+  },
+  "strus-backend/src/modules/dispute/dtos/dispute-id-param.dto.ts": {
+    "mtime": 1786183878.427262,
+    "seen": 1795792739.298099,
+    "ast_hash": "284a0d5d4445b60942299b6854a7326f",
+    "semantic_hash": "284a0d5d4445b60942299b6854a7326f"
+  },
+  "strus-backend/src/modules/dispute/dtos/milestone-id-param.dto.ts": {
+    "mtime": 1786183874.5070283,
+    "seen": 1795792739.298099,
+    "ast_hash": "4eaeb16ff82ad778ab8992b1f4e088d2",
+    "semantic_hash": "4eaeb16ff82ad778ab8992b1f4e088d2"
+  },
+  "strus-backend/src/modules/dispute/helpers/dispute-helper.repository.ts": {
+    "mtime": 1786183450.358034,
+    "seen": 1795792739.2981,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/dispute/index.ts": {
+    "mtime": 1786185381.4145253,
+    "seen": 1795792739.2981,
+    "ast_hash": "759777b3334e5420b9668deddf9748bf",
+    "semantic_hash": "759777b3334e5420b9668deddf9748bf"
+  },
+  "strus-backend/src/modules/dispute/interfaces/dispute-list-response.interface.ts": {
+    "mtime": 1786183926.219061,
+    "seen": 1795792739.298101,
+    "ast_hash": "7aa719619358454ca39e08d1de39f0c2",
+    "semantic_hash": "7aa719619358454ca39e08d1de39f0c2"
+  },
+  "strus-backend/src/modules/dispute/interfaces/dispute-response.interface.ts": {
+    "mtime": 1786183915.2020955,
+    "seen": 1795792739.298101,
+    "ast_hash": "daa43e9ed91360ac2c2e19eee7c0e7a3",
+    "semantic_hash": "daa43e9ed91360ac2c2e19eee7c0e7a3"
+  },
+  "strus-backend/src/modules/dispute/mappers/dispute.mapper.ts": {
+    "mtime": 1786183934.4023798,
+    "seen": 1795792739.298102,
+    "ast_hash": "c3c33554b427840a78da6214974d7139",
+    "semantic_hash": "c3c33554b427840a78da6214974d7139"
+  },
+  "strus-backend/src/modules/dispute/middleware/dispute-classification.middleware.ts": {
+    "mtime": 1786184308.8033338,
+    "seen": 1795792739.298102,
+    "ast_hash": "b70c7a3fe7e7b2d7086444e5c9fb2a96",
+    "semantic_hash": "b70c7a3fe7e7b2d7086444e5c9fb2a96"
+  },
+  "strus-backend/src/modules/dispute/repositories/dispute-helper.repository.ts": {
+    "mtime": 1786184103.229829,
+    "seen": 1795792739.298103,
+    "ast_hash": "6f55dfb601d9c4d2566e7d6ae11d8fd2",
+    "semantic_hash": "6f55dfb601d9c4d2566e7d6ae11d8fd2"
+  },
+  "strus-backend/src/modules/dispute/repositories/dispute.repository.ts": {
+    "mtime": 1795711375.7320943,
+    "seen": 1795792739.298103,
+    "ast_hash": "c6e89f137c53400ece2ca10bcd7d243e",
+    "semantic_hash": "c6e89f137c53400ece2ca10bcd7d243e"
+  },
+  "strus-backend/src/modules/dispute/routes/dispute.routes.ts": {
+    "mtime": 1786185320.7771585,
+    "seen": 1795792739.298104,
+    "ast_hash": "13102d993fa381959c62818348d7eb78",
+    "semantic_hash": "13102d993fa381959c62818348d7eb78"
+  },
+  "strus-backend/src/modules/dispute/services/dispute.service.ts": {
+    "mtime": 1787302555.0268538,
+    "seen": 1795792739.298104,
+    "ast_hash": "6e722b666ba4e1436b56f948f60750c6",
+    "semantic_hash": "6e722b666ba4e1436b56f948f60750c6"
+  },
+  "strus-backend/src/modules/dispute/types/create-dispute.types.ts": {
+    "mtime": 1787302319.9810936,
+    "seen": 1795792739.298105,
+    "ast_hash": "69926bc2ac983816d148d7bfc83abf9f",
+    "semantic_hash": "69926bc2ac983816d148d7bfc83abf9f"
+  },
+  "strus-backend/src/modules/event/constants/event.constants.ts": {
+    "mtime": 1784991642.027457,
+    "seen": 1795792739.298105,
+    "ast_hash": "cef0a1981f29cfa96713f8936d790ea8",
+    "semantic_hash": "cef0a1981f29cfa96713f8936d790ea8"
+  },
+  "strus-backend/src/modules/event/controllers/event.controller.ts": {
+    "mtime": 1785340640.8103776,
+    "seen": 1795792739.2981062,
+    "ast_hash": "b64e8da87192cbe2a1dd09ee47d259be",
+    "semantic_hash": "b64e8da87192cbe2a1dd09ee47d259be"
+  },
+  "strus-backend/src/modules/event/dtos/create-event.dto.ts": {
+    "mtime": 1785956020.929103,
+    "seen": 1795792739.2981062,
+    "ast_hash": "0389e3addfa4c2fa0517ca0b1584cbaf",
+    "semantic_hash": "0389e3addfa4c2fa0517ca0b1584cbaf"
+  },
+  "strus-backend/src/modules/event/dtos/event-job.dto.ts": {
+    "mtime": 1785956020.9291131,
+    "seen": 1795792739.298107,
+    "ast_hash": "edc419a1f5f3e4d5975bdfafb8a86da4",
+    "semantic_hash": "edc419a1f5f3e4d5975bdfafb8a86da4"
+  },
+  "strus-backend/src/modules/event/dtos/get-client-dashboard-activities.dto.ts": {
+    "mtime": 1785081757.1722825,
+    "seen": 1795792739.298107,
+    "ast_hash": "c9f0d8f593c71a1a261d27f0e3f938ea",
+    "semantic_hash": "c9f0d8f593c71a1a261d27f0e3f938ea"
+  },
+  "strus-backend/src/modules/event/dtos/get-dashboard-activities.dto.ts": {
+    "mtime": 1784993162.9621904,
+    "seen": 1795792739.2981079,
+    "ast_hash": "c44b8a44d312a34315c0ec9452defa99",
+    "semantic_hash": "c44b8a44d312a34315c0ec9452defa99"
+  },
+  "strus-backend/src/modules/event/dtos/get-professional-dashboard-activities.dto.ts": {
+    "mtime": 1785081348.6756477,
+    "seen": 1795792739.2981079,
+    "ast_hash": "6a603ae2d05c9843edf3b05cbd2c73f5",
+    "semantic_hash": "6a603ae2d05c9843edf3b05cbd2c73f5"
+  },
+  "strus-backend/src/modules/event/event.module.ts": {
+    "mtime": 1784988662.570649,
+    "seen": 1795792739.2981088,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/event/factories/action-request.notification.factory.ts": {
+    "mtime": 1787303211.5870795,
+    "seen": 1795792739.2981088,
+    "ast_hash": "635b1436a1d7d49f8e0c8476691ae9a3",
+    "semantic_hash": "635b1436a1d7d49f8e0c8476691ae9a3"
+  },
+  "strus-backend/src/modules/event/factories/agreement-event.factory.ts": {
+    "mtime": 1785956020.9291341,
+    "seen": 1795792739.29811,
+    "ast_hash": "884990f1c9b63ff7c43f6c5b0552f08a",
+    "semantic_hash": "884990f1c9b63ff7c43f6c5b0552f08a"
+  },
+  "strus-backend/src/modules/event/factories/dispute.notification.factory.ts": {
+    "mtime": 1786196580.3108299,
+    "seen": 1795792739.29811,
+    "ast_hash": "d6a1851717d5ae7256bbc640e612948e",
+    "semantic_hash": "d6a1851717d5ae7256bbc640e612948e"
+  },
+  "strus-backend/src/modules/event/factories/execution-event.factory.ts": {
+    "mtime": 1786194891.630789,
+    "seen": 1795792739.298111,
+    "ast_hash": "50edb9350536cc0cf03f236ed44a215e",
+    "semantic_hash": "50edb9350536cc0cf03f236ed44a215e"
+  },
+  "strus-backend/src/modules/event/factories/negotiation.notification.factory.ts": {
+    "mtime": 1787301499.035892,
+    "seen": 1795792739.298111,
+    "ast_hash": "d078831f77ce65981e07938cd369309c",
+    "semantic_hash": "d078831f77ce65981e07938cd369309c"
+  },
+  "strus-backend/src/modules/event/factories/project-event.factory.ts": {
+    "mtime": 1785956020.9291914,
+    "seen": 1795792739.298112,
+    "ast_hash": "508e49fd7d09f4db20f5cabe2d69d846",
+    "semantic_hash": "508e49fd7d09f4db20f5cabe2d69d846"
+  },
+  "strus-backend/src/modules/event/factories/workspace-event.factory.ts": {
+    "mtime": 1785956020.929195,
+    "seen": 1795792739.298112,
+    "ast_hash": "e589b43a9aab72f3b34ded710d6c0cfb",
+    "semantic_hash": "e589b43a9aab72f3b34ded710d6c0cfb"
+  },
+  "strus-backend/src/modules/event/index.ts": {
+    "mtime": 1787560593.2951074,
+    "seen": 1795792739.298113,
+    "ast_hash": "28950f66f5bc3e006633dbc36957f13e",
+    "semantic_hash": "28950f66f5bc3e006633dbc36957f13e"
+  },
+  "strus-backend/src/modules/event/interfaces/event.interface.ts": {
+    "mtime": 1785956020.9289737,
+    "seen": 1795792739.298113,
+    "ast_hash": "552bf56d17ad7135d19980c5e21efd7b",
+    "semantic_hash": "552bf56d17ad7135d19980c5e21efd7b"
+  },
+  "strus-backend/src/modules/event/mapper/event.mapper.ts": {
+    "mtime": 1785956020.9291155,
+    "seen": 1795792739.298114,
+    "ast_hash": "847efc5fea880b94e60c53868c97b4c4",
+    "semantic_hash": "847efc5fea880b94e60c53868c97b4c4"
+  },
+  "strus-backend/src/modules/event/processor/event.processor.ts": {
+    "mtime": 1787303260.8167481,
+    "seen": 1795792739.298114,
+    "ast_hash": "b9d30948e5559ad148c484ed3d2f9fe6",
+    "semantic_hash": "b9d30948e5559ad148c484ed3d2f9fe6"
+  },
+  "strus-backend/src/modules/event/publishers/action-request.publisher.ts": {
+    "mtime": 1787302741.291984,
+    "seen": 1795792739.298115,
+    "ast_hash": "9dfa1ac48b16f253c44eeea7f4d188e5",
+    "semantic_hash": "9dfa1ac48b16f253c44eeea7f4d188e5"
+  },
+  "strus-backend/src/modules/event/publishers/agreement.publisher.ts": {
+    "mtime": 1785956020.930039,
+    "seen": 1795792739.298115,
+    "ast_hash": "ecda37cd0dc32ab4612b906590e26ee4",
+    "semantic_hash": "ecda37cd0dc32ab4612b906590e26ee4"
+  },
+  "strus-backend/src/modules/event/publishers/dispute.publisher.ts": {
+    "mtime": 1786193104.9215646,
+    "seen": 1795792739.2981162,
+    "ast_hash": "ba45bf2d21b52f6cc1ce327ca8f99708",
+    "semantic_hash": "ba45bf2d21b52f6cc1ce327ca8f99708"
+  },
+  "strus-backend/src/modules/event/publishers/execution.publisher.ts": {
+    "mtime": 1785956020.9291868,
+    "seen": 1795792739.2981162,
+    "ast_hash": "f35a1f29721d22d9b3e0ebc747138ba5",
+    "semantic_hash": "f35a1f29721d22d9b3e0ebc747138ba5"
+  },
+  "strus-backend/src/modules/event/publishers/negotiation.publisher.ts": {
+    "mtime": 1787203772.778415,
+    "seen": 1795792739.2981172,
+    "ast_hash": "6c2bc76b63af2323b07ec7207bf9f2a0",
+    "semantic_hash": "6c2bc76b63af2323b07ec7207bf9f2a0"
+  },
+  "strus-backend/src/modules/event/publishers/project.publisher.ts": {
+    "mtime": 1785956020.9292166,
+    "seen": 1795792739.2981172,
+    "ast_hash": "964d848787c89633866e58d812cfb2ff",
+    "semantic_hash": "964d848787c89633866e58d812cfb2ff"
+  },
+  "strus-backend/src/modules/event/publishers/workspace.publisher.ts": {
+    "mtime": 1785956020.9292142,
+    "seen": 1795792739.2981179,
+    "ast_hash": "0ccf3213346fc6d6fc002b1739ace2b8",
+    "semantic_hash": "0ccf3213346fc6d6fc002b1739ace2b8"
+  },
+  "strus-backend/src/modules/event/repositories/action-request-helper.repository.ts": {
+    "mtime": 1787302988.4149163,
+    "seen": 1795792739.2981179,
+    "ast_hash": "d313420335221fb22a3bdf9436a774f8",
+    "semantic_hash": "d313420335221fb22a3bdf9436a774f8"
+  },
+  "strus-backend/src/modules/event/repositories/agreement-event.repository.ts": {
+    "mtime": 1785956020.9291313,
+    "seen": 1795792739.2981188,
+    "ast_hash": "fc03dda728518a50d586ef817ca65e81",
+    "semantic_hash": "fc03dda728518a50d586ef817ca65e81"
+  },
+  "strus-backend/src/modules/event/repositories/dispute.repository.ts": {
+    "mtime": 1786193666.2218537,
+    "seen": 1795792739.2981188,
+    "ast_hash": "8b472437ea31ba7190a2f5487f2d11dd",
+    "semantic_hash": "8b472437ea31ba7190a2f5487f2d11dd"
+  },
+  "strus-backend/src/modules/event/repositories/event-helper.repository.ts": {
+    "mtime": 1785956020.9292402,
+    "seen": 1795792739.29812,
+    "ast_hash": "961f357928baf7d3d3b899902a7cd94e",
+    "semantic_hash": "961f357928baf7d3d3b899902a7cd94e"
+  },
+  "strus-backend/src/modules/event/repositories/event.repository.ts": {
+    "mtime": 1785956020.929096,
+    "seen": 1795792739.29812,
+    "ast_hash": "d16065305e952648c39239967f028772",
+    "semantic_hash": "d16065305e952648c39239967f028772"
+  },
+  "strus-backend/src/modules/event/repositories/execution-event.repository.ts": {
+    "mtime": 1785956020.9291422,
+    "seen": 1795792739.298121,
+    "ast_hash": "22aa1d2fc205b2c8acd67fae4ebb4b98",
+    "semantic_hash": "22aa1d2fc205b2c8acd67fae4ebb4b98"
+  },
+  "strus-backend/src/modules/event/repositories/negotiation.repository.ts": {
+    "mtime": 1786193660.0950148,
+    "seen": 1795792739.298121,
+    "ast_hash": "a278be829e002f63baac8cd018bba84d",
+    "semantic_hash": "a278be829e002f63baac8cd018bba84d"
+  },
+  "strus-backend/src/modules/event/repositories/project-event.repository.ts": {
+    "mtime": 1785956020.9291584,
+    "seen": 1795792739.298122,
+    "ast_hash": "f66333e677f406dbc37a038b43dc2975",
+    "semantic_hash": "f66333e677f406dbc37a038b43dc2975"
+  },
+  "strus-backend/src/modules/event/repositories/workspace-event.repository.ts": {
+    "mtime": 1785956020.9291713,
+    "seen": 1795792739.298122,
+    "ast_hash": "f8a92cfcc19de108bc17417c7ab2788b",
+    "semantic_hash": "f8a92cfcc19de108bc17417c7ab2788b"
+  },
+  "strus-backend/src/modules/event/resolvers/action-request-recipient.resolver.ts": {
+    "mtime": 1787303058.9891474,
+    "seen": 1795792739.2981231,
+    "ast_hash": "892e034012f437857d543407ef9218bb",
+    "semantic_hash": "892e034012f437857d543407ef9218bb"
+  },
+  "strus-backend/src/modules/event/resolvers/agreement-recipient.resolver.ts": {
+    "mtime": 1785341092.2174392,
+    "seen": 1795792739.2981231,
+    "ast_hash": "f06372bd3a4357d32bbbf3d9874bb8a1",
+    "semantic_hash": "f06372bd3a4357d32bbbf3d9874bb8a1"
+  },
+  "strus-backend/src/modules/event/resolvers/dispute-recipient.resolver.ts": {
+    "mtime": 1786194774.981178,
+    "seen": 1795792739.298124,
+    "ast_hash": "57b8f9771d3879ca50e281fec96fbf83",
+    "semantic_hash": "57b8f9771d3879ca50e281fec96fbf83"
+  },
+  "strus-backend/src/modules/event/resolvers/execution.recipient.resolver.ts": {
+    "mtime": 1785349848.2455347,
+    "seen": 1795792739.298124,
+    "ast_hash": "73868ebf905f19b10a4be202cd7eb916",
+    "semantic_hash": "73868ebf905f19b10a4be202cd7eb916"
+  },
+  "strus-backend/src/modules/event/resolvers/negotiation-recipient.resolver.ts": {
+    "mtime": 1787301404.9259834,
+    "seen": 1795792739.298125,
+    "ast_hash": "777817717c60fc9f53005388f61227f3",
+    "semantic_hash": "777817717c60fc9f53005388f61227f3"
+  },
+  "strus-backend/src/modules/event/resolvers/project-recipient.resolver.ts": {
+    "mtime": 1785180137.79011,
+    "seen": 1795792739.298125,
+    "ast_hash": "219929e01b3a6b3d97c42eaae984a07f",
+    "semantic_hash": "219929e01b3a6b3d97c42eaae984a07f"
+  },
+  "strus-backend/src/modules/event/resolvers/workspace-recipient.resolver.ts": {
+    "mtime": 1785169655.3962686,
+    "seen": 1795792739.298126,
+    "ast_hash": "b694c709999b68a1a00b285af2c82993",
+    "semantic_hash": "b694c709999b68a1a00b285af2c82993"
+  },
+  "strus-backend/src/modules/event/routes/event.routes.ts": {
+    "mtime": 1785081779.3936734,
+    "seen": 1795792739.298126,
+    "ast_hash": "3a79cfdd6c90e6df727a57d5e7608ce5",
+    "semantic_hash": "3a79cfdd6c90e6df727a57d5e7608ce5"
+  },
+  "strus-backend/src/modules/event/routes/index.ts": {
+    "mtime": 1785166410.0532908,
+    "seen": 1795792739.2981272,
+    "ast_hash": "d5edc8ee267cd28a7e2ac9ca5633ed66",
+    "semantic_hash": "d5edc8ee267cd28a7e2ac9ca5633ed66"
+  },
+  "strus-backend/src/modules/event/services/event-email-dispatcher.service.ts": {
+    "mtime": 1786203334.767906,
+    "seen": 1795792739.2981272,
+    "ast_hash": "54963b470230743e9cd58d41689dda50",
+    "semantic_hash": "54963b470230743e9cd58d41689dda50"
+  },
+  "strus-backend/src/modules/event/services/event-email.service.ts": {
+    "mtime": 1786198355.894279,
+    "seen": 1795792739.298128,
+    "ast_hash": "35f7391cf6ed3875f970c7d011413e15",
+    "semantic_hash": "35f7391cf6ed3875f970c7d011413e15"
+  },
+  "strus-backend/src/modules/event/services/event.service.ts": {
+    "mtime": 1786203583.2426622,
+    "seen": 1795792739.298128,
+    "ast_hash": "97fd6488ac4fa8b4bb75933a0072d6d4",
+    "semantic_hash": "97fd6488ac4fa8b4bb75933a0072d6d4"
+  },
+  "strus-backend/src/modules/event/services/notification-dispatcher.service.ts": {
+    "mtime": 1786203348.4256527,
+    "seen": 1795792739.2981288,
+    "ast_hash": "917de1f9ecd977e0ecec17d67be010d2",
+    "semantic_hash": "917de1f9ecd977e0ecec17d67be010d2"
+  },
+  "strus-backend/src/modules/event/services/queue.service.ts": {
+    "mtime": 1785956020.9292386,
+    "seen": 1795792739.2981288,
+    "ast_hash": "c5282eb9160493e172f8c9143fa1f0ca",
+    "semantic_hash": "c5282eb9160493e172f8c9143fa1f0ca"
+  },
+  "strus-backend/src/modules/event/types/event.types.ts": {
+    "mtime": 1787203858.397947,
+    "seen": 1795792739.29813,
+    "ast_hash": "23ba0ab9400093f3973bbdbe2447a714",
+    "semantic_hash": "23ba0ab9400093f3973bbdbe2447a714"
+  },
+  "strus-backend/src/modules/event/types/notification.types.ts": {
+    "mtime": 1787305622.9805784,
+    "seen": 1795792739.29813,
+    "ast_hash": "1d60c15fa1afeb7fa93322e26ef5b8a6",
+    "semantic_hash": "1d60c15fa1afeb7fa93322e26ef5b8a6"
+  },
+  "strus-backend/src/modules/event/utils/event.utils.ts": {
+    "mtime": 1784988662.5711381,
+    "seen": 1795792739.298131,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/event/validators/event.validator.ts": {
+    "mtime": 1784988662.5711877,
+    "seen": 1795792739.298131,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/execution/cache/execution-audit.cache.ts": {
+    "mtime": 1783760489.479497,
+    "seen": 1795792739.298132,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/execution/cache/milestone-dependency.cache.ts": {
+    "mtime": 1783760489.475551,
+    "seen": 1795792739.298132,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/execution/cache/milestone-extension.cache.ts": {
+    "mtime": 1785956020.9295716,
+    "seen": 1795792739.298133,
+    "ast_hash": "76116fb9216efae440cf8c7f97054749",
+    "semantic_hash": "76116fb9216efae440cf8c7f97054749"
+  },
+  "strus-backend/src/modules/execution/cache/milestone.cache.ts": {
+    "mtime": 1785956020.9292612,
+    "seen": 1795792739.298133,
+    "ast_hash": "cedfa99c05ff02cc29aba39f6681c05f",
+    "semantic_hash": "cedfa99c05ff02cc29aba39f6681c05f"
+  },
+  "strus-backend/src/modules/execution/cache/project-asset.cache.ts": {
+    "mtime": 1790173496.4827034,
+    "seen": 1795792739.298134,
+    "ast_hash": "267db201b416bd7da6add29ef3c04fba",
+    "semantic_hash": "267db201b416bd7da6add29ef3c04fba"
+  },
+  "strus-backend/src/modules/execution/cache/submission-review.cache.ts": {
+    "mtime": 1785956020.9295454,
+    "seen": 1795792739.298135,
+    "ast_hash": "bba7612448957cd9b2d10f6558083509",
+    "semantic_hash": "bba7612448957cd9b2d10f6558083509"
+  },
+  "strus-backend/src/modules/execution/cache/submission.cache.ts": {
+    "mtime": 1785956020.929502,
+    "seen": 1795792739.298135,
+    "ast_hash": "6c665fbd60f36ec66d721ff4e7eaabcd",
+    "semantic_hash": "6c665fbd60f36ec66d721ff4e7eaabcd"
+  },
+  "strus-backend/src/modules/execution/controllers/execution-audit.controller.ts": {
+    "mtime": 1784197905.7246969,
+    "seen": 1795792739.298135,
+    "ast_hash": "53f12e088a0d77d04d4637a28b99c5b1",
+    "semantic_hash": "53f12e088a0d77d04d4637a28b99c5b1"
+  },
+  "strus-backend/src/modules/execution/controllers/milestone-extension.controller.ts": {
+    "mtime": 1785956020.9294,
+    "seen": 1795792739.298136,
+    "ast_hash": "1bdb1f8fbd9c8169b4a8f2ddef265036",
+    "semantic_hash": "1bdb1f8fbd9c8169b4a8f2ddef265036"
+  },
+  "strus-backend/src/modules/execution/controllers/milestone.controller.ts": {
+    "mtime": 1793871296.1753314,
+    "seen": 1795792739.2981372,
+    "ast_hash": "8d46ea88a8d5ffe1768f2a75957414b1",
+    "semantic_hash": "8d46ea88a8d5ffe1768f2a75957414b1"
+  },
+  "strus-backend/src/modules/execution/controllers/project-asset.controller.ts": {
+    "mtime": 1790173496.4880712,
+    "seen": 1795792739.2981372,
+    "ast_hash": "b8eaf7d139d5a1b005cac06995cad5ed",
+    "semantic_hash": "b8eaf7d139d5a1b005cac06995cad5ed"
+  },
+  "strus-backend/src/modules/execution/controllers/submission-review.controller.ts": {
+    "mtime": 1785353491.0898087,
+    "seen": 1795792739.2981372,
+    "ast_hash": "d080265e1a1119b64c1bb2f9cb2c1b01",
+    "semantic_hash": "d080265e1a1119b64c1bb2f9cb2c1b01"
+  },
+  "strus-backend/src/modules/execution/controllers/submission.controller.ts": {
+    "mtime": 1785354276.7425017,
+    "seen": 1795792739.2981381,
+    "ast_hash": "0b6a851b4521c6be8d4886538a00bd47",
+    "semantic_hash": "0b6a851b4521c6be8d4886538a00bd47"
+  },
+  "strus-backend/src/modules/execution/dtos/create-execution-plan.dto.ts": {
+    "mtime": 1783777918.7250783,
+    "seen": 1795792739.2981381,
+    "ast_hash": "91ee399f68b03e0af523e9c0ef4c6fe1",
+    "semantic_hash": "91ee399f68b03e0af523e9c0ef4c6fe1"
+  },
+  "strus-backend/src/modules/execution/dtos/create-milestone-extension.dto.ts": {
+    "mtime": 1783776128.5288885,
+    "seen": 1795792739.2981389,
+    "ast_hash": "10c40551a98b87d614ef13c88ea06848",
+    "semantic_hash": "10c40551a98b87d614ef13c88ea06848"
+  },
+  "strus-backend/src/modules/execution/dtos/create-milestone-submission.dto.ts": {
+    "mtime": 1783855690.5272648,
+    "seen": 1795792739.2981398,
+    "ast_hash": "1848374c61c010cb4003e2e48ada72e0",
+    "semantic_hash": "1848374c61c010cb4003e2e48ada72e0"
+  },
+  "strus-backend/src/modules/execution/dtos/create-milestone.dto.ts": {
+    "mtime": 1783788158.2328966,
+    "seen": 1795792739.2981398,
+    "ast_hash": "4de0359975bdf4dd7e65a5f7b77595d0",
+    "semantic_hash": "4de0359975bdf4dd7e65a5f7b77595d0"
+  },
+  "strus-backend/src/modules/execution/dtos/create-project-asset.dto.ts": {
+    "mtime": 1790173496.4865909,
+    "seen": 1795792739.298141,
+    "ast_hash": "fd72bf298f253034d6874754dee090fa",
+    "semantic_hash": "fd72bf298f253034d6874754dee090fa"
+  },
+  "strus-backend/src/modules/execution/dtos/review-submission.dto.ts": {
+    "mtime": 1783867332.5820048,
+    "seen": 1795792739.298141,
+    "ast_hash": "be80c49afcc98ee1acdf6ae907b056d4",
+    "semantic_hash": "be80c49afcc98ee1acdf6ae907b056d4"
+  },
+  "strus-backend/src/modules/execution/dtos/update-milestone.dto.ts": {
+    "mtime": 1783760500.516085,
+    "seen": 1795792739.298141,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/execution/dtos/update-project-asset.dto.ts": {
+    "mtime": 1783785174.1649697,
+    "seen": 1795792739.298142,
+    "ast_hash": "4fd51bb297bd247fd7d7cfe7259fefca",
+    "semantic_hash": "4fd51bb297bd247fd7d7cfe7259fefca"
+  },
+  "strus-backend/src/modules/execution/index.ts": {
+    "mtime": 1783764395.4685094,
+    "seen": 1795792739.298143,
+    "ast_hash": "3bb507d6ccb9bb1fa17b5fcd8ad6f224",
+    "semantic_hash": "3bb507d6ccb9bb1fa17b5fcd8ad6f224"
+  },
+  "strus-backend/src/modules/execution/interfaces/execution.interface.ts": {
+    "mtime": 1785956020.9295917,
+    "seen": 1795792739.298143,
+    "ast_hash": "e8878ee85c475ca68da33cd3731ad732",
+    "semantic_hash": "e8878ee85c475ca68da33cd3731ad732"
+  },
+  "strus-backend/src/modules/execution/jobs/action-request-expiration.job.ts": {
+    "mtime": 1787154590.215696,
+    "seen": 1795792739.298144,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/execution/jobs/event-scheduler.jobs.ts": {
+    "mtime": 1793711848.779219,
+    "seen": 1795792739.298144,
+    "ast_hash": "c0c31672ba044ac2a955a1979fb4c395",
+    "semantic_hash": "c0c31672ba044ac2a955a1979fb4c395"
+  },
+  "strus-backend/src/modules/execution/jobs/execution.scheduler.ts": {
+    "mtime": 1793711848.7737901,
+    "seen": 1795792739.298145,
+    "ast_hash": "513d05361bab4e1bf2ab13791a14cc50",
+    "semantic_hash": "513d05361bab4e1bf2ab13791a14cc50"
+  },
+  "strus-backend/src/modules/execution/jobs/negotiation-expiration.job.ts": {
+    "mtime": 1787203801.8037112,
+    "seen": 1795792739.298145,
+    "ast_hash": "9367b86a456e30f477343f9efe4848d3",
+    "semantic_hash": "9367b86a456e30f477343f9efe4848d3"
+  },
+  "strus-backend/src/modules/execution/jobs/submission-auto-approval.job.ts": {
+    "mtime": 1785956020.9296134,
+    "seen": 1795792739.298146,
+    "ast_hash": "82706292a84d7dfded47c7a89f1050a0",
+    "semantic_hash": "82706292a84d7dfded47c7a89f1050a0"
+  },
+  "strus-backend/src/modules/execution/mappers/execution-audit.mapper.ts": {
+    "mtime": 1783760510.4803097,
+    "seen": 1795792739.298146,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/execution/mappers/execution.mapper.ts": {
+    "mtime": 1785956020.9293592,
+    "seen": 1795792739.298147,
+    "ast_hash": "0859170775da9840e4fd921235bae59c",
+    "semantic_hash": "0859170775da9840e4fd921235bae59c"
+  },
+  "strus-backend/src/modules/execution/mappers/milestone.mapper.ts": {
+    "mtime": 1785956020.9296224,
+    "seen": 1795792739.2981482,
+    "ast_hash": "71cd50d15c95f2836fbf304503e7f49c",
+    "semantic_hash": "71cd50d15c95f2836fbf304503e7f49c"
+  },
+  "strus-backend/src/modules/execution/mappers/project-asset.mapper.ts": {
+    "mtime": 1790173496.4861288,
+    "seen": 1795792739.2981482,
+    "ast_hash": "74d09157b8c8c8a6a13c81063f1b65a2",
+    "semantic_hash": "74d09157b8c8c8a6a13c81063f1b65a2"
+  },
+  "strus-backend/src/modules/execution/mappers/revision-request.mapper.ts": {
+    "mtime": 1785956020.9295244,
+    "seen": 1795792739.298149,
+    "ast_hash": "7cc0e3b3bc574afa4ff3211f7cecadf7",
+    "semantic_hash": "7cc0e3b3bc574afa4ff3211f7cecadf7"
+  },
+  "strus-backend/src/modules/execution/mappers/submission.mapper.ts": {
+    "mtime": 1785956020.9294748,
+    "seen": 1795792739.298149,
+    "ast_hash": "d16bc94decfad9f74945be3ba6143e62",
+    "semantic_hash": "d16bc94decfad9f74945be3ba6143e62"
+  },
+  "strus-backend/src/modules/execution/middleware/project-asset-upload.middleware.ts": {
+    "mtime": 1785956020.9294703,
+    "seen": 1795792739.2981498,
+    "ast_hash": "14bfe8c95b6f60d7e3a3e148219bdae5",
+    "semantic_hash": "14bfe8c95b6f60d7e3a3e148219bdae5"
+  },
+  "strus-backend/src/modules/execution/middleware/submission-upload.middleware.ts": {
+    "mtime": 1785956020.9295259,
+    "seen": 1795792739.298151,
+    "ast_hash": "daa417e72bb1f13b3e0dfc83c81b8602",
+    "semantic_hash": "daa417e72bb1f13b3e0dfc83c81b8602"
+  },
+  "strus-backend/src/modules/execution/repositories/execution-audit.repository.ts": {
+    "mtime": 1785956020.9292886,
+    "seen": 1795792739.298151,
+    "ast_hash": "89cd7ea648f9b9904878e4d635afb2bd",
+    "semantic_hash": "89cd7ea648f9b9904878e4d635afb2bd"
+  },
+  "strus-backend/src/modules/execution/repositories/execution.repository.ts": {
+    "mtime": 1785956020.9292734,
+    "seen": 1795792739.298151,
+    "ast_hash": "aec88bdf4fd3cda91f5d3db9cb040f3c",
+    "semantic_hash": "aec88bdf4fd3cda91f5d3db9cb040f3c"
+  },
+  "strus-backend/src/modules/execution/repositories/milestone-extension.repository.ts": {
+    "mtime": 1786029156.5952945,
+    "seen": 1795792739.298152,
+    "ast_hash": "ebf0ccc5187bee537dba502d25820085",
+    "semantic_hash": "ebf0ccc5187bee537dba502d25820085"
+  },
+  "strus-backend/src/modules/execution/repositories/milestone-specification.repository.ts": {
+    "mtime": 1785956020.929251,
+    "seen": 1795792739.298152,
+    "ast_hash": "574f4a4152e0aa1ffa1a56b867b5e059",
+    "semantic_hash": "574f4a4152e0aa1ffa1a56b867b5e059"
+  },
+  "strus-backend/src/modules/execution/repositories/project-asset.repository.ts": {
+    "mtime": 1790173496.4872558,
+    "seen": 1795792739.298153,
+    "ast_hash": "c881211f55ded0a306203e2e55f1ec19",
+    "semantic_hash": "c881211f55ded0a306203e2e55f1ec19"
+  },
+  "strus-backend/src/modules/execution/repositories/revision-request.repository.ts": {
+    "mtime": 1785956020.9295516,
+    "seen": 1795792739.2981539,
+    "ast_hash": "9051b2f33ea29fda108ac05b0fe03cbb",
+    "semantic_hash": "9051b2f33ea29fda108ac05b0fe03cbb"
+  },
+  "strus-backend/src/modules/execution/repositories/submission-auto-approval.repository.ts": {
+    "mtime": 1785956020.9295924,
+    "seen": 1795792739.2981539,
+    "ast_hash": "4301534f9fe3f65655b72df4aed8016b",
+    "semantic_hash": "4301534f9fe3f65655b72df4aed8016b"
+  },
+  "strus-backend/src/modules/execution/repositories/submission.repository.ts": {
+    "mtime": 1785956020.9294634,
+    "seen": 1795792739.2981539,
+    "ast_hash": "7afa69af392a2b5f535fdd69166b647a",
+    "semantic_hash": "7afa69af392a2b5f535fdd69166b647a"
+  },
+  "strus-backend/src/modules/execution/routes/execution.routes.ts": {
+    "mtime": 1784197935.4490504,
+    "seen": 1795792739.298155,
+    "ast_hash": "f02809823ff9cc21db5a5be9d03e8779",
+    "semantic_hash": "f02809823ff9cc21db5a5be9d03e8779"
+  },
+  "strus-backend/src/modules/execution/routes/index.ts": {
+    "mtime": 1783857845.1902301,
+    "seen": 1795792739.298155,
+    "ast_hash": "703ba01e77e012c57c51cefe1fcdc00a",
+    "semantic_hash": "703ba01e77e012c57c51cefe1fcdc00a"
+  },
+  "strus-backend/src/modules/execution/routes/submission.routes.ts": {
+    "mtime": 1784125776.3911982,
+    "seen": 1795792739.298156,
+    "ast_hash": "89cd7e541b3de94d44de84a6585df82f",
+    "semantic_hash": "89cd7e541b3de94d44de84a6585df82f"
+  },
+  "strus-backend/src/modules/execution/services/execution-audit.service.ts": {
+    "mtime": 1784197885.798122,
+    "seen": 1795792739.298156,
+    "ast_hash": "b0155ed530b7c7a63ca1c5569c78b60a",
+    "semantic_hash": "b0155ed530b7c7a63ca1c5569c78b60a"
+  },
+  "strus-backend/src/modules/execution/services/execution-permission.service.ts": {
+    "mtime": 1785956020.9293268,
+    "seen": 1795792739.298157,
+    "ast_hash": "b53d8d0655ce3e0bea6871e598901047",
+    "semantic_hash": "b53d8d0655ce3e0bea6871e598901047"
+  },
+  "strus-backend/src/modules/execution/services/execution-plan.service.ts": {
+    "mtime": 1793871363.4848325,
+    "seen": 1795792739.2981582,
+    "ast_hash": "2b2acbbeac5d995dfe290f74f810f2e2",
+    "semantic_hash": "2b2acbbeac5d995dfe290f74f810f2e2"
+  },
+  "strus-backend/src/modules/execution/services/execution.service.ts": {
+    "mtime": 1785956020.9300084,
+    "seen": 1795792739.2981582,
+    "ast_hash": "d7379bfe880837fef3dfb27e715ae9a4",
+    "semantic_hash": "d7379bfe880837fef3dfb27e715ae9a4"
+  },
+  "strus-backend/src/modules/execution/services/milestone-extension.service.ts": {
+    "mtime": 1785956020.9294112,
+    "seen": 1795792739.2981591,
+    "ast_hash": "6c45fb9492dd7978464fa46ee17bc851",
+    "semantic_hash": "6c45fb9492dd7978464fa46ee17bc851"
+  },
+  "strus-backend/src/modules/execution/services/milestone-specification.service.ts": {
+    "mtime": 1785956020.9292662,
+    "seen": 1795792739.2981591,
+    "ast_hash": "204df6093f590f22421aadb895788fbb",
+    "semantic_hash": "204df6093f590f22421aadb895788fbb"
+  },
+  "strus-backend/src/modules/execution/services/project-asset.service.ts": {
+    "mtime": 1790173496.487605,
+    "seen": 1795792739.29816,
+    "ast_hash": "abc5f5002f20fb1dae4fd86b52241d1a",
+    "semantic_hash": "abc5f5002f20fb1dae4fd86b52241d1a"
+  },
+  "strus-backend/src/modules/execution/services/submission-review.service.ts": {
+    "mtime": 1795710167.8292909,
+    "seen": 1795792739.29816,
+    "ast_hash": "6beaa8cb778a85f2d7a0c3c1149df31a",
+    "semantic_hash": "6beaa8cb778a85f2d7a0c3c1149df31a"
+  },
+  "strus-backend/src/modules/execution/services/submission.service.ts": {
+    "mtime": 1785956020.9295096,
+    "seen": 1795792739.2981608,
+    "ast_hash": "1cf1ee42c56bd6d39b5a823d7e24cae1",
+    "semantic_hash": "1cf1ee42c56bd6d39b5a823d7e24cae1"
+  },
+  "strus-backend/src/modules/execution/utils/milestone-deadline.util.ts": {
+    "mtime": 1784181917.6543825,
+    "seen": 1795792739.2981608,
+    "ast_hash": "a5eb05d6a79746073306b9cbc782f6c4",
+    "semantic_hash": "a5eb05d6a79746073306b9cbc782f6c4"
+  },
+  "strus-backend/src/modules/execution/validators/execution.validator.ts": {
+    "mtime": 1785956020.9293368,
+    "seen": 1795792739.298162,
+    "ast_hash": "0dafb77753588f2e6a6ea945ca8639e5",
+    "semantic_hash": "0dafb77753588f2e6a6ea945ca8639e5"
+  },
+  "strus-backend/src/modules/execution/validators/milestone-extension.validator.ts": {
+    "mtime": 1785956020.929392,
+    "seen": 1795792739.298162,
+    "ast_hash": "240bb5f126246832b636e32de3d8da8b",
+    "semantic_hash": "240bb5f126246832b636e32de3d8da8b"
+  },
+  "strus-backend/src/modules/execution/validators/milestone.validator.ts": {
+    "mtime": 1785956020.929953,
+    "seen": 1795792739.298163,
+    "ast_hash": "192f83dad7b2fd4d6e6a041c5985cff7",
+    "semantic_hash": "192f83dad7b2fd4d6e6a041c5985cff7"
+  },
+  "strus-backend/src/modules/execution/validators/project-asset.validator.ts": {
+    "mtime": 1790173496.486229,
+    "seen": 1795792739.298163,
+    "ast_hash": "c4cb6bc31cbf274af7b97e0c5da5c019",
+    "semantic_hash": "c4cb6bc31cbf274af7b97e0c5da5c019"
+  },
+  "strus-backend/src/modules/execution/validators/submission-review.validator.ts": {
+    "mtime": 1785956020.9295552,
+    "seen": 1795792739.298164,
+    "ast_hash": "d0fae4790dda200eecfcd6cdad69f570",
+    "semantic_hash": "d0fae4790dda200eecfcd6cdad69f570"
+  },
+  "strus-backend/src/modules/execution/validators/submission.validator.ts": {
+    "mtime": 1785956020.929497,
+    "seen": 1795792739.298164,
+    "ast_hash": "4ea1a9c0172a46f62a0ba11b491908b4",
+    "semantic_hash": "4ea1a9c0172a46f62a0ba11b491908b4"
+  },
+  "strus-backend/src/modules/negotiation/cache/negotiation.cache.ts": {
+    "mtime": 1786086099.1802824,
+    "seen": 1795792739.298165,
+    "ast_hash": "b9fd8e5a51266745e5d471a839e39adb",
+    "semantic_hash": "b9fd8e5a51266745e5d471a839e39adb"
+  },
+  "strus-backend/src/modules/negotiation/controllers/negotiation.controller.ts": {
+    "mtime": 1795711476.6749392,
+    "seen": 1795792739.298165,
+    "ast_hash": "e0d63f9f3a3af0ef9f8edcdceecc1fab",
+    "semantic_hash": "e0d63f9f3a3af0ef9f8edcdceecc1fab"
+  },
+  "strus-backend/src/modules/negotiation/dtos/create-negotiation.dto.ts": {
+    "mtime": 1786094676.477184,
+    "seen": 1795792739.298166,
+    "ast_hash": "4ef1883138814e00d28b6938b9398ae8",
+    "semantic_hash": "4ef1883138814e00d28b6938b9398ae8"
+  },
+  "strus-backend/src/modules/negotiation/dtos/milestone-id-param.dto.ts": {
+    "mtime": 1786094740.4321058,
+    "seen": 1795792739.298166,
+    "ast_hash": "808185c33c25a6c90b3a02aefec4a341",
+    "semantic_hash": "808185c33c25a6c90b3a02aefec4a341"
+  },
+  "strus-backend/src/modules/negotiation/dtos/negotiation-id-param.dto.ts": {
+    "mtime": 1786094308.069511,
+    "seen": 1795792739.298167,
+    "ast_hash": "0363a372468c0b81d972f38a86c75a0e",
+    "semantic_hash": "0363a372468c0b81d972f38a86c75a0e"
+  },
+  "strus-backend/src/modules/negotiation/index.ts": {
+    "mtime": 1786094844.7651615,
+    "seen": 1795792739.298167,
+    "ast_hash": "b6f797a2428500a9da5ebe991d9fe6c9",
+    "semantic_hash": "b6f797a2428500a9da5ebe991d9fe6c9"
+  },
+  "strus-backend/src/modules/negotiation/interfaces/negotiation-list-response.interface.ts": {
+    "mtime": 1786084642.3940985,
+    "seen": 1795792739.2981682,
+    "ast_hash": "83951fd393f2e8dbc3ff186a39960e91",
+    "semantic_hash": "83951fd393f2e8dbc3ff186a39960e91"
+  },
+  "strus-backend/src/modules/negotiation/interfaces/negotiation-response.interface.ts": {
+    "mtime": 1786204927.937398,
+    "seen": 1795792739.2981682,
+    "ast_hash": "71b1be0c9caa32f5e079a80e7c3f1b30",
+    "semantic_hash": "71b1be0c9caa32f5e079a80e7c3f1b30"
+  },
+  "strus-backend/src/modules/negotiation/mappers/negotiation.mapper.ts": {
+    "mtime": 1786090220.68976,
+    "seen": 1795792739.2981691,
+    "ast_hash": "cd4795f0bae76fef4f79170c20e3b39a",
+    "semantic_hash": "cd4795f0bae76fef4f79170c20e3b39a"
+  },
+  "strus-backend/src/modules/negotiation/repositories/action-request-participant.repository.ts": {
+    "mtime": 1786091031.9375718,
+    "seen": 1795792739.2981691,
+    "ast_hash": "c5eaac244879468c1af98fed2868b061",
+    "semantic_hash": "c5eaac244879468c1af98fed2868b061"
+  },
+  "strus-backend/src/modules/negotiation/repositories/action-request.repository.ts": {
+    "mtime": 1786805025.1578195,
+    "seen": 1795792739.29817,
+    "ast_hash": "ad8e800c1fcd90ec3f838c819552bd17",
+    "semantic_hash": "ad8e800c1fcd90ec3f838c819552bd17"
+  },
+  "strus-backend/src/modules/negotiation/repositories/negotiation-helper.repository.ts": {
+    "mtime": 1795711390.0652447,
+    "seen": 1795792739.29817,
+    "ast_hash": "037ff54f7aec91aba467c1972a8e3d98",
+    "semantic_hash": "037ff54f7aec91aba467c1972a8e3d98"
+  },
+  "strus-backend/src/modules/negotiation/repositories/negotiation.repository.ts": {
+    "mtime": 1786092278.9567258,
+    "seen": 1795792739.2981708,
+    "ast_hash": "0bd08abe1e6f6adeed920cd8501ee10e",
+    "semantic_hash": "0bd08abe1e6f6adeed920cd8501ee10e"
+  },
+  "strus-backend/src/modules/negotiation/routes/negotiation.routes.ts": {
+    "mtime": 1786094841.8721051,
+    "seen": 1795792739.2981708,
+    "ast_hash": "e31db93ef812921854661b50ad3f672a",
+    "semantic_hash": "e31db93ef812921854661b50ad3f672a"
+  },
+  "strus-backend/src/modules/negotiation/scheduler/negotiation-expiry.scheduler.ts": {
+    "mtime": 1786043038.7742648,
+    "seen": 1795792739.298172,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/negotiation/services/negotiation.service.ts": {
+    "mtime": 1795711439.8772366,
+    "seen": 1795792739.298172,
+    "ast_hash": "64f8338aa627957ea7f67260e866d3b3",
+    "semantic_hash": "64f8338aa627957ea7f67260e866d3b3"
+  },
+  "strus-backend/src/modules/negotiation/types/create-negotiation.types.ts": {
+    "mtime": 1786204116.982689,
+    "seen": 1795792739.298173,
+    "ast_hash": "a713d84d1de13836a6c3ad9834d95dbe",
+    "semantic_hash": "a713d84d1de13836a6c3ad9834d95dbe"
+  },
+  "strus-backend/src/modules/negotiation/types/socket-events.types.ts": {
+    "mtime": 1786205263.2693508,
+    "seen": 1795792739.298173,
+    "ast_hash": "f8f56f8e374eb46d651ef4256cc85735",
+    "semantic_hash": "f8f56f8e374eb46d651ef4256cc85735"
+  },
+  "strus-backend/src/modules/negotiation/validators/create-negotiation.validator.ts": {
+    "mtime": 1786043038.7795746,
+    "seen": 1795792739.298174,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/negotiation/validators/respond-negotiation.validator.ts": {
+    "mtime": 1786043038.7811427,
+    "seen": 1795792739.298174,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/project/cache/project-audit.cache.ts": {
+    "mtime": 1785956020.9307127,
+    "seen": 1795792739.2981749,
+    "ast_hash": "cf4b0d0a4d6c0e879fd8a48f1ed5683b",
+    "semantic_hash": "cf4b0d0a4d6c0e879fd8a48f1ed5683b"
+  },
+  "strus-backend/src/modules/project/cache/project.cache.ts": {
+    "mtime": 1795709947.071225,
+    "seen": 1795792739.2981749,
+    "ast_hash": "c472a70860a4eec9a9abb8869938c637",
+    "semantic_hash": "c472a70860a4eec9a9abb8869938c637"
+  },
+  "strus-backend/src/modules/project/constants/project.constants.ts": {
+    "mtime": 1783351140.6218038,
+    "seen": 1795792739.298176,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/project/controllers/project-audit.controller.ts": {
+    "mtime": 1795709989.0986652,
+    "seen": 1795792739.298176,
+    "ast_hash": "c9869f2f9965d8d9ceb062f4bc989bb4",
+    "semantic_hash": "c9869f2f9965d8d9ceb062f4bc989bb4"
+  },
+  "strus-backend/src/modules/project/controllers/project.controller.ts": {
+    "mtime": 1795717032.520862,
+    "seen": 1795792739.298177,
+    "ast_hash": "b573911ba8008177cea13590b6732ab4",
+    "semantic_hash": "b573911ba8008177cea13590b6732ab4"
+  },
+  "strus-backend/src/modules/project/dtos/create-project.dto.ts": {
+    "mtime": 1783594998.4132774,
+    "seen": 1795792739.298177,
+    "ast_hash": "9862c9b10093f44c39176ce852cebe1b",
+    "semantic_hash": "9862c9b10093f44c39176ce852cebe1b"
+  },
+  "strus-backend/src/modules/project/dtos/list-project-audits.dto.ts": {
+    "mtime": 1785956020.9307182,
+    "seen": 1795792739.298178,
+    "ast_hash": "ec638fb7965713ca3d0e4980b9f5b778",
+    "semantic_hash": "ec638fb7965713ca3d0e4980b9f5b778"
+  },
+  "strus-backend/src/modules/project/dtos/list-projects.dto.ts": {
+    "mtime": 1785956020.929986,
+    "seen": 1795792739.298178,
+    "ast_hash": "0b4f683e34bfa4d07630b89ab4ed1e96",
+    "semantic_hash": "0b4f683e34bfa4d07630b89ab4ed1e96"
+  },
+  "strus-backend/src/modules/project/dtos/transfer-project.dto.ts": {
+    "mtime": 1783596809.866732,
+    "seen": 1795792739.2981791,
+    "ast_hash": "1e75e70b13a75e503a949b9da78b9a5b",
+    "semantic_hash": "1e75e70b13a75e503a949b9da78b9a5b"
+  },
+  "strus-backend/src/modules/project/dtos/update-project-status.dto.ts": {
+    "mtime": 1785956020.9307356,
+    "seen": 1795792739.2981791,
+    "ast_hash": "1b95a3b92496e5665e9eb0689db0d482",
+    "semantic_hash": "1b95a3b92496e5665e9eb0689db0d482"
+  },
+  "strus-backend/src/modules/project/dtos/update-project.dto.ts": {
+    "mtime": 1783595007.9180026,
+    "seen": 1795792739.29818,
+    "ast_hash": "49213d05e534698fcda4e0be3e0218ef",
+    "semantic_hash": "49213d05e534698fcda4e0be3e0218ef"
+  },
+  "strus-backend/src/modules/project/index.ts": {
+    "mtime": 1783528423.7639484,
+    "seen": 1795792739.29818,
+    "ast_hash": "090b66e96929694d2150465fd495bea2",
+    "semantic_hash": "090b66e96929694d2150465fd495bea2"
+  },
+  "strus-backend/src/modules/project/interfaces/project.interface.ts": {
+    "mtime": 1785956020.9307833,
+    "seen": 1795792739.298181,
+    "ast_hash": "d82bc3252cfacbc507658585d48592e6",
+    "semantic_hash": "d82bc3252cfacbc507658585d48592e6"
+  },
+  "strus-backend/src/modules/project/mappers/project-audit.mapper.ts": {
+    "mtime": 1783531326.8472877,
+    "seen": 1795792739.298181,
+    "ast_hash": "e4abdb215e3298e52fd143e7a067a599",
+    "semantic_hash": "e4abdb215e3298e52fd143e7a067a599"
+  },
+  "strus-backend/src/modules/project/mappers/project.mapper.ts": {
+    "mtime": 1785956020.930773,
+    "seen": 1795792739.2981818,
+    "ast_hash": "baad361dc91f61ffa45de7091a956db2",
+    "semantic_hash": "baad361dc91f61ffa45de7091a956db2"
+  },
+  "strus-backend/src/modules/project/repositories/project-audit.repository.ts": {
+    "mtime": 1785956020.9307578,
+    "seen": 1795792739.2981818,
+    "ast_hash": "fa711b0ea01c28a1f19b80a0397b8109",
+    "semantic_hash": "fa711b0ea01c28a1f19b80a0397b8109"
+  },
+  "strus-backend/src/modules/project/repositories/project.repository.ts": {
+    "mtime": 1789314644.153567,
+    "seen": 1795792739.298183,
+    "ast_hash": "13025a8048ee8bee0ac5b87d8b0d6206",
+    "semantic_hash": "13025a8048ee8bee0ac5b87d8b0d6206"
+  },
+  "strus-backend/src/modules/project/routes/index.ts": {
+    "mtime": 1783528306.7068481,
+    "seen": 1795792739.298183,
+    "ast_hash": "0a114f55c433347a2639eb67f7eadce5",
+    "semantic_hash": "0a114f55c433347a2639eb67f7eadce5"
+  },
+  "strus-backend/src/modules/project/routes/project-audit.routes.ts": {
+    "mtime": 1783351158.0698724,
+    "seen": 1795792739.298184,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/project/routes/project.routes.ts": {
+    "mtime": 1789314818.448385,
+    "seen": 1795792739.298184,
+    "ast_hash": "a314a37e109b3a7738fe0939af911a11",
+    "semantic_hash": "a314a37e109b3a7738fe0939af911a11"
+  },
+  "strus-backend/src/modules/project/services/project-audit.service.ts": {
+    "mtime": 1783521072.5421796,
+    "seen": 1795792739.2981849,
+    "ast_hash": "a6317d4c0661c2d040c54fc4c7990a2e",
+    "semantic_hash": "a6317d4c0661c2d040c54fc4c7990a2e"
+  },
+  "strus-backend/src/modules/project/services/project-cache.service.ts": {
+    "mtime": 1783351186.9288802,
+    "seen": 1795792739.2981849,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/project/services/project-permission.service.ts": {
+    "mtime": 1787594635.283265,
+    "seen": 1795792739.298186,
+    "ast_hash": "a730c5b1d323dd13cece5dcda368f234",
+    "semantic_hash": "a730c5b1d323dd13cece5dcda368f234"
+  },
+  "strus-backend/src/modules/project/services/project.service.ts": {
+    "mtime": 1795716940.1637447,
+    "seen": 1795792739.298186,
+    "ast_hash": "5ab0db3ab3b1ffa4395bb6af66b04bca",
+    "semantic_hash": "5ab0db3ab3b1ffa4395bb6af66b04bca"
+  },
+  "strus-backend/src/modules/project/types/project.types.ts": {
+    "mtime": 1783351140.6217704,
+    "seen": 1795792739.298187,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/project/utils/project.util.ts": {
+    "mtime": 1783351140.6218736,
+    "seen": 1795792739.298187,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/project/validators/project.validator.ts": {
+    "mtime": 1785956020.9307482,
+    "seen": 1795792739.298188,
+    "ast_hash": "0b1b77b66b7a1237c2735801b3aaace1",
+    "semantic_hash": "0b1b77b66b7a1237c2735801b3aaace1"
+  },
+  "strus-backend/src/modules/users/cache/profile.cache.ts": {
+    "mtime": 1785956020.9297016,
+    "seen": 1795792739.298188,
+    "ast_hash": "b1ebf1926c2ae8f1abc2616bddd531fa",
+    "semantic_hash": "b1ebf1926c2ae8f1abc2616bddd531fa"
+  },
+  "strus-backend/src/modules/users/cache/username.cache.ts": {
+    "mtime": 1785956020.9296863,
+    "seen": 1795792739.2981892,
+    "ast_hash": "147206e2a1251a00e260127d51b22898",
+    "semantic_hash": "147206e2a1251a00e260127d51b22898"
+  },
+  "strus-backend/src/modules/users/constants/prohibited-usernames.ts": {
+    "mtime": 1783101836.3411002,
+    "seen": 1795792739.2981892,
+    "ast_hash": "db7a1ec47df2a061adc7c914766ba63b",
+    "semantic_hash": "db7a1ec47df2a061adc7c914766ba63b"
+  },
+  "strus-backend/src/modules/users/constants/reserved-usernames.ts": {
+    "mtime": 1783101540.0327487,
+    "seen": 1795792739.29819,
+    "ast_hash": "dd268623d5d50514776d3c78a84ba8c6",
+    "semantic_hash": "dd268623d5d50514776d3c78a84ba8c6"
+  },
+  "strus-backend/src/modules/users/constants/username.constants.ts": {
+    "mtime": 1783101534.610391,
+    "seen": 1795792739.29819,
+    "ast_hash": "e3c6df3bd681b63c8cf3d701a8228057",
+    "semantic_hash": "e3c6df3bd681b63c8cf3d701a8228057"
+  },
+  "strus-backend/src/modules/users/controllers/avatar.controller.ts": {
+    "mtime": 1783155784.6492739,
+    "seen": 1795792739.298191,
+    "ast_hash": "e9a5da89481ab39676deb3746bcda76d",
+    "semantic_hash": "e9a5da89481ab39676deb3746bcda76d"
+  },
+  "strus-backend/src/modules/users/controllers/profile.controller.ts": {
+    "mtime": 1783153093.5489464,
+    "seen": 1795792739.298191,
+    "ast_hash": "aab33acd2bccdc5bb0bbec9a188e8a58",
+    "semantic_hash": "aab33acd2bccdc5bb0bbec9a188e8a58"
+  },
+  "strus-backend/src/modules/users/controllers/search.controller.ts": {
+    "mtime": 1783255775.8541234,
+    "seen": 1795792739.2981918,
+    "ast_hash": "97933f658b07372a274fa3ac9e0f43fc",
+    "semantic_hash": "97933f658b07372a274fa3ac9e0f43fc"
+  },
+  "strus-backend/src/modules/users/controllers/username.controller.ts": {
+    "mtime": 1783181351.7029533,
+    "seen": 1795792739.2981918,
+    "ast_hash": "c4dfda19939291c6c4edcbde25f78d19",
+    "semantic_hash": "c4dfda19939291c6c4edcbde25f78d19"
+  },
+  "strus-backend/src/modules/users/dtos/avatar.dto.ts": {
+    "mtime": 1783155671.9233825,
+    "seen": 1795792739.298193,
+    "ast_hash": "a8d0f7cd23c84eb9e994f91c290f5304",
+    "semantic_hash": "a8d0f7cd23c84eb9e994f91c290f5304"
+  },
+  "strus-backend/src/modules/users/dtos/check-username.dto.ts": {
+    "mtime": 1783143964.2902544,
+    "seen": 1795792739.298193,
+    "ast_hash": "7b48e473b91078e65a60e368978efb17",
+    "semantic_hash": "7b48e473b91078e65a60e368978efb17"
+  },
+  "strus-backend/src/modules/users/dtos/create-profile.dto.ts": {
+    "mtime": 1783101688.263245,
+    "seen": 1795792739.298194,
+    "ast_hash": "dd8c4b5278a7efe8dae0d5db761973a2",
+    "semantic_hash": "dd8c4b5278a7efe8dae0d5db761973a2"
+  },
+  "strus-backend/src/modules/users/dtos/search-profile-query.dto.ts": {
+    "mtime": 1783255563.473114,
+    "seen": 1795792739.298194,
+    "ast_hash": "f5bdb36459c3648f56cb3ed1fe89d5b1",
+    "semantic_hash": "f5bdb36459c3648f56cb3ed1fe89d5b1"
+  },
+  "strus-backend/src/modules/users/dtos/update-profile.dto.ts": {
+    "mtime": 1783152599.9035182,
+    "seen": 1795792739.298195,
+    "ast_hash": "e115fbf7792c9f76d2075c1348b62865",
+    "semantic_hash": "e115fbf7792c9f76d2075c1348b62865"
+  },
+  "strus-backend/src/modules/users/dtos/update-username.dto.ts": {
+    "mtime": 1783152911.0938454,
+    "seen": 1795792739.298195,
+    "ast_hash": "97c9e5e7fcb4ee2bf4a858a4e46a818a",
+    "semantic_hash": "97c9e5e7fcb4ee2bf4a858a4e46a818a"
+  },
+  "strus-backend/src/modules/users/index.ts": {
+    "mtime": 1783103009.865714,
+    "seen": 1795792739.298196,
+    "ast_hash": "3426c3734c0d0771b9c8d12d1ae16942",
+    "semantic_hash": "3426c3734c0d0771b9c8d12d1ae16942"
+  },
+  "strus-backend/src/modules/users/interfaces/avatar-response.interface.ts": {
+    "mtime": 1783155664.0516636,
+    "seen": 1795792739.298196,
+    "ast_hash": "58ce01817c29efb16734df2db2640e8a",
+    "semantic_hash": "58ce01817c29efb16734df2db2640e8a"
+  },
+  "strus-backend/src/modules/users/interfaces/check-username-response.interface.ts": {
+    "mtime": 1783150490.7635667,
+    "seen": 1795792739.298197,
+    "ast_hash": "04b0f9f70363e60d10f00511ee900daa",
+    "semantic_hash": "04b0f9f70363e60d10f00511ee900daa"
+  },
+  "strus-backend/src/modules/users/interfaces/create-profile.interface.ts": {
+    "mtime": 1783101494.4998276,
+    "seen": 1795792739.298197,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/users/interfaces/my-profile-response.interface.ts": {
+    "mtime": 1783148649.4453826,
+    "seen": 1795792739.298198,
+    "ast_hash": "0a615eaf91be71b0a364d50b3ab28df8",
+    "semantic_hash": "0a615eaf91be71b0a364d50b3ab28df8"
+  },
+  "strus-backend/src/modules/users/interfaces/profile-response.interface.ts": {
+    "mtime": 1783102794.2939084,
+    "seen": 1795792739.298198,
+    "ast_hash": "e5f6a234587045401f9a565c86523ad0",
+    "semantic_hash": "e5f6a234587045401f9a565c86523ad0"
+  },
+  "strus-backend/src/modules/users/interfaces/profile-search-response.interface.ts": {
+    "mtime": 1783255574.0545845,
+    "seen": 1795792739.298199,
+    "ast_hash": "d6129c312a8eeed2c041882ad4e8b927",
+    "semantic_hash": "d6129c312a8eeed2c041882ad4e8b927"
+  },
+  "strus-backend/src/modules/users/interfaces/update-profile-response.interface.ts": {
+    "mtime": 1783152616.3452494,
+    "seen": 1795792739.298199,
+    "ast_hash": "e637be65937f495bb45d406b644b6fd4",
+    "semantic_hash": "e637be65937f495bb45d406b644b6fd4"
+  },
+  "strus-backend/src/modules/users/interfaces/update-username-response.interface.ts": {
+    "mtime": 1783152924.3929577,
+    "seen": 1795792739.2982001,
+    "ast_hash": "bade6a16390000e270d08c6c52be90e1",
+    "semantic_hash": "bade6a16390000e270d08c6c52be90e1"
+  },
+  "strus-backend/src/modules/users/mappers/my-profile.mapper.ts": {
+    "mtime": 1785956020.9296668,
+    "seen": 1795792739.2982001,
+    "ast_hash": "e796b9079380cb7866d5959faeba8d7a",
+    "semantic_hash": "e796b9079380cb7866d5959faeba8d7a"
+  },
+  "strus-backend/src/modules/users/mappers/profile-search.mapper.ts": {
+    "mtime": 1783255581.0953991,
+    "seen": 1795792739.298201,
+    "ast_hash": "394395f5585651b0d801606d9ed37c41",
+    "semantic_hash": "394395f5585651b0d801606d9ed37c41"
+  },
+  "strus-backend/src/modules/users/mappers/profile.mapper.ts": {
+    "mtime": 1785956020.9296634,
+    "seen": 1795792739.298201,
+    "ast_hash": "2451a56b89999b32b1168647e43c5b8b",
+    "semantic_hash": "2451a56b89999b32b1168647e43c5b8b"
+  },
+  "strus-backend/src/modules/users/repositories/profile.repository.ts": {
+    "mtime": 1787586789.3468611,
+    "seen": 1795792739.298202,
+    "ast_hash": "2c68f530db0532c81487b2f979b57145",
+    "semantic_hash": "2c68f530db0532c81487b2f979b57145"
+  },
+  "strus-backend/src/modules/users/routes/avatar.routes.ts": {
+    "mtime": 1785956020.9297392,
+    "seen": 1795792739.298202,
+    "ast_hash": "8b9861723718cb1951540a3518213672",
+    "semantic_hash": "8b9861723718cb1951540a3518213672"
+  },
+  "strus-backend/src/modules/users/routes/index.ts": {
+    "mtime": 1783528348.9252548,
+    "seen": 1795792739.298203,
+    "ast_hash": "4e6d9626a4ede62f684eb53e0acf09b5",
+    "semantic_hash": "4e6d9626a4ede62f684eb53e0acf09b5"
+  },
+  "strus-backend/src/modules/users/routes/profile.routes.ts": {
+    "mtime": 1783152742.3501964,
+    "seen": 1795792739.298203,
+    "ast_hash": "44971f605f9ad53b767da45e71e777b9",
+    "semantic_hash": "44971f605f9ad53b767da45e71e777b9"
+  },
+  "strus-backend/src/modules/users/routes/search.routes.ts": {
+    "mtime": 1783255676.0368226,
+    "seen": 1795792739.298204,
+    "ast_hash": "2d1d5bf73f6cb49e076f615f4a7530d6",
+    "semantic_hash": "2d1d5bf73f6cb49e076f615f4a7530d6"
+  },
+  "strus-backend/src/modules/users/routes/username.routes.ts": {
+    "mtime": 1783153349.2138238,
+    "seen": 1795792739.298204,
+    "ast_hash": "d7bdfcbdf3b3d032deaa8bef91d5f164",
+    "semantic_hash": "d7bdfcbdf3b3d032deaa8bef91d5f164"
+  },
+  "strus-backend/src/modules/users/services/avatar.service.ts": {
+    "mtime": 1785956020.9297144,
+    "seen": 1795792739.298205,
+    "ast_hash": "775ad3d17ddaeacd685d64369f1b4940",
+    "semantic_hash": "775ad3d17ddaeacd685d64369f1b4940"
+  },
+  "strus-backend/src/modules/users/services/profile.service.ts": {
+    "mtime": 1785956020.9297166,
+    "seen": 1795792739.298205,
+    "ast_hash": "01633ae2034ef45554fc6d830f447019",
+    "semantic_hash": "01633ae2034ef45554fc6d830f447019"
+  },
+  "strus-backend/src/modules/users/services/search.service.ts": {
+    "mtime": 1783255645.81851,
+    "seen": 1795792739.2982059,
+    "ast_hash": "4681f97a170b7f84624e0c344e00a674",
+    "semantic_hash": "4681f97a170b7f84624e0c344e00a674"
+  },
+  "strus-backend/src/modules/users/services/username.service.ts": {
+    "mtime": 1785956020.929723,
+    "seen": 1795792739.2982059,
+    "ast_hash": "f40ad4fb13259761d24dae17b8966a86",
+    "semantic_hash": "f40ad4fb13259761d24dae17b8966a86"
+  },
+  "strus-backend/src/modules/users/utils/profile-completion.util.ts": {
+    "mtime": 1785956020.9297411,
+    "seen": 1795792739.298207,
+    "ast_hash": "f9bb8fac2a4d431fb1b356896df2d4ec",
+    "semantic_hash": "f9bb8fac2a4d431fb1b356896df2d4ec"
+  },
+  "strus-backend/src/modules/users/utils/timezone.util.ts": {
+    "mtime": 1783101971.5999277,
+    "seen": 1795792739.298207,
+    "ast_hash": "f66580c6af9dd6e7833c579076e9741e",
+    "semantic_hash": "f66580c6af9dd6e7833c579076e9741e"
+  },
+  "strus-backend/src/modules/users/utils/username.util.ts": {
+    "mtime": 1783144441.3463104,
+    "seen": 1795792739.298208,
+    "ast_hash": "9322d4dbdde4eff4964796509b02f3e3",
+    "semantic_hash": "9322d4dbdde4eff4964796509b02f3e3"
+  },
+  "strus-backend/src/modules/users/validators/profile.validator.ts": {
+    "mtime": 1783101925.1574275,
+    "seen": 1795792739.298208,
+    "ast_hash": "628dd8173ffd7f39dce4293f5df5156f",
+    "semantic_hash": "628dd8173ffd7f39dce4293f5df5156f"
+  },
+  "strus-backend/src/modules/workspace/cache/workspace-invitation.cache.ts": {
+    "mtime": 1785956020.929756,
+    "seen": 1795792739.298209,
+    "ast_hash": "6e3071c8164c73f9f4db16898da6a12d",
+    "semantic_hash": "6e3071c8164c73f9f4db16898da6a12d"
+  },
+  "strus-backend/src/modules/workspace/cache/workspace-member.cache.ts": {
+    "mtime": 1785956020.929762,
+    "seen": 1795792739.298209,
+    "ast_hash": "acc573fdae9a26b8c619a1d6216fc83c",
+    "semantic_hash": "acc573fdae9a26b8c619a1d6216fc83c"
+  },
+  "strus-backend/src/modules/workspace/cache/workspace.cache.ts": {
+    "mtime": 1785956020.9297702,
+    "seen": 1795792739.2982101,
+    "ast_hash": "53303eaa503ee428a63b81902996ed7d",
+    "semantic_hash": "53303eaa503ee428a63b81902996ed7d"
+  },
+  "strus-backend/src/modules/workspace/controllers/workspace.controller.ts": {
+    "mtime": 1795716847.116271,
+    "seen": 1795792739.2982101,
+    "ast_hash": "1043ee0ceea8c65b0443c758b3b42d9c",
+    "semantic_hash": "1043ee0ceea8c65b0443c758b3b42d9c"
+  },
+  "strus-backend/src/modules/workspace/dtos/audit-query.dto.ts": {
+    "mtime": 1783257904.7626524,
+    "seen": 1795792739.298211,
+    "ast_hash": "696e2e9c458c89190011ba0340fb1404",
+    "semantic_hash": "696e2e9c458c89190011ba0340fb1404"
+  },
+  "strus-backend/src/modules/workspace/dtos/create-workspace-invitation.dto.ts": {
+    "mtime": 1785956020.930863,
+    "seen": 1795792739.298211,
+    "ast_hash": "97f207860f2c2a93a1160ecfa07470aa",
+    "semantic_hash": "97f207860f2c2a93a1160ecfa07470aa"
+  },
+  "strus-backend/src/modules/workspace/dtos/create-workspace.dto.ts": {
+    "mtime": 1783177255.4741755,
+    "seen": 1795792739.298212,
+    "ast_hash": "55f6b6f57f14abed373965cc1a287778",
+    "semantic_hash": "55f6b6f57f14abed373965cc1a287778"
+  },
+  "strus-backend/src/modules/workspace/dtos/invitation-query.dto.ts": {
+    "mtime": 1783257134.8332555,
+    "seen": 1795792739.298212,
+    "ast_hash": "744618a1b7584079d958c6f8049e573e",
+    "semantic_hash": "744618a1b7584079d958c6f8049e573e"
+  },
+  "strus-backend/src/modules/workspace/dtos/member-search-query.dto.ts": {
+    "mtime": 1783256096.8837266,
+    "seen": 1795792739.298213,
+    "ast_hash": "8d890e772e52ec79c393c079f5e19355",
+    "semantic_hash": "8d890e772e52ec79c393c079f5e19355"
+  },
+  "strus-backend/src/modules/workspace/dtos/remove-member-param.dto.ts": {
+    "mtime": 1783266572.1777992,
+    "seen": 1795792739.298213,
+    "ast_hash": "8c6ad3c69f9dea81bc31843261b34ef4",
+    "semantic_hash": "8c6ad3c69f9dea81bc31843261b34ef4"
+  },
+  "strus-backend/src/modules/workspace/dtos/transfer-workspace-ownership.dto.ts": {
+    "mtime": 1783246045.5296297,
+    "seen": 1795792739.298214,
+    "ast_hash": "e57260429968917c790b526346540197",
+    "semantic_hash": "e57260429968917c790b526346540197"
+  },
+  "strus-backend/src/modules/workspace/dtos/update-member-role.dto.ts": {
+    "mtime": 1785956020.930794,
+    "seen": 1795792739.298214,
+    "ast_hash": "21cbc2985e4fd8748479c7ff4e199300",
+    "semantic_hash": "21cbc2985e4fd8748479c7ff4e199300"
+  },
+  "strus-backend/src/modules/workspace/dtos/update-workspace.dto.ts": {
+    "mtime": 1783183567.0452368,
+    "seen": 1795792739.298215,
+    "ast_hash": "180854a8e68170add7754f6173c28ffb",
+    "semantic_hash": "180854a8e68170add7754f6173c28ffb"
+  },
+  "strus-backend/src/modules/workspace/dtos/workspace-id-param.dto.ts": {
+    "mtime": 1783183281.265358,
+    "seen": 1795792739.298215,
+    "ast_hash": "8e687164adf60ab1de528046e203f607",
+    "semantic_hash": "8e687164adf60ab1de528046e203f607"
+  },
+  "strus-backend/src/modules/workspace/dtos/workspace-invitation-delete-param.dto.ts": {
+    "mtime": 1783245652.0772946,
+    "seen": 1795792739.2982159,
+    "ast_hash": "52856cfc060a141d8791f80312da12f1",
+    "semantic_hash": "52856cfc060a141d8791f80312da12f1"
+  },
+  "strus-backend/src/modules/workspace/dtos/workspace-invitation-param.dto.ts": {
+    "mtime": 1783247253.4672346,
+    "seen": 1795792739.2982159,
+    "ast_hash": "6078619c7a2765bed39990a971e61787",
+    "semantic_hash": "6078619c7a2765bed39990a971e61787"
+  },
+  "strus-backend/src/modules/workspace/dtos/workspace-member-param.dto.ts": {
+    "mtime": 1783186080.3281617,
+    "seen": 1795792739.298217,
+    "ast_hash": "bde64692babec9cc7b25558b6992f9f3",
+    "semantic_hash": "bde64692babec9cc7b25558b6992f9f3"
+  },
+  "strus-backend/src/modules/workspace/index.ts": {
+    "mtime": 1783181995.2558389,
+    "seen": 1795792739.298217,
+    "ast_hash": "2736e335eed6a69d485bd5cb0b58a964",
+    "semantic_hash": "2736e335eed6a69d485bd5cb0b58a964"
+  },
+  "strus-backend/src/modules/workspace/interfaces/invitation-list-response.interface.ts": {
+    "mtime": 1783257156.4729047,
+    "seen": 1795792739.298218,
+    "ast_hash": "123edcb6cf92a796610fef97288f189c",
+    "semantic_hash": "123edcb6cf92a796610fef97288f189c"
+  },
+  "strus-backend/src/modules/workspace/interfaces/member-list-response.interface.ts": {
+    "mtime": 1783256430.8744085,
+    "seen": 1795792739.298218,
+    "ast_hash": "2080f93760286630490abb94d6e89a56",
+    "semantic_hash": "2080f93760286630490abb94d6e89a56"
+  },
+  "strus-backend/src/modules/workspace/interfaces/member-response.interface.ts": {
+    "mtime": 1783256437.590456,
+    "seen": 1795792739.298219,
+    "ast_hash": "1c54db2968bc35af5af71239fdb96e84",
+    "semantic_hash": "1c54db2968bc35af5af71239fdb96e84"
+  },
+  "strus-backend/src/modules/workspace/interfaces/pagination.interface.ts": {
+    "mtime": 1783256108.4817452,
+    "seen": 1795792739.298219,
+    "ast_hash": "52c853c5a1d10e1a6a9b449a545dccdb",
+    "semantic_hash": "52c853c5a1d10e1a6a9b449a545dccdb"
+  },
+  "strus-backend/src/modules/workspace/interfaces/workspace-audit-list-response.interface.ts": {
+    "mtime": 1783257930.9580152,
+    "seen": 1795792739.29822,
+    "ast_hash": "01d0a5c4e24bb5a48b2ac5af28b6b544",
+    "semantic_hash": "01d0a5c4e24bb5a48b2ac5af28b6b544"
+  },
+  "strus-backend/src/modules/workspace/interfaces/workspace-audit-response.interface.ts": {
+    "mtime": 1785956020.9308498,
+    "seen": 1795792739.29822,
+    "ast_hash": "2a96684da3efa32af8faa4fb748b302d",
+    "semantic_hash": "2a96684da3efa32af8faa4fb748b302d"
+  },
+  "strus-backend/src/modules/workspace/interfaces/workspace-invitation-response.interface.ts": {
+    "mtime": 1785956020.9308393,
+    "seen": 1795792739.298221,
+    "ast_hash": "c09102061a93038b8d864da1ed7dcd24",
+    "semantic_hash": "c09102061a93038b8d864da1ed7dcd24"
+  },
+  "strus-backend/src/modules/workspace/interfaces/workspace-list-response.interface.ts": {
+    "mtime": 1783177070.3894932,
+    "seen": 1795792739.298221,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "strus-backend/src/modules/workspace/interfaces/workspace-response.interface.ts": {
+    "mtime": 1785956020.9308183,
+    "seen": 1795792739.298222,
+    "ast_hash": "7febed944dc4aad3b7157910f6b9b448",
+    "semantic_hash": "7febed944dc4aad3b7157910f6b9b448"
+  },
+  "strus-backend/src/modules/workspace/mappers/workspace-audit.mapper.ts": {
+    "mtime": 1785956020.9390337,
+    "seen": 1795792739.298222,
+    "ast_hash": "8d08100326c2ccf6da97bbe8867b6cee",
+    "semantic_hash": "8d08100326c2ccf6da97bbe8867b6cee"
+  },
+  "strus-backend/src/modules/workspace/mappers/workspace-invitation.mapper.ts": {
+    "mtime": 1785956020.930873,
+    "seen": 1795792739.298223,
+    "ast_hash": "50492c7af69b9dbc61bc389b9d223b7f",
+    "semantic_hash": "50492c7af69b9dbc61bc389b9d223b7f"
+  },
+  "strus-backend/src/modules/workspace/mappers/workspace-member.mapper.ts": {
+    "mtime": 1785956020.9297843,
+    "seen": 1795792739.298223,
+    "ast_hash": "0c72f3b39e2a0e46b26bb116e9e50dff",
+    "semantic_hash": "0c72f3b39e2a0e46b26bb116e9e50dff"
+  },
+  "strus-backend/src/modules/workspace/mappers/workspace.mapper.ts": {
+    "mtime": 1785956020.930831,
+    "seen": 1795792739.2982242,
+    "ast_hash": "f860c8902969465be415045fc88795a9",
+    "semantic_hash": "f860c8902969465be415045fc88795a9"
+  },
+  "strus-backend/src/modules/workspace/repositories/workspace-audit.repository.ts": {
+    "mtime": 1785956020.9296348,
+    "seen": 1795792739.2982242,
+    "ast_hash": "eb4e224c9681722ebe3f3b9e4b60c2be",
+    "semantic_hash": "eb4e224c9681722ebe3f3b9e4b60c2be"
+  },
+  "strus-backend/src/modules/workspace/repositories/workspace.repository.ts": {
+    "mtime": 1787592825.3283985,
+    "seen": 1795792739.298225,
+    "ast_hash": "7f167dcb801fc6917617ed61efbdc510",
+    "semantic_hash": "7f167dcb801fc6917617ed61efbdc510"
+  },
+  "strus-backend/src/modules/workspace/routes/workspace.routes.ts": {
+    "mtime": 1787592891.4323301,
+    "seen": 1795792739.298225,
+    "ast_hash": "5b7e617ae81b43c85b2d13bd2c60e1f2",
+    "semantic_hash": "5b7e617ae81b43c85b2d13bd2c60e1f2"
+  },
+  "strus-backend/src/modules/workspace/services/workspace.service.ts": {
+    "mtime": 1795716829.1362255,
+    "seen": 1795792739.2982259,
+    "ast_hash": "90748ba85201bf254feac3ccdabcd3e9",
+    "semantic_hash": "90748ba85201bf254feac3ccdabcd3e9"
+  },
+  "strus-backend/src/modules/workspace/types/create-workspace.types.ts": {
+    "mtime": 1785956020.9292984,
+    "seen": 1795792739.2982259,
+    "ast_hash": "cc793f12c7d9939f85cd3e59d4b120fd",
+    "semantic_hash": "cc793f12c7d9939f85cd3e59d4b120fd"
+  },
+  "strus-backend/src/modules/workspace/types/workspace-invitation.types.ts": {
+    "mtime": 1787592847.900374,
+    "seen": 1795792739.2982268,
+    "ast_hash": "ce902899a078fe34b8fceb9dfe70a92d",
+    "semantic_hash": "ce902899a078fe34b8fceb9dfe70a92d"
+  },
+  "strus-backend/src/modules/workspace/utils/workspace-slug.util.ts": {
+    "mtime": 1783168546.991691,
+    "seen": 1795792739.2982268,
+    "ast_hash": "024b1c069af5df6be042ccda568192c8",
+    "semantic_hash": "024b1c069af5df6be042ccda568192c8"
+  },
+  "strus-backend/src/modules/workspace/validators/workspace-invitation.validator.ts": {
+    "mtime": 1783252686.369712,
+    "seen": 1795792739.298228,
+    "ast_hash": "15ca261910ee44697b0672ff89d88938",
+    "semantic_hash": "15ca261910ee44697b0672ff89d88938"
+  },
+  "strus-backend/src/modules/workspace/validators/workspace.validator.ts": {
+    "mtime": 1785956020.9308188,
+    "seen": 1795792739.298228,
+    "ast_hash": "6a06e0e016e5f94bbb08fd7b7fc5d608",
+    "semantic_hash": "6a06e0e016e5f94bbb08fd7b7fc5d608"
+  },
+  "strus-backend/src/routes/health.routes.ts": {
+    "mtime": 1782982650.5577912,
+    "seen": 1795792739.298229,
+    "ast_hash": "f0ece0331cae7e4c73b8f189ccb800fd",
+    "semantic_hash": "f0ece0331cae7e4c73b8f189ccb800fd"
+  },
+  "strus-backend/src/server.ts": {
+    "mtime": 1793711848.7737803,
+    "seen": 1795792739.298229,
+    "ast_hash": "557c9657b3c5ee6756ad4f3ddee157e1",
+    "semantic_hash": "557c9657b3c5ee6756ad4f3ddee157e1"
+  },
+  "strus-backend/src/types/express.d.ts": {
+    "mtime": 1783092615.6715379,
+    "seen": 1795792739.29823,
+    "ast_hash": "9e4f159a14d9de54c827477fe977c173",
+    "semantic_hash": "9e4f159a14d9de54c827477fe977c173"
+  },
+  "strus-backend/tsconfig.json": {
+    "mtime": 1782983919.3330526,
+    "seen": 1795792739.29823,
+    "ast_hash": "a6a3648c81013d113bfdfe0aee7a3ff7",
+    "semantic_hash": "a6a3648c81013d113bfdfe0aee7a3ff7"
+  },
+  "strus-backend/verify-phase2-assets.ts": {
+    "mtime": 1793728597.5027375,
+    "seen": 1795792739.2982311,
+    "ast_hash": "78b8c5b54d02a9fccf309603275dfe40",
+    "semantic_hash": "78b8c5b54d02a9fccf309603275dfe40"
+  },
+  "strus-frontend/.oxlintrc.json": {
+    "mtime": 1787491238.1131356,
+    "seen": 1795792739.2982311,
+    "ast_hash": "029f4905006c1fffd96bc863e2d98d3e",
+    "semantic_hash": "029f4905006c1fffd96bc863e2d98d3e"
+  },
+  "strus-frontend/package.json": {
+    "mtime": 1793727989.5308137,
+    "seen": 1795792739.298232,
+    "ast_hash": "90dd585960c39a38dc824bed9f010049",
+    "semantic_hash": "90dd585960c39a38dc824bed9f010049"
+  },
+  "strus-frontend/patch-backend.cjs": {
+    "mtime": 1787588426.8619742,
+    "seen": 1795792739.298232,
+    "ast_hash": "b7b8a369714bf1a37689e378475bdf1d",
+    "semantic_hash": "b7b8a369714bf1a37689e378475bdf1d"
+  },
+  "strus-frontend/patch-dashboard-routes.cjs": {
+    "mtime": 1787588550.7674024,
+    "seen": 1795792739.298233,
+    "ast_hash": "9ee7383075f861470092308c75bead49",
+    "semantic_hash": "9ee7383075f861470092308c75bead49"
+  },
+  "strus-frontend/patch-dashboard.cjs": {
+    "mtime": 1787588536.193887,
+    "seen": 1795792739.298233,
+    "ast_hash": "1bf48b8aa4a09e95709cc3beddddd843",
+    "semantic_hash": "1bf48b8aa4a09e95709cc3beddddd843"
+  },
+  "strus-frontend/patch-routes-order.cjs": {
+    "mtime": 1787590071.3669481,
+    "seen": 1795792739.2982342,
+    "ast_hash": "1226313584b9a87adeea1361810c1ba3",
+    "semantic_hash": "1226313584b9a87adeea1361810c1ba3"
+  },
+  "strus-frontend/patch-workspace-backend.cjs": {
+    "mtime": 1787590046.5406363,
+    "seen": 1795792739.2982342,
+    "ast_hash": "035c7c1d1041c8b28d6f91cf4aff708f",
+    "semantic_hash": "035c7c1d1041c8b28d6f91cf4aff708f"
+  },
+  "strus-frontend/patch.cjs": {
+    "mtime": 1787586789.3209338,
+    "seen": 1795792739.298235,
+    "ast_hash": "6c212f0c590509bef6922501f1d8c57c",
+    "semantic_hash": "6c212f0c590509bef6922501f1d8c57c"
+  },
+  "strus-frontend/patch.js": {
+    "mtime": 1787586781.6783943,
+    "seen": 1795792739.298235,
+    "ast_hash": "6c212f0c590509bef6922501f1d8c57c",
+    "semantic_hash": "6c212f0c590509bef6922501f1d8c57c"
+  },
+  "strus-frontend/scratch.cjs": {
+    "mtime": 1795712936.7142656,
+    "seen": 1795792739.298236,
+    "ast_hash": "083705064a37ca42e0300dd7fc95a27d",
+    "semantic_hash": "083705064a37ca42e0300dd7fc95a27d"
+  },
+  "strus-frontend/scratch.js": {
+    "mtime": 1787586007.2075946,
+    "seen": 1795792739.298236,
+    "ast_hash": "c87338ce1f706ffa6171bdb89d0ee948",
+    "semantic_hash": "c87338ce1f706ffa6171bdb89d0ee948"
+  },
+  "strus-frontend/src/App.tsx": {
+    "mtime": 1793863106.9458697,
+    "seen": 1795792739.2982368,
+    "ast_hash": "e873fd0c4dddbeb2c761d954aca78e44",
+    "semantic_hash": "e873fd0c4dddbeb2c761d954aca78e44"
+  },
+  "strus-frontend/src/app/layouts/DashboardLayout.tsx": {
+    "mtime": 1787562678.5835133,
+    "seen": 1795792739.2982368,
+    "ast_hash": "724a947b7dfe93db84aa1ae381a097db",
+    "semantic_hash": "724a947b7dfe93db84aa1ae381a097db"
+  },
+  "strus-frontend/src/app/layouts/SettingsLayout.tsx": {
+    "mtime": 1787572976.7886348,
+    "seen": 1795792739.298238,
+    "ast_hash": "bddb3e087b1f94d293ee64b39399eb9c",
+    "semantic_hash": "bddb3e087b1f94d293ee64b39399eb9c"
+  },
+  "strus-frontend/src/app/routes/ProfileGuard.tsx": {
+    "mtime": 1793814396.3264217,
+    "seen": 1795792739.298238,
+    "ast_hash": "f86ff74ede06c9c1def179d3e712c5ec",
+    "semantic_hash": "f86ff74ede06c9c1def179d3e712c5ec"
+  },
+  "strus-frontend/src/app/routes/ProfileSetupGuard.tsx": {
+    "mtime": 1793814417.020357,
+    "seen": 1795792739.298239,
+    "ast_hash": "0a1eb907832dd0dc665882b57c7193ac",
+    "semantic_hash": "0a1eb907832dd0dc665882b57c7193ac"
+  },
+  "strus-frontend/src/app/routes/ProtectedRoute.tsx": {
+    "mtime": 1787491637.6839101,
+    "seen": 1795792739.298239,
+    "ast_hash": "49748bfb01115d301f04e9eae776f9dc",
+    "semantic_hash": "49748bfb01115d301f04e9eae776f9dc"
+  },
+  "strus-frontend/src/app/routes/PublicRoute.tsx": {
+    "mtime": 1787491638.8225212,
+    "seen": 1795792739.29824,
+    "ast_hash": "06ec07b07b291f1958ea33450a6e73dc",
+    "semantic_hash": "06ec07b07b291f1958ea33450a6e73dc"
+  },
+  "strus-frontend/src/components/invitations/InvitationsMenu.tsx": {
+    "mtime": 1793726457.0130382,
+    "seen": 1795792739.29824,
+    "ast_hash": "09c534f3bd4e2eb1a0f7a86afba4b508",
+    "semantic_hash": "09c534f3bd4e2eb1a0f7a86afba4b508"
+  },
+  "strus-frontend/src/components/navigation/DashboardRoleToggle.tsx": {
+    "mtime": 1787573112.486,
+    "seen": 1795792739.2982411,
+    "ast_hash": "daaea305cf22d457e600e7b641fe862a",
+    "semantic_hash": "daaea305cf22d457e600e7b641fe862a"
+  },
+  "strus-frontend/src/components/navigation/HeaderAccountMenu.tsx": {
+    "mtime": 1793711889.2590222,
+    "seen": 1795792739.2982411,
+    "ast_hash": "5abab04c828e342b038af390d50d7de5",
+    "semantic_hash": "5abab04c828e342b038af390d50d7de5"
+  },
+  "strus-frontend/src/components/navigation/MobileSidebar.tsx": {
+    "mtime": 1787493450.12213,
+    "seen": 1795792739.298242,
+    "ast_hash": "801585085d895a2711f062e8bce79e2a",
+    "semantic_hash": "801585085d895a2711f062e8bce79e2a"
+  },
+  "strus-frontend/src/components/navigation/ProjectSwitcher.tsx": {
+    "mtime": 1793641506.676801,
+    "seen": 1795792739.298242,
+    "ast_hash": "ddda8383ccb1a7f2823aa611476e3003",
+    "semantic_hash": "ddda8383ccb1a7f2823aa611476e3003"
+  },
+  "strus-frontend/src/components/navigation/Sidebar.tsx": {
+    "mtime": 1789315829.8672354,
+    "seen": 1795792739.298243,
+    "ast_hash": "f1b07b337704b2a024ca271b969f36e1",
+    "semantic_hash": "f1b07b337704b2a024ca271b969f36e1"
+  },
+  "strus-frontend/src/components/navigation/TopHeader.tsx": {
+    "mtime": 1793711915.3303547,
+    "seen": 1795792739.298243,
+    "ast_hash": "defc2992837910538b8556f1bc46b81c",
+    "semantic_hash": "defc2992837910538b8556f1bc46b81c"
+  },
+  "strus-frontend/src/components/navigation/UserMenu.tsx": {
+    "mtime": 1793641494.2330182,
+    "seen": 1795792739.298244,
+    "ast_hash": "ba1aaf4935be8d8f444aff67e3bd2a8e",
+    "semantic_hash": "ba1aaf4935be8d8f444aff67e3bd2a8e"
+  },
+  "strus-frontend/src/components/navigation/WorkspaceSwitcher.tsx": {
+    "mtime": 1793641517.6959918,
+    "seen": 1795792739.298244,
+    "ast_hash": "350b05636095e48fcf667992c2bddd8c",
+    "semantic_hash": "350b05636095e48fcf667992c2bddd8c"
+  },
+  "strus-frontend/src/components/theme/ThemeToggle.tsx": {
+    "mtime": 1793640923.1913319,
+    "seen": 1795792739.2982452,
+    "ast_hash": "33b81f7829a8c6f2a2f2fe42f65ac23a",
+    "semantic_hash": "33b81f7829a8c6f2a2f2fe42f65ac23a"
+  },
+  "strus-frontend/src/components/ui/Button.tsx": {
+    "mtime": 1793641047.707764,
+    "seen": 1795792739.2982452,
+    "ast_hash": "3f1a0de58c106191f7fb99b4306b1e50",
+    "semantic_hash": "3f1a0de58c106191f7fb99b4306b1e50"
+  },
+  "strus-frontend/src/components/ui/Card.tsx": {
+    "mtime": 1787491395.47216,
+    "seen": 1795792739.298246,
+    "ast_hash": "19bb52797185b767ad9c5af2f23e14cd",
+    "semantic_hash": "19bb52797185b767ad9c5af2f23e14cd"
+  },
+  "strus-frontend/src/components/ui/Input.tsx": {
+    "mtime": 1787491391.4449422,
+    "seen": 1795792739.298246,
+    "ast_hash": "6b7623d76149c815d0eba118bbfe2d26",
+    "semantic_hash": "6b7623d76149c815d0eba118bbfe2d26"
+  },
+  "strus-frontend/src/components/ui/Modal.tsx": {
+    "mtime": 1793641074.1548657,
+    "seen": 1795792739.2982469,
+    "ast_hash": "a16d5fe3713c01029f2476c019688ec8",
+    "semantic_hash": "a16d5fe3713c01029f2476c019688ec8"
+  },
+  "strus-frontend/src/core/realtime/hooks/useInvitationSockets.ts": {
+    "mtime": 1793865249.978695,
+    "seen": 1795792739.2982469,
+    "ast_hash": "8be45c27684ad24af09a2f89f657d7f3",
+    "semantic_hash": "8be45c27684ad24af09a2f89f657d7f3"
+  },
+  "strus-frontend/src/core/realtime/socket-events.ts": {
+    "mtime": 1793878724.2322383,
+    "seen": 1795792739.298248,
+    "ast_hash": "f37078c63267bba0231e1893261680d1",
+    "semantic_hash": "f37078c63267bba0231e1893261680d1"
+  },
+  "strus-frontend/src/core/realtime/socket-manager.ts": {
+    "mtime": 1793878840.2339387,
+    "seen": 1795792739.298248,
+    "ast_hash": "31d86230da92b6ecb6f47002099d0730",
+    "semantic_hash": "31d86230da92b6ecb6f47002099d0730"
+  },
+  "strus-frontend/src/core/realtime/socket-types.ts": {
+    "mtime": 1787492572.347847,
+    "seen": 1795792739.298249,
+    "ast_hash": "4802f374cfc09d77ee37a80661d217bd",
+    "semantic_hash": "4802f374cfc09d77ee37a80661d217bd"
+  },
+  "strus-frontend/src/core/theme/theme.store.ts": {
+    "mtime": 1793640905.0974896,
+    "seen": 1795792739.298249,
+    "ast_hash": "9cff53c254892ab6d31408d8f56e6718",
+    "semantic_hash": "9cff53c254892ab6d31408d8f56e6718"
+  },
+  "strus-frontend/src/features/agreement/api/agreement.service.ts": {
+    "mtime": 1793864773.8227656,
+    "seen": 1795792739.29825,
+    "ast_hash": "a4f6317ed4107c30688839afc13093ac",
+    "semantic_hash": "a4f6317ed4107c30688839afc13093ac"
+  },
+  "strus-frontend/src/features/agreement/components/AgreementAuditTimeline.tsx": {
+    "mtime": 1793864798.3728135,
+    "seen": 1795792739.29825,
+    "ast_hash": "bdcddb01c81dddd124ca8ffd5f97c5dc",
+    "semantic_hash": "bdcddb01c81dddd124ca8ffd5f97c5dc"
+  },
+  "strus-frontend/src/features/agreement/components/AgreementForm.tsx": {
+    "mtime": 1793865458.6189265,
+    "seen": 1795792739.298251,
+    "ast_hash": "8aa942fe20d086935ca60568164a02f3",
+    "semantic_hash": "8aa942fe20d086935ca60568164a02f3"
+  },
+  "strus-frontend/src/features/agreement/components/InviteProfessionalModal.tsx": {
+    "mtime": 1793866759.3449955,
+    "seen": 1795792739.298251,
+    "ast_hash": "ed38b4467db9319e525fa2a97a0d4661",
+    "semantic_hash": "ed38b4467db9319e525fa2a97a0d4661"
+  },
+  "strus-frontend/src/features/agreement/components/ParticipantCard.tsx": {
+    "mtime": 1787595578.0107431,
+    "seen": 1795792739.298252,
+    "ast_hash": "3dbe32444867814aa553cef44c6d7c69",
+    "semantic_hash": "3dbe32444867814aa553cef44c6d7c69"
+  },
+  "strus-frontend/src/features/agreement/components/ParticipantsSection.tsx": {
+    "mtime": 1787584016.6172545,
+    "seen": 1795792739.298252,
+    "ast_hash": "728c2f1c986c2e2dda1f53c18d254283",
+    "semantic_hash": "728c2f1c986c2e2dda1f53c18d254283"
+  },
+  "strus-frontend/src/features/agreement/hooks/useAgreementInvitations.ts": {
+    "mtime": 1793865108.418477,
+    "seen": 1795792739.298253,
+    "ast_hash": "bf8777ab3c53ea7786101144ed7d758c",
+    "semantic_hash": "bf8777ab3c53ea7786101144ed7d758c"
+  },
+  "strus-frontend/src/features/agreement/hooks/useAgreementMutations.ts": {
+    "mtime": 1793866320.1893744,
+    "seen": 1795792739.298253,
+    "ast_hash": "a8caeba46865701ecb8a81c6d1677171",
+    "semantic_hash": "a8caeba46865701ecb8a81c6d1677171"
+  },
+  "strus-frontend/src/features/agreement/hooks/useAgreementQueries.ts": {
+    "mtime": 1793866328.135986,
+    "seen": 1795792739.298254,
+    "ast_hash": "648b73cb4789f647abb1bb10566ea8f4",
+    "semantic_hash": "648b73cb4789f647abb1bb10566ea8f4"
+  },
+  "strus-frontend/src/features/agreement/hooks/useAgreementRealtime.ts": {
+    "mtime": 1793865230.295828,
+    "seen": 1795792739.298254,
+    "ast_hash": "4fa37ad7f3f224f5ad793b63e80f63e7",
+    "semantic_hash": "4fa37ad7f3f224f5ad793b63e80f63e7"
+  },
+  "strus-frontend/src/features/agreement/pages/AgreementPage.tsx": {
+    "mtime": 1793865423.050983,
+    "seen": 1795792739.2982552,
+    "ast_hash": "974256062b31aac3a816dc9fcc678980",
+    "semantic_hash": "974256062b31aac3a816dc9fcc678980"
+  },
+  "strus-frontend/src/features/agreement/types/agreement.types.ts": {
+    "mtime": 1793865376.466837,
+    "seen": 1795792739.2982552,
+    "ast_hash": "d7546f35eb57b15613fa67f925dc01b5",
+    "semantic_hash": "d7546f35eb57b15613fa67f925dc01b5"
+  },
+  "strus-frontend/src/features/auth/components/AuthShell.tsx": {
+    "mtime": 1793641011.7707772,
+    "seen": 1795792739.298256,
+    "ast_hash": "8e24d0835a3af5af071bc1adfdbd3fbf",
+    "semantic_hash": "8e24d0835a3af5af071bc1adfdbd3fbf"
+  },
+  "strus-frontend/src/features/auth/components/GoogleSignInButton.tsx": {
+    "mtime": 1793627435.04467,
+    "seen": 1795792739.2982569,
+    "ast_hash": "c45b072dba87ea014bd5ddafb1c4572a",
+    "semantic_hash": "c45b072dba87ea014bd5ddafb1c4572a"
+  },
+  "strus-frontend/src/features/auth/components/SessionCard.tsx": {
+    "mtime": 1787491639.8936076,
+    "seen": 1795792739.2982569,
+    "ast_hash": "eedd65f2d15ede8735d03c7bc3414a52",
+    "semantic_hash": "eedd65f2d15ede8735d03c7bc3414a52"
+  },
+  "strus-frontend/src/features/auth/components/modals/ChangePasswordModal.tsx": {
+    "mtime": 1793641325.4396484,
+    "seen": 1795792739.2982578,
+    "ast_hash": "48e71d53efd219edd7679a9ef66ae0e8",
+    "semantic_hash": "48e71d53efd219edd7679a9ef66ae0e8"
+  },
+  "strus-frontend/src/features/auth/components/modals/ManageSessionsModal.tsx": {
+    "mtime": 1793641615.8569856,
+    "seen": 1795792739.2982578,
+    "ast_hash": "93ebfd9605183f291fee5df021f76855",
+    "semantic_hash": "93ebfd9605183f291fee5df021f76855"
+  },
+  "strus-frontend/src/features/auth/hooks/useTokenRefresh.ts": {
+    "mtime": 1787507167.7056673,
+    "seen": 1795792739.298259,
+    "ast_hash": "f63173a0e07c93afc62d0963047c5110",
+    "semantic_hash": "f63173a0e07c93afc62d0963047c5110"
+  },
+  "strus-frontend/src/features/auth/pages/ChangePasswordPage.tsx": {
+    "mtime": 1787491616.7601082,
+    "seen": 1795792739.298259,
+    "ast_hash": "49bd5b7e62024c6fa42ee433ee9aa6f3",
+    "semantic_hash": "49bd5b7e62024c6fa42ee433ee9aa6f3"
+  },
+  "strus-frontend/src/features/auth/pages/ForgotPasswordPage.tsx": {
+    "mtime": 1787491564.762617,
+    "seen": 1795792739.29826,
+    "ast_hash": "55db602e3c93df3ee99d5ee0f462b78e",
+    "semantic_hash": "55db602e3c93df3ee99d5ee0f462b78e"
+  },
+  "strus-frontend/src/features/auth/pages/LoginPage.tsx": {
+    "mtime": 1793627455.761382,
+    "seen": 1795792739.29826,
+    "ast_hash": "39bb432cd310177326277ded84f652b9",
+    "semantic_hash": "39bb432cd310177326277ded84f652b9"
+  },
+  "strus-frontend/src/features/auth/pages/RegisterPage.tsx": {
+    "mtime": 1793627494.4376354,
+    "seen": 1795792739.298261,
+    "ast_hash": "4d60cd8adb73c4a9b2ce8a1d4b84f59a",
+    "semantic_hash": "4d60cd8adb73c4a9b2ce8a1d4b84f59a"
+  },
+  "strus-frontend/src/features/auth/pages/ResetPasswordPage.tsx": {
+    "mtime": 1787491568.790157,
+    "seen": 1795792739.298261,
+    "ast_hash": "0969c1da9dbc6f7c9c38e1f76328df02",
+    "semantic_hash": "0969c1da9dbc6f7c9c38e1f76328df02"
+  },
+  "strus-frontend/src/features/auth/pages/SecurityPage.tsx": {
+    "mtime": 1793641206.6000018,
+    "seen": 1795792739.2982621,
+    "ast_hash": "b464ccf85de21ddabb1fcf966b6b4d4e",
+    "semantic_hash": "b464ccf85de21ddabb1fcf966b6b4d4e"
+  },
+  "strus-frontend/src/features/auth/pages/SessionsPage.tsx": {
+    "mtime": 1793641608.0652792,
+    "seen": 1795792739.2982621,
+    "ast_hash": "1f9097a5e40fb80c591ca42e8839d9a7",
+    "semantic_hash": "1f9097a5e40fb80c591ca42e8839d9a7"
+  },
+  "strus-frontend/src/features/auth/pages/VerifyEmailPage.tsx": {
+    "mtime": 1793814541.7457626,
+    "seen": 1795792739.2982621,
+    "ast_hash": "5305b4fc21aa70d6d139f98043f441d9",
+    "semantic_hash": "5305b4fc21aa70d6d139f98043f441d9"
+  },
+  "strus-frontend/src/features/auth/pages/VerifyForgotPasswordPage.tsx": {
+    "mtime": 1787491566.7757795,
+    "seen": 1795792739.298263,
+    "ast_hash": "ac6431ff582f135cfb3f268f09d20ae6",
+    "semantic_hash": "ac6431ff582f135cfb3f268f09d20ae6"
+  },
+  "strus-frontend/src/features/auth/schemas/auth.schemas.ts": {
+    "mtime": 1787747636.7973704,
+    "seen": 1795792739.298263,
+    "ast_hash": "fe2a0336ada2e567436510407fb07432",
+    "semantic_hash": "fe2a0336ada2e567436510407fb07432"
+  },
+  "strus-frontend/src/features/auth/services/auth.service.ts": {
+    "mtime": 1792677797.9341843,
+    "seen": 1795792739.298264,
+    "ast_hash": "45b7251d837ca1e2edc041877a965212",
+    "semantic_hash": "45b7251d837ca1e2edc041877a965212"
+  },
+  "strus-frontend/src/features/auth/store/auth.store.ts": {
+    "mtime": 1787491653.7616014,
+    "seen": 1795792739.298264,
+    "ast_hash": "9d62b68e32b83ee81ebc0945b729edeb",
+    "semantic_hash": "9d62b68e32b83ee81ebc0945b729edeb"
+  },
+  "strus-frontend/src/features/auth/types/auth.types.ts": {
+    "mtime": 1787747619.0928855,
+    "seen": 1795792739.298265,
+    "ast_hash": "8adbe7b8506d074bdc64309ffb32ba2c",
+    "semantic_hash": "8adbe7b8506d074bdc64309ffb32ba2c"
+  },
+  "strus-frontend/src/features/communication/api/communication.service.ts": {
+    "mtime": 1793883934.0692668,
+    "seen": 1795792739.2982662,
+    "ast_hash": "289156fbee6a8864e441a806f786ffb0",
+    "semantic_hash": "289156fbee6a8864e441a806f786ffb0"
+  },
+  "strus-frontend/src/features/communication/components/MessageAttachmentItem.tsx": {
+    "mtime": 1793882857.5074208,
+    "seen": 1795792739.2982662,
+    "ast_hash": "f5d963454f4d5c6a942d10ee8141833f",
+    "semantic_hash": "f5d963454f4d5c6a942d10ee8141833f"
+  },
+  "strus-frontend/src/features/communication/components/MessageItem.tsx": {
+    "mtime": 1793896794.9531803,
+    "seen": 1795792739.298267,
+    "ast_hash": "036a6798543ad6eecce5be93d097a69c",
+    "semantic_hash": "036a6798543ad6eecce5be93d097a69c"
+  },
+  "strus-frontend/src/features/communication/hooks/useCommunication.ts": {
+    "mtime": 1793891356.0985186,
+    "seen": 1795792739.298267,
+    "ast_hash": "e6fb3337c851934ff0d42c0bf09e6572",
+    "semantic_hash": "e6fb3337c851934ff0d42c0bf09e6572"
+  },
+  "strus-frontend/src/features/communication/hooks/useProjectCommunicationRealtime.ts": {
+    "mtime": 1793891374.8970969,
+    "seen": 1795792739.2982678,
+    "ast_hash": "8b59a6a0b566dac1b2a8efa3e32b2e27",
+    "semantic_hash": "8b59a6a0b566dac1b2a8efa3e32b2e27"
+  },
+  "strus-frontend/src/features/communication/hooks/useWorkspaceCommunicationRealtime.ts": {
+    "mtime": 1793878816.836752,
+    "seen": 1795792739.2982678,
+    "ast_hash": "370e4f58c7417b2cefe27e013122a79a",
+    "semantic_hash": "370e4f58c7417b2cefe27e013122a79a"
+  },
+  "strus-frontend/src/features/communication/pages/ProjectCommunicationTab.tsx": {
+    "mtime": 1793891513.8039129,
+    "seen": 1795792739.298269,
+    "ast_hash": "f6d0628428556dd0992ef47cde2c891d",
+    "semantic_hash": "f6d0628428556dd0992ef47cde2c891d"
+  },
+  "strus-frontend/src/features/communication/pages/WorkspaceCommunicationTab.tsx": {
+    "mtime": 1793888108.1018155,
+    "seen": 1795792739.298269,
+    "ast_hash": "51b1d6d92a211d0d012d6e7c79f0afd7",
+    "semantic_hash": "51b1d6d92a211d0d012d6e7c79f0afd7"
+  },
+  "strus-frontend/src/features/communication/types/communication.types.ts": {
+    "mtime": 1789384939.1946046,
+    "seen": 1795792739.29827,
+    "ast_hash": "339fdb8c847986b5ab9dc2171750ab75",
+    "semantic_hash": "339fdb8c847986b5ab9dc2171750ab75"
+  },
+  "strus-frontend/src/features/dashboard/components/ProfessionalProjectCard.tsx": {
+    "mtime": 1789315743.209843,
+    "seen": 1795792739.29827,
+    "ast_hash": "31800a0a8274efc28c87f3dbde019f2d",
+    "semantic_hash": "31800a0a8274efc28c87f3dbde019f2d"
+  },
+  "strus-frontend/src/features/dashboard/components/widgets/ActiveProjects.tsx": {
+    "mtime": 1793807011.5928478,
+    "seen": 1795792739.298271,
+    "ast_hash": "3457160ab242eafbb3511eeeafe4ab19",
+    "semantic_hash": "3457160ab242eafbb3511eeeafe4ab19"
+  },
+  "strus-frontend/src/features/dashboard/components/widgets/AttentionWidget.tsx": {
+    "mtime": 1793720603.7516,
+    "seen": 1795792739.298271,
+    "ast_hash": "7eecb1993c115c94a049999639fcb02c",
+    "semantic_hash": "7eecb1993c115c94a049999639fcb02c"
+  },
+  "strus-frontend/src/features/dashboard/components/widgets/EmptyStates.tsx": {
+    "mtime": 1787492688.0645034,
+    "seen": 1795792739.298272,
+    "ast_hash": "5718ced29a26c3f3fb6ea6ef8bb136be",
+    "semantic_hash": "5718ced29a26c3f3fb6ea6ef8bb136be"
+  },
+  "strus-frontend/src/features/dashboard/components/widgets/OverviewCards.tsx": {
+    "mtime": 1787500719.9128907,
+    "seen": 1795792739.298272,
+    "ast_hash": "c82debc24acdba98a1b5189271d8fc2e",
+    "semantic_hash": "c82debc24acdba98a1b5189271d8fc2e"
+  },
+  "strus-frontend/src/features/dashboard/components/widgets/PendingInvitations.tsx": {
+    "mtime": 1793864860.4273105,
+    "seen": 1795792739.298273,
+    "ast_hash": "c2931ffc2d41731cd1416df28c7c79b5",
+    "semantic_hash": "c2931ffc2d41731cd1416df28c7c79b5"
+  },
+  "strus-frontend/src/features/dashboard/components/widgets/QuickActions.tsx": {
+    "mtime": 1793720593.775605,
+    "seen": 1795792739.298273,
+    "ast_hash": "eb972b5d31815054131fc0c959ed4b52",
+    "semantic_hash": "eb972b5d31815054131fc0c959ed4b52"
+  },
+  "strus-frontend/src/features/dashboard/components/widgets/RecentActivities.tsx": {
+    "mtime": 1787560241.8070092,
+    "seen": 1795792739.298274,
+    "ast_hash": "10790538089a23ee85846e99d7af3ee1",
+    "semantic_hash": "10790538089a23ee85846e99d7af3ee1"
+  },
+  "strus-frontend/src/features/dashboard/components/widgets/Skeletons.tsx": {
+    "mtime": 1787492953.8553944,
+    "seen": 1795792739.298274,
+    "ast_hash": "c1a8e87dfd1c396f1257dcc422feb45c",
+    "semantic_hash": "c1a8e87dfd1c396f1257dcc422feb45c"
+  },
+  "strus-frontend/src/features/dashboard/components/widgets/WorkspaceInvitationsWidget.tsx": {
+    "mtime": 1787593169.417918,
+    "seen": 1795792739.298275,
+    "ast_hash": "bab6fd84484a82a92a78f9a9bd251bc9",
+    "semantic_hash": "bab6fd84484a82a92a78f9a9bd251bc9"
+  },
+  "strus-frontend/src/features/dashboard/hooks/useDashboardRealtime.ts": {
+    "mtime": 1787560355.3414605,
+    "seen": 1795792739.298275,
+    "ast_hash": "f7f51685b7262ac579389b5996d854c1",
+    "semantic_hash": "f7f51685b7262ac579389b5996d854c1"
+  },
+  "strus-frontend/src/features/dashboard/pages/ActivitiesPage.tsx": {
+    "mtime": 1793641273.9143496,
+    "seen": 1795792739.2982762,
+    "ast_hash": "19abd45cefe79d1ca2c9e13d08c7ec97",
+    "semantic_hash": "19abd45cefe79d1ca2c9e13d08c7ec97"
+  },
+  "strus-frontend/src/features/dashboard/pages/ClientDashboardPage.tsx": {
+    "mtime": 1793806955.2390141,
+    "seen": 1795792739.2982762,
+    "ast_hash": "578d35ed65459bfb293fc81f252fe1fd",
+    "semantic_hash": "578d35ed65459bfb293fc81f252fe1fd"
+  },
+  "strus-frontend/src/features/dashboard/pages/ProfessionalDashboardPage.tsx": {
+    "mtime": 1793720659.3944132,
+    "seen": 1795792739.2982771,
+    "ast_hash": "af80901e7a90843f625bd8b64972aefa",
+    "semantic_hash": "af80901e7a90843f625bd8b64972aefa"
+  },
+  "strus-frontend/src/features/dashboard/pages/ProfessionalInvitationsPage.tsx": {
+    "mtime": 1793865129.6279855,
+    "seen": 1795792739.2982771,
+    "ast_hash": "55b394a64f1480cf3ea767ec38c25257",
+    "semantic_hash": "55b394a64f1480cf3ea767ec38c25257"
+  },
+  "strus-frontend/src/features/dashboard/pages/ProfessionalProjectDetailPage.tsx": {
+    "mtime": 1793806745.9575987,
+    "seen": 1795792739.2982779,
+    "ast_hash": "f4762d06017efaca4ec328619ce29669",
+    "semantic_hash": "f4762d06017efaca4ec328619ce29669"
+  },
+  "strus-frontend/src/features/dashboard/pages/ProfessionalProjectsPage.tsx": {
+    "mtime": 1793957669.4216325,
+    "seen": 1795792739.2982779,
+    "ast_hash": "4c2e1c30b751fb4948338d3ef0e1d237",
+    "semantic_hash": "4c2e1c30b751fb4948338d3ef0e1d237"
+  },
+  "strus-frontend/src/features/dashboard/services/dashboard.service.ts": {
+    "mtime": 1793720571.3474946,
+    "seen": 1795792739.2982788,
+    "ast_hash": "cae3f210129be88fef368892ca764cec",
+    "semantic_hash": "cae3f210129be88fef368892ca764cec"
+  },
+  "strus-frontend/src/features/dashboard/types/dashboard.types.ts": {
+    "mtime": 1793720560.1254716,
+    "seen": 1795792739.2982788,
+    "ast_hash": "75ecc21ec3453fc48ed1c7be7abe5d3f",
+    "semantic_hash": "75ecc21ec3453fc48ed1c7be7abe5d3f"
+  },
+  "strus-frontend/src/features/events/components/EventRow.tsx": {
+    "mtime": 1793641185.8544283,
+    "seen": 1795792739.29828,
+    "ast_hash": "95f7c7238801166a06963d5cfe4ef1ab",
+    "semantic_hash": "95f7c7238801166a06963d5cfe4ef1ab"
+  },
+  "strus-frontend/src/features/events/components/NotificationBell.tsx": {
+    "mtime": 1793641171.5425508,
+    "seen": 1795792739.29828,
+    "ast_hash": "f2f21cb3d13ef18a5f12635a6ec8b55a",
+    "semantic_hash": "f2f21cb3d13ef18a5f12635a6ec8b55a"
+  },
+  "strus-frontend/src/features/events/components/NotificationCenter.tsx": {
+    "mtime": 1793641469.015306,
+    "seen": 1795792739.298281,
+    "ast_hash": "cf3df3d775cd2aba289ab7fa0e1b2039",
+    "semantic_hash": "cf3df3d775cd2aba289ab7fa0e1b2039"
+  },
+  "strus-frontend/src/features/events/hooks/useEvents.ts": {
+    "mtime": 1789385015.8470752,
+    "seen": 1795792739.298281,
+    "ast_hash": "f993e00e6a218bd1c235636c2976b713",
+    "semantic_hash": "f993e00e6a218bd1c235636c2976b713"
+  },
+  "strus-frontend/src/features/events/services/event.service.ts": {
+    "mtime": 1789385015.8982637,
+    "seen": 1795792739.298282,
+    "ast_hash": "af646c047d5399e25abd7d0edaee30c9",
+    "semantic_hash": "af646c047d5399e25abd7d0edaee30c9"
+  },
+  "strus-frontend/src/features/events/types/event.types.ts": {
+    "mtime": 1787495511.1130419,
+    "seen": 1795792739.298282,
+    "ast_hash": "dd5278a678a35b9956438bdd7eedffc3",
+    "semantic_hash": "dd5278a678a35b9956438bdd7eedffc3"
+  },
+  "strus-frontend/src/features/events/utils/eventNavigation.ts": {
+    "mtime": 1787495558.4150648,
+    "seen": 1795792739.298283,
+    "ast_hash": "5c81d4a358fa6e394a11ce8cfb0b816e",
+    "semantic_hash": "5c81d4a358fa6e394a11ce8cfb0b816e"
+  },
+  "strus-frontend/src/features/events/utils/eventPresentation.ts": {
+    "mtime": 1793641160.1454635,
+    "seen": 1795792739.298284,
+    "ast_hash": "67cca57c1e1cf92fdd6a95aa0c56a7ac",
+    "semantic_hash": "67cca57c1e1cf92fdd6a95aa0c56a7ac"
+  },
+  "strus-frontend/src/features/execution/api/execution.service.ts": {
+    "mtime": 1789384868.5007856,
+    "seen": 1795792739.298284,
+    "ast_hash": "e8d21cbaf0e732654adb0d74cfb3a752",
+    "semantic_hash": "e8d21cbaf0e732654adb0d74cfb3a752"
+  },
+  "strus-frontend/src/features/execution/components/ExecutionPlanBuilder.tsx": {
+    "mtime": 1793957815.2035537,
+    "seen": 1795792739.298285,
+    "ast_hash": "22d613375ea4fc4dbfc67da91b850d40",
+    "semantic_hash": "22d613375ea4fc4dbfc67da91b850d40"
+  },
+  "strus-frontend/src/features/execution/components/ExecutionPlanViewer.tsx": {
+    "mtime": 1793641116.2196991,
+    "seen": 1795792739.298285,
+    "ast_hash": "04ab490054ab18374094f3f75c20e576",
+    "semantic_hash": "04ab490054ab18374094f3f75c20e576"
+  },
+  "strus-frontend/src/features/execution/components/MilestoneDeliveryPanel.tsx": {
+    "mtime": 1789385166.0111403,
+    "seen": 1795792739.298286,
+    "ast_hash": "2c9e957750edc8b25b057aa3ef453e12",
+    "semantic_hash": "2c9e957750edc8b25b057aa3ef453e12"
+  },
+  "strus-frontend/src/features/execution/components/ProjectAssetsPanel.tsx": {
+    "mtime": 1789385189.70779,
+    "seen": 1795792739.298286,
+    "ast_hash": "fa12d3abcf63fbece507ccf699b39b11",
+    "semantic_hash": "fa12d3abcf63fbece507ccf699b39b11"
+  },
+  "strus-frontend/src/features/execution/hooks/useExecutionMutations.ts": {
+    "mtime": 1789317507.045726,
+    "seen": 1795792739.2982872,
+    "ast_hash": "e5e9c5f1f1e98da58637f75e29e8bbd0",
+    "semantic_hash": "e5e9c5f1f1e98da58637f75e29e8bbd0"
+  },
+  "strus-frontend/src/features/execution/hooks/useExecutionQueries.ts": {
+    "mtime": 1789317496.329322,
+    "seen": 1795792739.2982872,
+    "ast_hash": "df71c6ecc4e7f8c22e62dc783f6d16fd",
+    "semantic_hash": "df71c6ecc4e7f8c22e62dc783f6d16fd"
+  },
+  "strus-frontend/src/features/execution/pages/ProjectExecutionTab.tsx": {
+    "mtime": 1789384994.4438486,
+    "seen": 1795792739.298288,
+    "ast_hash": "b3ad232f97509462880985cab63475b3",
+    "semantic_hash": "b3ad232f97509462880985cab63475b3"
+  },
+  "strus-frontend/src/features/execution/types/execution.types.ts": {
+    "mtime": 1789384868.4287026,
+    "seen": 1795792739.298288,
+    "ast_hash": "1f5ebd316c69e3563b3cb1d23b8c46aa",
+    "semantic_hash": "1f5ebd316c69e3563b3cb1d23b8c46aa"
+  },
+  "strus-frontend/src/features/navigation/navigation.config.ts": {
+    "mtime": 1789385015.9492345,
+    "seen": 1795792739.2982888,
+    "ast_hash": "f4c9535352dba11813fe52d6c495c367",
+    "semantic_hash": "f4c9535352dba11813fe52d6c495c367"
+  },
+  "strus-frontend/src/features/navigation/navigation.types.ts": {
+    "mtime": 1787493498.704044,
+    "seen": 1795792739.2982888,
+    "ast_hash": "dc72b26614da55a7b035b94f6d3fc356",
+    "semantic_hash": "dc72b26614da55a7b035b94f6d3fc356"
+  },
+  "strus-frontend/src/features/navigation/navigation.utils.ts": {
+    "mtime": 1787560934.797033,
+    "seen": 1795792739.29829,
+    "ast_hash": "ea068be72816a7826be57d59e40b837a",
+    "semantic_hash": "ea068be72816a7826be57d59e40b837a"
+  },
+  "strus-frontend/src/features/placeholder/PlaceholderPage.tsx": {
+    "mtime": 1787561681.982487,
+    "seen": 1795792739.29829,
+    "ast_hash": "44fe32879661379bd72d29bff2722cc7",
+    "semantic_hash": "44fe32879661379bd72d29bff2722cc7"
+  },
+  "strus-frontend/src/features/project/api/project.service.ts": {
+    "mtime": 1789315080.6254954,
+    "seen": 1795792739.298291,
+    "ast_hash": "110d0d87906cbfb8e34064f2d3045995",
+    "semantic_hash": "110d0d87906cbfb8e34064f2d3045995"
+  },
+  "strus-frontend/src/features/project/components/ProjectActivityTab.tsx": {
+    "mtime": 1793806492.330419,
+    "seen": 1795792739.298291,
+    "ast_hash": "e94aca7cce2334326b85eaecf7544f5b",
+    "semantic_hash": "e94aca7cce2334326b85eaecf7544f5b"
+  },
+  "strus-frontend/src/features/project/components/ProjectCard.tsx": {
+    "mtime": 1793641087.931191,
+    "seen": 1795792739.298292,
+    "ast_hash": "ba382b3c1e724a6afd7cf38db7afb011",
+    "semantic_hash": "ba382b3c1e724a6afd7cf38db7afb011"
+  },
+  "strus-frontend/src/features/project/components/ProjectSetupProgress.tsx": {
+    "mtime": 1789317688.1985314,
+    "seen": 1795792739.298292,
+    "ast_hash": "c949401135d6eb16305eaa27cc3cacf7",
+    "semantic_hash": "c949401135d6eb16305eaa27cc3cacf7"
+  },
+  "strus-frontend/src/features/project/components/modals/CreateProjectModal.tsx": {
+    "mtime": 1793641430.373537,
+    "seen": 1795792739.2982929,
+    "ast_hash": "c51d36fcc8a4b2d5dba7f56126f89e40",
+    "semantic_hash": "c51d36fcc8a4b2d5dba7f56126f89e40"
+  },
+  "strus-frontend/src/features/project/components/modals/EditProjectModal.tsx": {
+    "mtime": 1793641442.0184464,
+    "seen": 1795792739.2982929,
+    "ast_hash": "f87a2312fded84fd7c1f5bef07a67fe2",
+    "semantic_hash": "f87a2312fded84fd7c1f5bef07a67fe2"
+  },
+  "strus-frontend/src/features/project/components/modals/TransferProjectModal.tsx": {
+    "mtime": 1793808679.397859,
+    "seen": 1795792739.298294,
+    "ast_hash": "850e0f99deedcc7a64d2d30e860305e5",
+    "semantic_hash": "850e0f99deedcc7a64d2d30e860305e5"
+  },
+  "strus-frontend/src/features/project/hooks/useProjectMutations.ts": {
+    "mtime": 1793808995.45642,
+    "seen": 1795792739.298294,
+    "ast_hash": "ae563e81b4c81bad329b02643f42600f",
+    "semantic_hash": "ae563e81b4c81bad329b02643f42600f"
+  },
+  "strus-frontend/src/features/project/hooks/useProjectQueries.ts": {
+    "mtime": 1789315090.696877,
+    "seen": 1795792739.298295,
+    "ast_hash": "4f2aac1d2ab9694b0e28d8d9ba1dd044",
+    "semantic_hash": "4f2aac1d2ab9694b0e28d8d9ba1dd044"
+  },
+  "strus-frontend/src/features/project/pages/ProjectDetailPage.tsx": {
+    "mtime": 1789385317.736259,
+    "seen": 1795792739.298295,
+    "ast_hash": "b98926108278cf82f60102f6edd49273",
+    "semantic_hash": "b98926108278cf82f60102f6edd49273"
+  },
+  "strus-frontend/src/features/project/pages/ProjectOverviewTab.tsx": {
+    "mtime": 1793806717.2602775,
+    "seen": 1795792739.298296,
+    "ast_hash": "c6116ca47fc945d6c16b1ce026b406a7",
+    "semantic_hash": "c6116ca47fc945d6c16b1ce026b406a7"
+  },
+  "strus-frontend/src/features/project/pages/ProjectSettingsTab.tsx": {
+    "mtime": 1793808852.519892,
+    "seen": 1795792739.298296,
+    "ast_hash": "fe38d0503e7e052baa3bfaeba8710a47",
+    "semantic_hash": "fe38d0503e7e052baa3bfaeba8710a47"
+  },
+  "strus-frontend/src/features/project/types/project.types.ts": {
+    "mtime": 1793807558.4463212,
+    "seen": 1795792739.2982972,
+    "ast_hash": "2a0edaf24b9ca4167dd902effec8bd22",
+    "semantic_hash": "2a0edaf24b9ca4167dd902effec8bd22"
+  },
+  "strus-frontend/src/features/resolution/api/resolution.service.ts": {
+    "mtime": 1789385156.147223,
+    "seen": 1795792739.2982972,
+    "ast_hash": "326d9dd2518ff17693ea0f382d1fd873",
+    "semantic_hash": "326d9dd2518ff17693ea0f382d1fd873"
+  },
+  "strus-frontend/src/features/resolution/components/MilestoneResolutionPanel.tsx": {
+    "mtime": 1789385156.2313962,
+    "seen": 1795792739.2982981,
+    "ast_hash": "e198dee3cf1919cec9189b47d56492ab",
+    "semantic_hash": "e198dee3cf1919cec9189b47d56492ab"
+  },
+  "strus-frontend/src/features/user/components/AvatarUpload.tsx": {
+    "mtime": 1793813951.8016522,
+    "seen": 1795792739.2982981,
+    "ast_hash": "18bb61d25df8f21a08f082458dd46110",
+    "semantic_hash": "18bb61d25df8f21a08f082458dd46110"
+  },
+  "strus-frontend/src/features/user/components/ProfileSkeletons.tsx": {
+    "mtime": 1787494244.14794,
+    "seen": 1795792739.2982988,
+    "ast_hash": "e41500944d439facaa31b3265d166efc",
+    "semantic_hash": "e41500944d439facaa31b3265d166efc"
+  },
+  "strus-frontend/src/features/user/components/UserAvatar.tsx": {
+    "mtime": 1793863480.5399446,
+    "seen": 1795792739.2982988,
+    "ast_hash": "b8cd643a01a945a62be5dcf9c9921c0f",
+    "semantic_hash": "b8cd643a01a945a62be5dcf9c9921c0f"
+  },
+  "strus-frontend/src/features/user/components/UserSearchAutocomplete.tsx": {
+    "mtime": 1793815029.2120955,
+    "seen": 1795792739.2982998,
+    "ast_hash": "e55ced02e833efc4818596efd5ce8ff4",
+    "semantic_hash": "e55ced02e833efc4818596efd5ce8ff4"
+  },
+  "strus-frontend/src/features/user/components/UsernameEditor.tsx": {
+    "mtime": 1793814018.8434596,
+    "seen": 1795792739.2982998,
+    "ast_hash": "0338b6ec629655e0ba8acdb8dfccc0cb",
+    "semantic_hash": "0338b6ec629655e0ba8acdb8dfccc0cb"
+  },
+  "strus-frontend/src/features/user/constants/user.constants.ts": {
+    "mtime": 1793861715.7910497,
+    "seen": 1795792739.298301,
+    "ast_hash": "bca4c6f395509df206da6d1f96112c34",
+    "semantic_hash": "bca4c6f395509df206da6d1f96112c34"
+  },
+  "strus-frontend/src/features/user/hooks/useProfile.ts": {
+    "mtime": 1793813783.6032238,
+    "seen": 1795792739.298301,
+    "ast_hash": "acaaf32bd58ee2e29eea7cc9ab0b3285",
+    "semantic_hash": "acaaf32bd58ee2e29eea7cc9ab0b3285"
+  },
+  "strus-frontend/src/features/user/hooks/useUserSearch.ts": {
+    "mtime": 1793814890.0245056,
+    "seen": 1795792739.298302,
+    "ast_hash": "7c18d51a2cf61179654226e609d7a420",
+    "semantic_hash": "7c18d51a2cf61179654226e609d7a420"
+  },
+  "strus-frontend/src/features/user/pages/EditProfilePage.tsx": {
+    "mtime": 1793813901.8183093,
+    "seen": 1795792739.298302,
+    "ast_hash": "0b88fc97ed373ee842cafb21607e3a6f",
+    "semantic_hash": "0b88fc97ed373ee842cafb21607e3a6f"
+  },
+  "strus-frontend/src/features/user/pages/ProfilePage.tsx": {
+    "mtime": 1793814245.1400387,
+    "seen": 1795792739.298303,
+    "ast_hash": "835d3fce751a0b44b598047cce5a063b",
+    "semantic_hash": "835d3fce751a0b44b598047cce5a063b"
+  },
+  "strus-frontend/src/features/user/pages/ProfileSetupPage.tsx": {
+    "mtime": 1793862880.3689945,
+    "seen": 1795792739.298303,
+    "ast_hash": "242b6def6ee0cfccf5819d8d25a0bc12",
+    "semantic_hash": "242b6def6ee0cfccf5819d8d25a0bc12"
+  },
+  "strus-frontend/src/features/user/pages/SettingsProfilePage.tsx": {
+    "mtime": 1793862986.8190858,
+    "seen": 1795792739.298304,
+    "ast_hash": "bdb4cea11a3439c516297290816d32b4",
+    "semantic_hash": "bdb4cea11a3439c516297290816d32b4"
+  },
+  "strus-frontend/src/features/user/schemas/profile.schemas.ts": {
+    "mtime": 1793814099.0549088,
+    "seen": 1795792739.298304,
+    "ast_hash": "0c7deac639d1718066a5014ddc71f000",
+    "semantic_hash": "0c7deac639d1718066a5014ddc71f000"
+  },
+  "strus-frontend/src/features/user/services/avatar.service.ts": {
+    "mtime": 1793861408.6536374,
+    "seen": 1795792739.298305,
+    "ast_hash": "ebd16af9edf7844565af03149967bb72",
+    "semantic_hash": "ebd16af9edf7844565af03149967bb72"
+  },
+  "strus-frontend/src/features/user/services/profile.service.ts": {
+    "mtime": 1793813661.6741147,
+    "seen": 1795792739.298305,
+    "ast_hash": "f62ea517e6a8aa6686422275c42527df",
+    "semantic_hash": "f62ea517e6a8aa6686422275c42527df"
+  },
+  "strus-frontend/src/features/user/services/user-search.service.ts": {
+    "mtime": 1793813687.6146529,
+    "seen": 1795792739.298306,
+    "ast_hash": "c6e987c4c3d25eb9f4e310ab3a08d70a",
+    "semantic_hash": "c6e987c4c3d25eb9f4e310ab3a08d70a"
+  },
+  "strus-frontend/src/features/user/services/username.service.ts": {
+    "mtime": 1793813670.286812,
+    "seen": 1795792739.298306,
+    "ast_hash": "0c33b99584586aa7d888abf163af4277",
+    "semantic_hash": "0c33b99584586aa7d888abf163af4277"
+  },
+  "strus-frontend/src/features/user/types/user.types.ts": {
+    "mtime": 1793813642.8136907,
+    "seen": 1795792739.2983072,
+    "ast_hash": "bedc4ab5e595d3a619ad803cee006d91",
+    "semantic_hash": "bedc4ab5e595d3a619ad803cee006d91"
+  },
+  "strus-frontend/src/features/workspace/api/workspace.service.ts": {
+    "mtime": 1793875452.968654,
+    "seen": 1795792739.2983072,
+    "ast_hash": "88eb833aee24f7e409c7b3296d06ba15",
+    "semantic_hash": "88eb833aee24f7e409c7b3296d06ba15"
+  },
+  "strus-frontend/src/features/workspace/components/WorkspaceCard.tsx": {
+    "mtime": 1787505826.2765274,
+    "seen": 1795792739.2983081,
+    "ast_hash": "5b8f4d3c6184bb1d311f6fd02db1dae8",
+    "semantic_hash": "5b8f4d3c6184bb1d311f6fd02db1dae8"
+  },
+  "strus-frontend/src/features/workspace/components/WorkspaceHeader.tsx": {
+    "mtime": 1793641592.340285,
+    "seen": 1795792739.2983081,
+    "ast_hash": "8cf72624e5960822e5840716065c6725",
+    "semantic_hash": "8cf72624e5960822e5840716065c6725"
+  },
+  "strus-frontend/src/features/workspace/components/modals/CreateWorkspaceModal.tsx": {
+    "mtime": 1793641338.9406605,
+    "seen": 1795792739.298309,
+    "ast_hash": "0a0c56c344f1e514cc405e0698133e08",
+    "semantic_hash": "0a0c56c344f1e514cc405e0698133e08"
+  },
+  "strus-frontend/src/features/workspace/components/modals/DeleteWorkspaceModal.tsx": {
+    "mtime": 1793641351.2303526,
+    "seen": 1795792739.298309,
+    "ast_hash": "274dfc8f408c86e97f344648426316d7",
+    "semantic_hash": "274dfc8f408c86e97f344648426316d7"
+  },
+  "strus-frontend/src/features/workspace/components/modals/InviteMemberModal.tsx": {
+    "mtime": 1793814948.4386277,
+    "seen": 1795792739.2983098,
+    "ast_hash": "7c69b6cd9fe897950bc44fae6c4591f2",
+    "semantic_hash": "7c69b6cd9fe897950bc44fae6c4591f2"
+  },
+  "strus-frontend/src/features/workspace/components/modals/LeaveWorkspaceModal.tsx": {
+    "mtime": 1793641378.29106,
+    "seen": 1795792739.2983098,
+    "ast_hash": "b6a88719b6e003ba6a5ae6234f4dea8d",
+    "semantic_hash": "b6a88719b6e003ba6a5ae6234f4dea8d"
+  },
+  "strus-frontend/src/features/workspace/components/modals/RemoveMemberModal.tsx": {
+    "mtime": 1793641390.9859912,
+    "seen": 1795792739.298311,
+    "ast_hash": "c6696a85eb32ffa41ddb658189ce3dec",
+    "semantic_hash": "c6696a85eb32ffa41ddb658189ce3dec"
+  },
+  "strus-frontend/src/features/workspace/components/modals/RoleChangeModal.tsx": {
+    "mtime": 1793641402.6321032,
+    "seen": 1795792739.298311,
+    "ast_hash": "7469224b66dc46c38391772179bed3a0",
+    "semantic_hash": "7469224b66dc46c38391772179bed3a0"
+  },
+  "strus-frontend/src/features/workspace/components/modals/TransferOwnershipModal.tsx": {
+    "mtime": 1793725301.0705945,
+    "seen": 1795792739.298312,
+    "ast_hash": "7004101c9e8a389aa1cecf964e081983",
+    "semantic_hash": "7004101c9e8a389aa1cecf964e081983"
+  },
+  "strus-frontend/src/features/workspace/components/tabs/ActivityTab.tsx": {
+    "mtime": 1793804750.337035,
+    "seen": 1795792739.298312,
+    "ast_hash": "d628032cb50528c497a95555cc1616e6",
+    "semantic_hash": "d628032cb50528c497a95555cc1616e6"
+  },
+  "strus-frontend/src/features/workspace/components/tabs/InvitationsTab.tsx": {
+    "mtime": 1793726211.7695873,
+    "seen": 1795792739.298313,
+    "ast_hash": "35f388740a4f694a586d82acb950d549",
+    "semantic_hash": "35f388740a4f694a586d82acb950d549"
+  },
+  "strus-frontend/src/features/workspace/components/tabs/MembersTab.tsx": {
+    "mtime": 1793726073.616755,
+    "seen": 1795792739.298313,
+    "ast_hash": "1f79dde71a34fa9c64d315027e080c65",
+    "semantic_hash": "1f79dde71a34fa9c64d315027e080c65"
+  },
+  "strus-frontend/src/features/workspace/components/tabs/OverviewTab.tsx": {
+    "mtime": 1787554384.7211123,
+    "seen": 1795792739.298314,
+    "ast_hash": "4f360c24886749eb70ecfd7d2fc7820c",
+    "semantic_hash": "4f360c24886749eb70ecfd7d2fc7820c"
+  },
+  "strus-frontend/src/features/workspace/components/tabs/SettingsTab.tsx": {
+    "mtime": 1793724846.657934,
+    "seen": 1795792739.298314,
+    "ast_hash": "67f0633a244db9dab672d6ab8b076716",
+    "semantic_hash": "67f0633a244db9dab672d6ab8b076716"
+  },
+  "strus-frontend/src/features/workspace/components/tabs/WorkspaceProjectsTab.tsx": {
+    "mtime": 1793808406.9374614,
+    "seen": 1795792739.298315,
+    "ast_hash": "a4b9157fc9adbf191437b212b3dfa293",
+    "semantic_hash": "a4b9157fc9adbf191437b212b3dfa293"
+  },
+  "strus-frontend/src/features/workspace/hooks/useWorkspace.ts": {
+    "mtime": 1793726677.0668974,
+    "seen": 1795792739.298315,
+    "ast_hash": "ef6e01cb7c2e95613a10b94ff110e341",
+    "semantic_hash": "ef6e01cb7c2e95613a10b94ff110e341"
+  },
+  "strus-frontend/src/features/workspace/hooks/useWorkspaceRealtime.ts": {
+    "mtime": 1793803785.6510124,
+    "seen": 1795792739.298316,
+    "ast_hash": "eba09e5ec0fbb8f418fe00162b1b4c9d",
+    "semantic_hash": "eba09e5ec0fbb8f418fe00162b1b4c9d"
+  },
+  "strus-frontend/src/features/workspace/pages/WorkspaceDetailPage.tsx": {
+    "mtime": 1793886690.4537175,
+    "seen": 1795792739.298316,
+    "ast_hash": "eb938f066be326822b8ee42aa7f4510a",
+    "semantic_hash": "eb938f066be326822b8ee42aa7f4510a"
+  },
+  "strus-frontend/src/features/workspace/pages/WorkspacesPage.tsx": {
+    "mtime": 1793957841.7028267,
+    "seen": 1795792739.298317,
+    "ast_hash": "6712532b37ecfb1f4e03a90d732e630f",
+    "semantic_hash": "6712532b37ecfb1f4e03a90d732e630f"
+  },
+  "strus-frontend/src/features/workspace/types/workspace.types.ts": {
+    "mtime": 1793804783.3544936,
+    "seen": 1795792739.298317,
+    "ast_hash": "94c9d81f0f38b522fc52c5ffe0c91f6a",
+    "semantic_hash": "94c9d81f0f38b522fc52c5ffe0c91f6a"
+  },
+  "strus-frontend/src/features/workspace/utils/workspace-permissions.ts": {
+    "mtime": 1787726532.407364,
+    "seen": 1795792739.2983181,
+    "ast_hash": "241bb671e3cf1c5e84d93c79415be20f",
+    "semantic_hash": "241bb671e3cf1c5e84d93c79415be20f"
+  },
+  "strus-frontend/src/lib/api/api-client.ts": {
+    "mtime": 1793957865.3375185,
+    "seen": 1795792739.2983181,
+    "ast_hash": "42b72045ab92efb1ae9a239a6cae0d9c",
+    "semantic_hash": "42b72045ab92efb1ae9a239a6cae0d9c"
+  },
+  "strus-frontend/src/lib/api/api-error.ts": {
+    "mtime": 1793625462.6647289,
+    "seen": 1795792739.298319,
+    "ast_hash": "3659e5d072a48726e577aef996319c91",
+    "semantic_hash": "3659e5d072a48726e577aef996319c91"
+  },
+  "strus-frontend/src/lib/api/query-client.ts": {
+    "mtime": 1787575245.76405,
+    "seen": 1795792739.298319,
+    "ast_hash": "14fa18980b3f812bb280c8e28fca2f7e",
+    "semantic_hash": "14fa18980b3f812bb280c8e28fca2f7e"
+  },
+  "strus-frontend/src/lib/auth/token-manager.ts": {
+    "mtime": 1787575388.0556822,
+    "seen": 1795792739.298325,
+    "ast_hash": "52aecb3261b0e4c7d6da82aca30b7166",
+    "semantic_hash": "52aecb3261b0e4c7d6da82aca30b7166"
+  },
+  "strus-frontend/src/lib/config/env.ts": {
+    "mtime": 1793624779.5797536,
+    "seen": 1795792739.298325,
+    "ast_hash": "a1ce865cdc42296c2ac3fbd4c7d7f6ba",
+    "semantic_hash": "a1ce865cdc42296c2ac3fbd4c7d7f6ba"
+  },
+  "strus-frontend/src/lib/device/device-info.ts": {
+    "mtime": 1787491914.0155149,
+    "seen": 1795792739.298326,
+    "ast_hash": "06f11896e065d27ca0454405161ef7bb",
+    "semantic_hash": "06f11896e065d27ca0454405161ef7bb"
+  },
+  "strus-frontend/src/main.tsx": {
+    "mtime": 1787491363.8185494,
+    "seen": 1795792739.298326,
+    "ast_hash": "a0eb77aee9f5944ba778e9755ca0ea9e",
+    "semantic_hash": "a0eb77aee9f5944ba778e9755ca0ea9e"
+  },
+  "strus-frontend/test-api.js": {
+    "mtime": 1787557609.4540613,
+    "seen": 1795792739.298327,
+    "ast_hash": "463a6f07173c25ffe29f754b04b9a8e3",
+    "semantic_hash": "463a6f07173c25ffe29f754b04b9a8e3"
+  },
+  "strus-frontend/test-api.mjs": {
+    "mtime": 1787504293.2023065,
+    "seen": 1795792739.298327,
+    "ast_hash": "9c50cd36db57c52b1f8e00c5e951a788",
+    "semantic_hash": "9c50cd36db57c52b1f8e00c5e951a788"
+  },
+  "strus-frontend/tsconfig.app.json": {
+    "mtime": 1793803851.3132336,
+    "seen": 1795792739.2983282,
+    "ast_hash": "5f2dafd737dea8a4ddcbb10f5113ac5a",
+    "semantic_hash": "5f2dafd737dea8a4ddcbb10f5113ac5a"
+  },
+  "strus-frontend/tsconfig.json": {
+    "mtime": 1787491238.1158915,
+    "seen": 1795792739.2983282,
+    "ast_hash": "a3d39fa780ebff65444de257f291ce6c",
+    "semantic_hash": "a3d39fa780ebff65444de257f291ce6c"
+  },
+  "strus-frontend/tsconfig.node.json": {
+    "mtime": 1787491238.1160078,
+    "seen": 1795792739.298329,
+    "ast_hash": "f9cb81ddcea69ffdab672fc8c48dca66",
+    "semantic_hash": "f9cb81ddcea69ffdab672fc8c48dca66"
+  },
+  "strus-frontend/vite.config.ts": {
+    "mtime": 1787491238.1161418,
+    "seen": 1795792739.298329,
+    "ast_hash": "88439104b3c207f17d33ef3160e3b080",
+    "semantic_hash": "88439104b3c207f17d33ef3160e3b080"
+  },
+  "AGENTS.md": {
+    "mtime": 1795791704.5427587,
+    "seen": 1795792739.29833,
+    "ast_hash": "9c9200425215c39e62e5f02c4a881233",
+    "semantic_hash": "9c9200425215c39e62e5f02c4a881233"
+  },
+  "README.md": {
+    "mtime": 1795715595.0380147,
+    "seen": 1795792739.29833,
+    "ast_hash": "82652b051f250f0d5dfc48b9ba7e415b",
+    "semantic_hash": "82652b051f250f0d5dfc48b9ba7e415b"
+  },
+  "docs/API/agreement.md": {
+    "mtime": 1787748389.355252,
+    "seen": 1795792739.2983308,
+    "ast_hash": "a62aa6a6ad7be21c8e22fc183397ede7",
+    "semantic_hash": "a62aa6a6ad7be21c8e22fc183397ede7"
+  },
+  "docs/API/authentication.md": {
+    "mtime": 1783099735.7644718,
+    "seen": 1795792739.2983308,
+    "ast_hash": "2dca663e274925515b76bc6aa282f4d8",
+    "semantic_hash": "2dca663e274925515b76bc6aa282f4d8"
+  },
+  "docs/API/communication.md": {
+    "mtime": 1784978018.0795867,
+    "seen": 1795792739.298332,
+    "ast_hash": "1529bffe7f6bc7aa8c129fe48593e59f",
+    "semantic_hash": "1529bffe7f6bc7aa8c129fe48593e59f"
+  },
+  "docs/API/event.md": {
+    "mtime": 1786205522.7538228,
+    "seen": 1795792739.298332,
+    "ast_hash": "e1ba6e2f1edc732c40f9361df8705897",
+    "semantic_hash": "e1ba6e2f1edc732c40f9361df8705897"
+  },
+  "docs/API/execution.md": {
+    "mtime": 1784222044.912202,
+    "seen": 1795792739.298333,
+    "ast_hash": "ffa55fd4459d58e69ba98633ce78bc9a",
+    "semantic_hash": "ffa55fd4459d58e69ba98633ce78bc9a"
+  },
+  "docs/API/professional-dashboard.md": {
+    "mtime": 1785402173.8021805,
+    "seen": 1795792739.298333,
+    "ast_hash": "18b75c90712fc8f21b0fdef4b965446c",
+    "semantic_hash": "18b75c90712fc8f21b0fdef4b965446c"
+  },
+  "docs/API/project.md": {
+    "mtime": 1783694559.5208595,
+    "seen": 1795792739.298334,
+    "ast_hash": "e3d3a42307f9744c2162c09c9faa26e3",
+    "semantic_hash": "e3d3a42307f9744c2162c09c9faa26e3"
+  },
+  "docs/API/userProfile.md": {
+    "mtime": 1783256015.4130802,
+    "seen": 1795792739.298334,
+    "ast_hash": "b09cf155b86c99f4e98c81c488ca7858",
+    "semantic_hash": "b09cf155b86c99f4e98c81c488ca7858"
+  },
+  "docs/API/workspace.md": {
+    "mtime": 1787593052.3362741,
+    "seen": 1795792739.298335,
+    "ast_hash": "e7f14f81c778325c3e938a0628262d9b",
+    "semantic_hash": "e7f14f81c778325c3e938a0628262d9b"
+  },
+  "docs/Architecture/BA-001.md": {
+    "mtime": 1782929364.97924,
+    "seen": 1795792739.298335,
+    "ast_hash": "a1e9886323027124087dd2ff5cd67973",
+    "semantic_hash": "a1e9886323027124087dd2ff5cd67973"
+  },
+  "docs/Architecture/BA-002.md": {
+    "mtime": 1782929447.6879723,
+    "seen": 1795792739.298336,
+    "ast_hash": "c770b9b846f62fc379e20974e75eda1c",
+    "semantic_hash": "c770b9b846f62fc379e20974e75eda1c"
+  },
+  "docs/Architecture/BA-003.md": {
+    "mtime": 1782929531.7783139,
+    "seen": 1795792739.298336,
+    "ast_hash": "c8df7ea69de73cd0a06367cd76553fb6",
+    "semantic_hash": "c8df7ea69de73cd0a06367cd76553fb6"
+  },
+  "docs/Architecture/BA-004.md": {
+    "mtime": 1782929616.2414687,
+    "seen": 1795792739.298337,
+    "ast_hash": "05092d3515dac51a09aff3d58d1543ac",
+    "semantic_hash": "05092d3515dac51a09aff3d58d1543ac"
+  },
+  "docs/Architecture/BA-005.md": {
+    "mtime": 1782929709.3404844,
+    "seen": 1795792739.298337,
+    "ast_hash": "fc576ee36b5f5edf96eadcc066a94ba4",
+    "semantic_hash": "fc576ee36b5f5edf96eadcc066a94ba4"
+  },
+  "docs/Architecture/BA-006.md": {
+    "mtime": 1782929763.3133879,
+    "seen": 1795792739.298338,
+    "ast_hash": "4e1843f3f5fd5358690016dff209ed36",
+    "semantic_hash": "4e1843f3f5fd5358690016dff209ed36"
+  },
+  "docs/Architecture/BA-007.md": {
+    "mtime": 1782929818.2904372,
+    "seen": 1795792739.298338,
+    "ast_hash": "93636bc7fc118aa3155ebcb89d9efa0e",
+    "semantic_hash": "93636bc7fc118aa3155ebcb89d9efa0e"
+  },
+  "docs/Business-Rules/br.md": {
+    "mtime": 1782927539.154132,
+    "seen": 1795792739.2983391,
+    "ast_hash": "ad738c47ba6a2293221668ffa9e9f66b",
+    "semantic_hash": "ad738c47ba6a2293221668ffa9e9f66b"
+  },
+  "strus-backend/README.md": {
+    "mtime": 1795715590.6663983,
+    "seen": 1795792739.2983391,
+    "ast_hash": "eb0f262760c82e6bd5d93423ef251c0f",
+    "semantic_hash": "eb0f262760c82e6bd5d93423ef251c0f"
+  },
+  "strus-frontend/README.md": {
+    "mtime": 1787491238.1128564,
+    "seen": 1795792739.29834,
+    "ast_hash": "10495bfcc6c568eca4dab6dd5df795d3",
+    "semantic_hash": "10495bfcc6c568eca4dab6dd5df795d3"
+  },
+  "strus-frontend/index.html": {
+    "mtime": 1793640892.4789834,
+    "seen": 1795792739.29834,
+    "ast_hash": "50abdd9dd5dd94a25f26fa90fe993a7c",
+    "semantic_hash": "50abdd9dd5dd94a25f26fa90fe993a7c"
+  },
+  "strus-frontend/public/favicon.svg": {
+    "mtime": 1787491238.1135018,
+    "seen": 1795792739.298341,
+    "ast_hash": "7e840862161341271697daa99a40d76b",
+    "semantic_hash": "7e840862161341271697daa99a40d76b"
+  },
+  "strus-frontend/src/assets/vite.svg": {
+    "mtime": 1787491238.1151872,
+    "seen": 1795792739.298342,
+    "ast_hash": "9960a24288958394ac50e57ff638b036",
+    "semantic_hash": "9960a24288958394ac50e57ff638b036"
+  }
+}

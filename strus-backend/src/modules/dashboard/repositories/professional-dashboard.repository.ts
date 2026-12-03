@@ -1,5 +1,7 @@
 import { prisma } from "../../../core/database/prisma.js";
 
+const DASHBOARD_SCAN_LIMIT = 100;
+
 export class ProfessionalDashboardRepository {
   // ==================================================
   // Dashboard Overview
@@ -23,6 +25,8 @@ export class ProfessionalDashboardRepository {
       select: {
         status: true,
       },
+
+      take: DASHBOARD_SCAN_LIMIT,
     });
   }
 
@@ -45,6 +49,8 @@ export class ProfessionalDashboardRepository {
     orderBy: {
       invitedAt: "desc",
     },
+
+    take: DASHBOARD_SCAN_LIMIT,
 
     select: {
       id: true,
@@ -110,6 +116,8 @@ export class ProfessionalDashboardRepository {
         },
       },
     },
+
+    take: DASHBOARD_SCAN_LIMIT,
 
     include: {
       agreement: {

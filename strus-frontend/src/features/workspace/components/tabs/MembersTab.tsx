@@ -53,7 +53,10 @@ export const MembersTab: React.FC<MembersTabProps> = ({
   const isOwner = currentRole === 'OWNER';
   const isTeamWorkspace = workspace.workspaceType === 'TEAM';
 
-  const canInviteMembers = isTeamWorkspace && isOwner;
+  // Backend allows OWNER and ADMIN to create invitations; cancelling/viewing
+  // invitations remains OWNER-only.
+  const canInviteMembers =
+    isTeamWorkspace && (isOwner || currentRole === 'ADMIN');
   const canChangeMemberRole = isTeamWorkspace && isOwner;
   const canRemoveMember = isTeamWorkspace && isOwner;
 

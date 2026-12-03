@@ -1,4 +1,7 @@
 import type {
+  ActionParticipantStatus,
+  ActionRequestStatus,
+  ActionDecision,
   NegotiationStatus,
   PartyResponseStatus,
   SettlementProposal,
@@ -20,6 +23,8 @@ export interface NegotiationResponse {
 
   initiatedById: string;
 
+  assignedProfessionalId?: string | null;
+
   proposedSettlement: SettlementProposal;
 
   proposedPercentage: number;
@@ -39,6 +44,38 @@ export interface NegotiationResponse {
   createdAt: Date;
 
   updatedAt: Date;
+
+  actionRequest?: NegotiationActionRequestResponse | null;
+
+}
+
+export interface NegotiationActionRequestParticipantResponse {
+
+  userId: string;
+
+  decision: ActionDecision | null;
+
+  status: ActionParticipantStatus;
+
+  respondedAt: Date | null;
+
+}
+
+export interface NegotiationActionRequestResponse {
+
+  id: string;
+
+  status: ActionRequestStatus;
+
+  deadline: Date;
+
+  completedAt: Date | null;
+
+  negotiationId: string | null;
+
+  createdAt: Date;
+
+  participants: NegotiationActionRequestParticipantResponse[];
 
 }
 

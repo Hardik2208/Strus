@@ -4,12 +4,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '../../auth/store/auth.store';
 
 import { dashboardService } from '../services/dashboard.service';
+import { useEventList } from '../../events/hooks/useEvents';
 
 import { OverviewCards } from '../components/widgets/OverviewCards';
 import { AttentionWidget } from '../components/widgets/AttentionWidget';
 import { QuickActionsWidget } from '../components/widgets/QuickActions';
 import { MetricSkeleton, ListSkeleton } from '../components/widgets/Skeletons';
 import { EmptyState } from '../components/widgets/EmptyStates';
+import { Button } from '../../../components/ui/Button';
 import { RecentActivitiesWidget } from '../components/widgets/RecentActivities';
 import { WorkspaceInvitationsWidget } from '../components/widgets/WorkspaceInvitationsWidget';
 
@@ -21,6 +23,7 @@ export const ClientDashboardPage: React.FC = () => {
     data: overview,
     isLoading: loadingOverview,
     isError: errorOverview,
+    refetch: refetchOverview,
   } = useQuery({
     queryKey: ['dashboard', 'client', 'overview'],
     queryFn: async () =>
@@ -34,6 +37,7 @@ export const ClientDashboardPage: React.FC = () => {
     data: attention = [],
     isLoading: loadingAttention,
     isError: errorAttention,
+    refetch: refetchAttention,
   } = useQuery({
     queryKey: ['dashboard', 'client', 'requires-attention'],
     queryFn: async () =>
@@ -46,12 +50,8 @@ export const ClientDashboardPage: React.FC = () => {
     data: activitiesData,
     isLoading: loadingActivities,
     isError: errorActivities,
-  } = useQuery({
-    queryKey: ['dashboard', 'client', 'activities'],
-    queryFn: async () =>
-      (await dashboardService.getClientActivities(10)).data,
-    enabled: isAuthenticated,
-  });
+    refetch: refetchActivities,
+  } = useEventList('client', 10);
 
   // Client quick actions are static navigation links.
   // There is no documented Client Quick Actions API.
@@ -144,6 +144,7 @@ export const ClientDashboardPage: React.FC = () => {
           <EmptyState
             title="Unable to load overview"
             description="There was a problem loading your dashboard metrics."
+            action={<Button variant="outline" onClick={() => void refetchOverview()}>Retry</Button>}
           />
         ) : (
           <OverviewCards metrics={overviewMetrics} />
@@ -183,6 +184,7 @@ export const ClientDashboardPage: React.FC = () => {
             <EmptyState
               title="Unable to load items"
               description="We couldn't fetch your actionable items right now."
+              action={<Button variant="outline" onClick={() => void refetchAttention()}>Retry</Button>}
             />
           ) : (
             <AttentionWidget items={attention} />
@@ -208,10 +210,14 @@ export const ClientDashboardPage: React.FC = () => {
             <EmptyState
               title="Unable to load activity"
               description="We couldn't fetch your recent activity right now."
+              action={<Button variant="outline" onClick={() => void refetchActivities()}>Retry</Button>}
             />
           ) : (
             <RecentActivitiesWidget
-              activities={activitiesData?.data || []}
+              activities={
+                activitiesData?.pages.flatMap((page) => page.data) ?? []
+              }
+              perspective="client"
             />
           )}
         </section>

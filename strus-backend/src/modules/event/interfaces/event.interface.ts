@@ -33,6 +33,8 @@ export interface EventResponse {
 
   createdAt: Date;
 
+  readAt: Date | null;
+
   createdBy: EventCreatedByResponse;
 }
 
@@ -48,4 +50,18 @@ export interface DashboardActivityResponse {
   nextCursor: DashboardActivitiesNextCursor | null;
 
   hasMore: boolean;
+}
+
+export interface EventUnreadCountResponse {
+  count: number;
+}
+
+export interface EventReadResponse {
+  eventId: string;
+
+  readAt: Date;
+}
+
+export interface EventReadAllResponse {
+  count: number;
 }

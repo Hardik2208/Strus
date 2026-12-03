@@ -12,14 +12,62 @@ import {
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 
+import { RATE_LIMITS } from "../../../core/rate-limit/rate-limit.config.js";
+import { RateLimitService } from "../../../core/rate-limit/rate-limit.service.js";
+
 import { AuthRepository } from "../repositories/auth.repository.js";
 import { SessionRepository } from "../repositories/session.repository.js";
 
 import { JwtUtil } from "../utils/jwt.util.js";
 
+const MUTATION_METHODS = new Set([
+  "POST",
+  "PUT",
+  "PATCH",
+  "DELETE",
+]);
+
+export async function enforceAuthenticatedMutationRateLimit(
+  req: Request,
+  res: Response
+): Promise<void> {
+  if (
+    !MUTATION_METHODS.has(req.method.toUpperCase())
+  ) {
+    return;
+  }
+
+  if (!req.user?.id) {
+    throw new AppError(
+      "Unauthorized.",
+      401,
+      ErrorCode.UNAUTHORIZED
+    );
+  }
+
+  const result =
+    await RateLimitService.check(
+      req.user.id,
+      RATE_LIMITS.AUTHENTICATED_MUTATION
+    );
+
+  if (!result.allowed) {
+    res.setHeader(
+      "Retry-After",
+      String(result.retryAfter)
+    );
+
+    throw new AppError(
+      "Too many requests. Please try again later.",
+      429,
+      ErrorCode.RATE_LIMIT_EXCEEDED
+    );
+  }
+}
+
 export async function authenticate(
   req: Request,
-  _: Response,
+  res: Response,
   next: NextFunction
 ): Promise<void> {
   try {
@@ -53,8 +101,19 @@ export async function authenticate(
 try {
   payload = JwtUtil.verifyAccessToken(token);
 } catch (error) {
+  if (
+    error instanceof Error &&
+    error.name === "TokenExpiredError"
+  ) {
+    throw new AppError(
+      "Access token has expired.",
+      401,
+      ErrorCode.TOKEN_EXPIRED
+    );
+  }
+
   throw new AppError(
-    "Access token has expired.",
+    "Invalid access token.",
     401,
     ErrorCode.INVALID_TOKEN
   );
@@ -98,7 +157,8 @@ try {
     }
 
     if (
-      user.status !== UserStatus.ACTIVE
+      user.status !== UserStatus.ACTIVE ||
+      user.deletedAt
     ) {
       throw new AppError(
         "Account is inactive.",
@@ -131,6 +191,11 @@ try {
       profileCompleted:
         user.profileCompleted,
     };
+
+    await enforceAuthenticatedMutationRateLimit(
+      req,
+      res
+    );
 
     next();
   } catch (error) {

@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { LayoutTemplate } from 'lucide-react';
+
 import { useProjectDetail } from '../../project/hooks/useProjectQueries';
 import { useAuthStore } from '../../auth/store/auth.store';
+import { EmptyState } from '../../dashboard/components/widgets/EmptyStates';
+import { Button } from '../../../components/ui/Button';
+import { useCurrentAgreementParticipant } from '../hooks/useCurrentAgreementParticipant';
 import { useExecutionPlan } from '../hooks/useExecutionQueries';
 import {
   useCreateExecutionPlan,
@@ -9,18 +15,28 @@ import {
   useDeleteExecutionPlan,
 } from '../hooks/useExecutionMutations';
 import { ExecutionPlanBuilder } from '../components/ExecutionPlanBuilder';
+import { ExecutionDashboardStats } from '../components/ExecutionDashboardStats';
 import { ExecutionPlanViewer } from '../components/ExecutionPlanViewer';
 import { ProjectAssetsPanel } from '../components/ProjectAssetsPanel';
 import { type CreateExecutionPlanDto, type Milestone } from '../types/execution.types';
-import toast from 'react-hot-toast';
-import { LayoutTemplate } from 'lucide-react';
 
 export const ProjectExecutionTab: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const { user } = useAuthStore();
 
-  const { data: project, isLoading: isProjectLoading } = useProjectDetail(projectId!);
-  const { data: milestonesData = [], isLoading: isPlanLoading } = useExecutionPlan(
+  const {
+    data: project,
+    isLoading: isProjectLoading,
+    isError: isProjectError,
+    refetch: refetchProject,
+  } = useProjectDetail(projectId!);
+  const {
+    data: milestonesData = [],
+    isLoading: isPlanLoading,
+    isError: isPlanError,
+    refetch: refetchPlan,
+  } = useExecutionPlan(projectId!, project?.setupStage);
+  const currentParticipant = useCurrentAgreementParticipant(
     projectId!,
     project?.setupStage
   );
@@ -30,10 +46,18 @@ export const ProjectExecutionTab: React.FC = () => {
   const deleteMutation = useDeleteExecutionPlan(projectId!);
   const milestones = milestonesData as Milestone[];
 
+  const retryExecutionLoad = () => {
+    void Promise.all([
+      refetchProject(),
+      refetchPlan(),
+      currentParticipant.refetch(),
+    ]);
+  };
+
   // isEditing means we are showing the Builder over an existing plan (for updates)
   const [isEditing, setIsEditing] = useState(false);
 
-  if (isProjectLoading || isPlanLoading) {
+  if (isProjectLoading || isPlanLoading || currentParticipant.isLoading) {
     return (
       <div
         style={{
@@ -57,13 +81,48 @@ export const ProjectExecutionTab: React.FC = () => {
     );
   }
 
-  if (!project) return null;
+  if (isProjectError || isPlanError || currentParticipant.isError || !project) {
+    return (
+      <EmptyState
+        title="Unable to load execution"
+        description="The project or execution plan could not be loaded. Please try again."
+        action={
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={retryExecutionLoad}
+          >
+            Retry
+          </Button>
+        }
+      />
+    );
+  }
 
   const isCreator = user?.id === project.createdById;
+  const canManagePlan =
+    isCreator &&
+    project.status === 'DRAFT' &&
+    (project.setupStage === 'MILESTONES_CREATED' ||
+      project.setupStage === 'READY_TO_START');
+  const isViewerProfessional =
+    !isCreator && currentParticipant.participant?.role === 'PROFESSIONAL';
+  const currentParticipantId = isViewerProfessional
+    ? currentParticipant.participantId
+    : null;
+  // The backend also scopes the response for professionals. This frontend
+  // guard prevents rendering another professional's data if a stale cache
+  // entry survives a permission change.
+  const visibleMilestones = isViewerProfessional
+    ? milestones.filter(
+        (milestone) =>
+          milestone.agreementParticipantId === currentParticipant.participantId
+      )
+    : milestones;
   const hasPlan = milestones.length > 0;
   const existingPlan: CreateExecutionPlanDto = {
     professionals: Object.values(
-      milestones.reduce<Record<string, typeof milestones>>((groups, milestone) => {
+      milestones.reduce<Record<string, Milestone[]>>((groups, milestone) => {
         (groups[milestone.agreementParticipantId] ??= []).push(milestone);
         return groups;
       }, {})
@@ -89,46 +148,30 @@ export const ProjectExecutionTab: React.FC = () => {
     project.setupStage === 'AGREEMENT_COMPLETED'
   ) {
     return (
-      <div
-        style={{
-          padding: 'var(--space-32)',
-          textAlign: 'center',
-          backgroundColor: 'var(--color-surface-subtle)',
-          borderRadius: '12px',
-        }}
-      >
-        <LayoutTemplate size={48} style={{ color: 'var(--color-text-tertiary)', marginBottom: 'var(--space-16)' }} />
-        <h3 style={{ fontSize: 'var(--text-xl)', fontWeight: 600, marginBottom: 'var(--space-8)' }}>
-          Execution Plan Not Available Yet
-        </h3>
-        <p style={{ color: 'var(--color-text-secondary)', maxWidth: '400px', margin: '0 auto' }}>
-          An execution plan can only be created after the agreement is finalised and professionals
-          have been assigned to this project.
-        </p>
-      </div>
+      <EmptyState
+        title="Execution Plan Not Available Yet"
+        description="An execution plan can only be created after the agreement is finalised and professionals have been assigned to this project."
+        action={<LayoutTemplate size={40} style={{ color: 'var(--color-text-tertiary)' }} />}
+      />
     );
   }
 
   // --- BUILDER: create mode (no plan exists) ---
   if (!hasPlan && !isEditing) {
-    if (!isCreator) {
+    if (
+      !isCreator ||
+      project.status !== 'DRAFT' ||
+      project.setupStage !== 'PROFESSIONALS_ASSIGNED'
+    ) {
       return (
-        <div
-          style={{
-            padding: 'var(--space-32)',
-            textAlign: 'center',
-            backgroundColor: 'var(--color-surface-subtle)',
-            borderRadius: '12px',
-          }}
-        >
-          <LayoutTemplate size={48} style={{ color: 'var(--color-text-tertiary)', marginBottom: 'var(--space-16)' }} />
-          <h3 style={{ fontSize: 'var(--text-xl)', fontWeight: 600, marginBottom: 'var(--space-8)' }}>
-            No Execution Plan Yet
-          </h3>
-          <p style={{ color: 'var(--color-text-secondary)', maxWidth: '400px', margin: '0 auto' }}>
-            The project owner hasn't created the execution plan yet.
-          </p>
-        </div>
+        <EmptyState
+          title="No Execution Plan Yet"
+          description={
+            isCreator
+              ? 'The execution plan becomes available once professionals have been assigned.'
+              : "The project owner hasn't created the execution plan yet."
+          }
+        />
       );
     }
 
@@ -153,7 +196,6 @@ export const ProjectExecutionTab: React.FC = () => {
               toast.error(error?.message ?? 'Unable to create the execution plan.');
             }
           }}
-          onCancel={() => {}}
           isSubmitting={createMutation.isPending}
         />
       </div>
@@ -161,7 +203,7 @@ export const ProjectExecutionTab: React.FC = () => {
   }
 
   // --- BUILDER: edit mode (plan exists, user clicked "Edit") ---
-  if (isEditing && isCreator) {
+  if (isEditing && canManagePlan) {
     return (
       <div>
         <div style={{ marginBottom: '24px' }}>
@@ -193,11 +235,19 @@ export const ProjectExecutionTab: React.FC = () => {
   }
 
   // --- VIEWER: plan exists ---
-  return <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-24)' }}>
-    <ExecutionPlanViewer
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-24)' }}>
+      <ExecutionDashboardStats
+        projectStatus={project.status}
+        milestones={visibleMilestones}
+        showPayment={isCreator || isViewerProfessional}
+      />
+      <ExecutionPlanViewer
         projectId={projectId!}
-        milestones={milestones}
+        milestones={visibleMilestones}
         isCreator={isCreator}
+        canManagePlan={canManagePlan}
+        currentParticipantId={currentParticipantId}
         onEdit={() => setIsEditing(true)}
         onDelete={async () => {
           if (!window.confirm('Are you sure you want to delete the entire execution plan?')) return;
@@ -210,6 +260,7 @@ export const ProjectExecutionTab: React.FC = () => {
         }}
         isDeleting={deleteMutation.isPending}
       />
-    <ProjectAssetsPanel projectId={projectId!} isCreator={isCreator} />
-  </div>;
+      <ProjectAssetsPanel projectId={projectId!} isCreator={isCreator} />
+    </div>
+  );
 };

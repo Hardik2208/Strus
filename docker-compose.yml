@@ -7,18 +7,18 @@ services:
     restart: unless-stopped
 
     environment:
-      POSTGRES_DB: strus
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-strus}
+      POSTGRES_USER: ${POSTGRES_USER:-strus}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
 
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
 
     volumes:
       - postgres-data:/var/lib/postgresql/data
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-strus} -d ${POSTGRES_DB:-strus}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -36,7 +36,7 @@ services:
       - yes
 
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
 
     volumes:
       - redis-data:/data
@@ -46,6 +46,31 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  migrate:
+    build:
+      context: ./strus-backend
+
+    container_name: strus-migrate-dev
+
+    restart: "no"
+
+    working_dir: /app
+
+    env_file:
+      - ./strus-backend/.env
+
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-strus}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-strus}?schema=public"
+
+    command:
+      - npm
+      - run
+      - db:migrate:deploy
+
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   backend:
     build:
@@ -60,19 +85,35 @@ services:
     env_file:
       - ./strus-backend/.env
 
+    environment:
+      # Compose credentials are authoritative inside the container network.
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-strus}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-strus}?schema=public"
+
     volumes:
       - ./strus-backend:/app
       - /app/node_modules
 
+    # Schema changes are owned by the one-shot migrate service, never by
+    # normal application startup.
     command: >
       sh -c "
       npx prisma generate &&
-      npx prisma db push &&
       npm run dev
       "
 
     ports:
       - "3000:3000"
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          node -e "fetch('http://127.0.0.1:3000/api/v1/health/live')
+          .then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
 
     depends_on:
       postgres:
@@ -80,6 +121,9 @@ services:
 
       redis:
         condition: service_healthy
+
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   postgres-data:

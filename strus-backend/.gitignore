@@ -3,10 +3,17 @@ dist
 
 .env
 .env.*
+!.env.example
 
 coverage
 logs
 *.log
+
+*.pem
+*.key
+id_rsa*
+.npmrc
+.netrc
 
 .vscode
 .DS_Store

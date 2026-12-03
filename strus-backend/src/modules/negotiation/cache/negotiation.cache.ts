@@ -1,4 +1,5 @@
 import { redis } from "../../../core/cache/redis.js";
+import { safeJsonGet } from "../../../core/cache/safe-json-get.js";
 
 import type {
   NegotiationListResponse,
@@ -43,22 +44,9 @@ export class NegotiationCache {
     NegotiationListResponse | null
   > {
 
-    const cached =
-      await redis.get(
-        this.key(
-          milestoneId,
-          page,
-          limit
-        )
-      );
-
-    if (!cached) {
-      return null;
-    }
-
-    return JSON.parse(
-      cached
-    ) as NegotiationListResponse;
+    return safeJsonGet<NegotiationListResponse>(
+      this.key(milestoneId, page, limit)
+    );
 
   }
 
@@ -161,20 +149,9 @@ export class NegotiationCache {
     NegotiationResponse | null
   > {
 
-    const cached =
-      await redis.get(
-        this.negotiationKey(
-          negotiationId
-        )
-      );
-
-    if (!cached) {
-      return null;
-    }
-
-    return JSON.parse(
-      cached
-    ) as NegotiationResponse;
+    return safeJsonGet<NegotiationResponse>(
+      this.negotiationKey(negotiationId)
+    );
 
   }
 

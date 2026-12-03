@@ -1,0 +1,31 @@
+{
+  "gitignore": true,
+  "excludes": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/dist-ssr/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/.next/**",
+    "**/.cache/**",
+    "**/.turbo/**",
+    "**/.vite/**",
+    "**/generated/**",
+    "**/src/generated/**",
+    "**/*.generated.*",
+    "**/*.min.js",
+    "**/*.map",
+    "**/.env",
+    "**/.env.*",
+    "**/*.pem",
+    "**/*.key",
+    "**/id_rsa*",
+    "**/.npmrc",
+    "**/.netrc",
+    "**/graphify-out/**",
+    "**/.git/**",
+    "**/dumps/**",
+    "**/*.dump",
+    "**/*.bak"
+  ]
+}

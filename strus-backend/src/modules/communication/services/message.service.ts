@@ -19,8 +19,18 @@ import type { ReadReceipt } from "../repositories/message.repository.js";
 import { CommunicationSocket } from "../../../core/socket/communication.socket.js";
 import { MessageMapper } from "../mappers/message.mapper.js";
 import { CommunicationCache } from "../cache/conversation.cache.js";
+import { canReadConversationHistory } from "../utils/conversation-read-access.js";
+import { invalidateAfterCommit } from "../../../core/cache/invalidate-after-commit.js";
 import { WorkspaceRepository } from "../../workspace/repositories/workspace.repository.js";
-import { WorkspaceRole } from "../../../generated/prisma/enums.js";
+import { CloudinaryService } from "../../../core/storage/cloudinary.service.js";
+import { PROJECT_ASSET_SIGNED_URL_TTL_SECONDS } from "../../../core/storage/cloudinary-access.js";
+import { canDeleteMessage } from "../utils/message-moderation.js";
+import {
+  areAttachmentsAllowedForConversation,
+  resolveMessageAttachmentDeliveryType,
+} from "../utils/message-attachment-policy.js";
+import { isReplyTargetValid } from "../utils/message-reply.js";
+import type { GetMessageAttachmentUrlDto } from "../dtos/get-message-attachment-url.dto.js";
 
 
 export class MessageService {
@@ -64,8 +74,20 @@ export class MessageService {
     );
   }
 
+  // Project attachments are prohibited. Reject before any Cloudinary upload.
+  if (
+    hasAttachments &&
+    !areAttachmentsAllowedForConversation(conversation)
+  ) {
+    throw new AppError(
+      "Attachments are not allowed in project conversations.",
+      400,
+      ErrorCode.INVALID_MESSAGE_ATTACHMENT
+    );
+  }
+
   // ==================================================
-  // Reply Validation
+  // Reply Validation (before any upload)
   // ==================================================
 
   if (dto.replyToMessageId) {
@@ -75,7 +97,7 @@ export class MessageService {
         dto.replyToMessageId
       );
 
-    if (!replyTarget) {
+    if (!isReplyTargetValid(replyTarget, conversation.id)) {
       throw new AppError(
         "Reply target message not found.",
         404,
@@ -163,6 +185,13 @@ export class MessageService {
       }
     );
 
+  await invalidateAfterCommit("message.send", [
+    () =>
+      CommunicationCache.invalidateConversation(
+        message.conversation
+      ),
+  ]);
+
   CommunicationSocket.emitMessageSent(
     dto.conversationId,
     {
@@ -172,10 +201,6 @@ export class MessageService {
         ),
     }
   );
-
-  await CommunicationCache.invalidateConversation(
-  message.conversation
-);
   
 
   return message;
@@ -206,12 +231,15 @@ static async getConversationMessages(
   // ==================================================
 
   const conversation =
-    await ConversationRepository.findReadableConversation(
+    await ConversationRepository.findAccessibleConversation(
       dto.conversationId,
       userId
     );
 
-  if (!conversation) {
+  if (
+    !conversation ||
+    !canReadConversationHistory(conversation.status)
+  ) {
     throw new AppError(
       "Conversation not found or you do not have permission to view messages.",
       404,
@@ -358,6 +386,17 @@ static async updateMessage(
   // Emit Socket Event
   // ==================================================
 
+  // ==================================================
+  // Cache Invalidation
+  // ==================================================
+
+  await invalidateAfterCommit("message.update", [
+    () =>
+      CommunicationCache.invalidateConversation(
+        updatedMessage.conversation
+      ),
+  ]);
+
   CommunicationSocket.emitMessageUpdated(
     updatedMessage.conversationId,
     {
@@ -366,14 +405,6 @@ static async updateMessage(
           updatedMessage
         ),
     }
-  );
-
-  // ==================================================
-  // Cache Invalidation
-  // ==================================================
-
-  await CommunicationCache.invalidateConversation(
-    updatedMessage.conversation
   );
 
   return updatedMessage;
@@ -402,14 +433,12 @@ static async deleteMessage(
     );
   }
 
-  // 2. Own messages can always be deleted.
-  const isOwnMessage = message.senderId === userId;
+  // 2. Load moderation context when the actor is not the sender.
+  let actorWorkspaceRole = null;
+  let senderWorkspaceRole = null;
 
-  let canDelete = isOwnMessage;
-
-  // 3. Apply Workspace moderation permissions.
   if (
-    !isOwnMessage &&
+    message.senderId !== userId &&
     message.conversation.workspaceId
   ) {
     const workspaceId =
@@ -427,17 +456,25 @@ static async deleteMessage(
         ),
       ]);
 
-    if (actorMembership?.role === WorkspaceRole.OWNER) {
-      // OWNER can delete ADMIN and MEMBER messages.
-      canDelete = Boolean(senderMembership);
-    } else if (
-      actorMembership?.role === WorkspaceRole.ADMIN
-    ) {
-      // ADMIN can delete MEMBER messages only.
-      canDelete =
-        senderMembership?.role === WorkspaceRole.MEMBER;
-    }
+    actorWorkspaceRole =
+      actorMembership?.role ?? null;
+    senderWorkspaceRole =
+      senderMembership?.role ?? null;
   }
+
+  const canDelete = canDeleteMessage({
+    actorId: userId,
+    senderId: message.senderId,
+    conversation: {
+      workspaceId: message.conversation.workspaceId,
+      projectId: message.conversation.projectId,
+      projectCreatorId:
+        message.conversation.project
+          ?.createdById ?? null,
+    },
+    actorWorkspaceRole,
+    senderWorkspaceRole,
+  });
 
   if (!canDelete) {
     throw new AppError(
@@ -482,7 +519,15 @@ static async deleteMessage(
     }
   }
 
-  // 7. Emit event after successful database transaction.
+  // 7. Invalidate conversation cache before notifying clients.
+  await invalidateAfterCommit("message.delete", [
+    () =>
+      CommunicationCache.invalidateConversation(
+        message.conversation
+      ),
+  ]);
+
+  // 8. Emit event after successful database transaction.
   CommunicationSocket.emitMessageDeleted(
     message.conversationId,
     {
@@ -490,11 +535,6 @@ static async deleteMessage(
       conversationId: message.conversationId,
       deletedAt: new Date(),
     }
-  );
-
-  // 8. Invalidate conversation cache.
-  await CommunicationCache.invalidateConversation(
-    message.conversation
   );
 }
 
@@ -545,26 +585,85 @@ static async markConversationAsRead(
   // Update Read Pointer
   // ==================================================
 
-  await prisma.$transaction(
-    async (tx: Prisma.TransactionClient) => {
-      await ConversationParticipantRepository.updateLastRead(
-        tx,
-        dto.conversationId,
-        userId,
-        dto.lastReadSequence
-      );
-    }
+  const readUpdate =
+    await prisma.$transaction(
+      async (tx: Prisma.TransactionClient) =>
+        ConversationParticipantRepository.updateLastRead(
+          tx,
+          dto.conversationId,
+          userId,
+          dto.lastReadSequence
+        )
+    );
+
+  // A conditional no-op means the pointer did not advance; stay silent.
+  if (readUpdate.count === 0) {
+    return;
+  }
+
+  await invalidateAfterCommit(
+    "message.markConversationAsRead",
+    [
+      () =>
+        CommunicationCache.invalidateConversation(
+          conversation
+        ),
+    ]
   );
 
-CommunicationSocket.emitConversationRead(
-  dto.conversationId,
-  {
-    conversationId: dto.conversationId,
-    userId,
-    lastReadSequence: dto.lastReadSequence,
-    readAt: new Date(),
+  CommunicationSocket.emitConversationRead(
+    dto.conversationId,
+    {
+      conversationId: dto.conversationId,
+      userId,
+      lastReadSequence: dto.lastReadSequence,
+      readAt: new Date(),
+    }
+  );
+}
+
+// ==================================================
+// Get Attachment Signed URL
+// ==================================================
+
+static async getMessageAttachmentUrl(
+  dto: GetMessageAttachmentUrlDto,
+  userId: string
+): Promise<{ url: string; expiresIn: number }> {
+  const attachment =
+    await MessageRepository.findAttachmentForDelivery(
+      dto.messageId,
+      dto.attachmentId,
+      userId
+    );
+
+  if (!attachment) {
+    throw new AppError(
+      "Attachment not found.",
+      404,
+      ErrorCode.MESSAGE_NOT_FOUND
+    );
   }
-);
+
+  const deliveryType =
+    resolveMessageAttachmentDeliveryType(
+      attachment.url
+    );
+
+  const url =
+    deliveryType === "upload" && attachment.url
+      ? attachment.url
+      : CloudinaryService.createSignedAccessUrl(
+          attachment.publicId,
+          attachment.extension,
+          attachment.mimeType,
+          deliveryType
+        );
+
+  return {
+    url,
+    expiresIn: PROJECT_ASSET_SIGNED_URL_TTL_SECONDS,
+  };
 }
 
 // ==================================================

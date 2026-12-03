@@ -2,6 +2,7 @@ import type { NextFunction,Response } from "express";
 import type { AuthenticatedRequest } from "../../auth/interfaces/auth.interface.js";
 import { ProjectAuditMapper } from "../mappers/project-audit.mapper.js";
 import { ProjectAuditService } from "../services/project-audit.service.js";
+import { ProjectPermissionService } from "../services/project-permission.service.js";
 import { ProjectAuditCache } from "../cache/project-audit.cache.js";
 
 import {
@@ -32,6 +33,12 @@ export class ProjectAuditController {
 
       const cacheKey =
         JSON.stringify(query);
+
+      // Authorization must run before returning cached audit logs.
+      await ProjectPermissionService.ensureProjectAccess(
+        projectId,
+        userId
+      );
 
       const cached =
         await ProjectAuditCache.get(

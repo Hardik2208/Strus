@@ -6,22 +6,23 @@ import {
 } from '@tanstack/react-query';
 
 import { communicationService } from '../api/communication.service';
+import type {
+  Conversation,
+  ReadReceipt,
+} from '../types/communication.types';
 
-// Keep Workspace and Project conversation caches isolated.
-const workspaceKey = (workspaceId: string) =>
-  ['communication', 'workspace', workspaceId] as const;
+import { calculateUnreadCount } from '../utils/communication';
 
-const projectKey = (projectId: string) =>
-  ['communication', 'project', projectId] as const;
+import {
+  communicationRootKey,
+  projectConversationKey,
+  projectMessagesKey,
+  readReceiptsKey,
+  workspaceConversationKey,
+  workspaceMessagesKey,
+} from '../utils/communication-keys';
 
-// Message mutations can affect either Workspace or Project message caches.
-// Invalidate the communication root to keep both views consistent.
-const invalidateCommunication = (
-  client: ReturnType<typeof useQueryClient>
-) =>
-  client.invalidateQueries({
-    queryKey: ['communication'],
-  });
+export type CommunicationScope = 'workspace' | 'project';
 
 // ------------------------------------------
 // Workspace Communication
@@ -29,7 +30,7 @@ const invalidateCommunication = (
 
 export const useWorkspaceConversation = (workspaceId: string) =>
   useQuery({
-    queryKey: workspaceKey(workspaceId),
+    queryKey: workspaceConversationKey(workspaceId),
     queryFn: async () =>
       (await communicationService.getWorkspaceConversation(workspaceId)).data,
     enabled: Boolean(workspaceId),
@@ -40,14 +41,8 @@ export const useWorkspaceConversationMessages = (
   conversationId?: string
 ) =>
   useInfiniteQuery({
-    queryKey: [
-      ...workspaceKey(workspaceId),
-      'messages',
-      conversationId,
-    ],
-
-    initialPageParam: undefined as string | undefined,
-
+    queryKey: workspaceMessagesKey(workspaceId, conversationId ?? ''),
+    initialPageParam: undefined as number | undefined,
     queryFn: async ({ pageParam }) =>
       (
         await communicationService.getMessages(
@@ -55,12 +50,10 @@ export const useWorkspaceConversationMessages = (
           pageParam
         )
       ).data,
-
     getNextPageParam: (lastPage) =>
       lastPage.pagination.hasMore
         ? lastPage.pagination.nextCursor ?? undefined
         : undefined,
-
     enabled: Boolean(workspaceId && conversationId),
   });
 
@@ -71,30 +64,20 @@ export const useSendWorkspaceMessage = (
   const client = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      content,
-      files,
-    }: {
-      content: string;
-      files: File[];
-    }) =>
-      communicationService.sendMessage(
-        conversationId!,
-        content,
-        files
-      ),
-
+    mutationFn: communicationService.sendMessage.bind(
+      null,
+      conversationId!
+    ),
     onSuccess: () => {
       client.invalidateQueries({
-        queryKey: [
-          ...workspaceKey(workspaceId),
-          'messages',
-          conversationId,
-        ],
+        queryKey: workspaceMessagesKey(
+          workspaceId,
+          conversationId ?? ''
+        ),
       });
 
       client.invalidateQueries({
-        queryKey: workspaceKey(workspaceId),
+        queryKey: workspaceConversationKey(workspaceId),
       });
     },
   });
@@ -102,59 +85,58 @@ export const useSendWorkspaceMessage = (
 
 // ------------------------------------------
 // Project Communication
-// Existing functionality preserved
 // ------------------------------------------
 
 export const useProjectConversation = (projectId: string) =>
   useQuery({
-    queryKey: projectKey(projectId),
+    queryKey: projectConversationKey(projectId),
     queryFn: async () =>
       (await communicationService.getProjectConversation(projectId)).data,
     enabled: Boolean(projectId),
   });
 
-export const useConversationMessages = (
+export const useProjectConversationMessages = (
   projectId: string,
   conversationId?: string
 ) =>
-  useQuery({
-    queryKey: [
-      ...projectKey(projectId),
-      'messages',
-      conversationId,
-    ],
-    queryFn: async () =>
-      (await communicationService.getMessages(conversationId!)).data,
-    enabled: Boolean(conversationId),
+  useInfiniteQuery({
+    queryKey: projectMessagesKey(projectId, conversationId ?? ''),
+    initialPageParam: undefined as number | undefined,
+    queryFn: async ({ pageParam }) =>
+      (
+        await communicationService.getMessages(
+          conversationId!,
+          pageParam
+        )
+      ).data,
+    getNextPageParam: (lastPage) =>
+      lastPage.pagination.hasMore
+        ? lastPage.pagination.nextCursor ?? undefined
+        : undefined,
+    enabled: Boolean(projectId && conversationId),
   });
 
-export const useSendMessage = (
+export const useSendProjectMessage = (
   projectId: string,
   conversationId?: string
 ) => {
   const client = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      content,
-      files,
-    }: {
-      content: string;
-      files: File[];
-    }) =>
-      communicationService.sendMessage(
-        conversationId!,
-        content,
-        files
-      ),
-
+    mutationFn: communicationService.sendMessage.bind(
+      null,
+      conversationId!
+    ),
     onSuccess: () => {
       client.invalidateQueries({
-        queryKey: [
-          ...projectKey(projectId),
-          'messages',
-          conversationId,
-        ],
+        queryKey: projectMessagesKey(
+          projectId,
+          conversationId ?? ''
+        ),
+      });
+
+      client.invalidateQueries({
+        queryKey: projectConversationKey(projectId),
       });
     },
   });
@@ -162,7 +144,6 @@ export const useSendMessage = (
 
 // ------------------------------------------
 // Shared Message Management
-// Used by Workspace and Project conversations
 // ------------------------------------------
 
 export const useEditMessage = () => {
@@ -175,10 +156,10 @@ export const useEditMessage = () => {
     }: {
       messageId: string;
       content: string;
-    }) =>
-      communicationService.editMessage(messageId, content),
-
-    onSuccess: () => invalidateCommunication(client),
+    }) => communicationService.editMessage(messageId, content),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: communicationRootKey });
+    },
   });
 };
 
@@ -188,72 +169,67 @@ export const useDeleteMessage = () => {
   return useMutation({
     mutationFn: (messageId: string) =>
       communicationService.deleteMessage(messageId),
-
-    onSuccess: () => invalidateCommunication(client),
-  });
-};
-
-export const useProjectConversationMessages = (
-  projectId: string,
-  conversationId?: string
-) =>
-  useInfiniteQuery({
-    queryKey: [
-      ...projectKey(projectId),
-      'messages',
-      conversationId,
-    ],
-
-    initialPageParam: undefined as string | undefined,
-
-    queryFn: async ({ pageParam }) =>
-      (
-        await communicationService.getMessages(
-          conversationId!,
-          pageParam
-        )
-      ).data,
-
-    getNextPageParam: (lastPage) =>
-      lastPage.pagination.hasMore
-        ? lastPage.pagination.nextCursor ?? undefined
-        : undefined,
-
-    enabled: Boolean(projectId && conversationId),
-  });
-
-export const useSendProjectMessage = (
-  projectId: string,
-  conversationId?: string
-) => {
-  const client = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({
-      content,
-      files,
-    }: {
-      content: string;
-      files: File[];
-    }) =>
-      communicationService.sendMessage(
-        conversationId!,
-        content,
-        files
-      ),
-
     onSuccess: () => {
-      client.invalidateQueries({
-        queryKey: [
-          ...projectKey(projectId),
-          'messages',
-          conversationId,
-        ],
-      });
-
-      client.invalidateQueries({
-        queryKey: projectKey(projectId),
-      });
+      client.invalidateQueries({ queryKey: communicationRootKey });
     },
   });
 };
+
+/**
+ * Automatically records the highest sequence the user has actually viewed.
+ * The backend enforces monotonicity; this optimistic update only removes the
+ * unread badge sooner.
+ */
+export const useMarkConversationRead = (
+  scope: CommunicationScope,
+  scopeId: string
+) => {
+  const client = useQueryClient();
+
+  const conversationKey =
+    scope === 'workspace'
+      ? workspaceConversationKey(scopeId)
+      : projectConversationKey(scopeId);
+
+  return useMutation({
+    mutationFn: ({
+      conversationId,
+      lastReadSequence,
+    }: {
+      conversationId: string;
+      lastReadSequence: number;
+    }) =>
+      communicationService.markRead(
+        conversationId,
+        lastReadSequence
+      ),
+    onSuccess: (_response, variables) => {
+      client.setQueryData<Conversation>(
+        conversationKey,
+        (current) =>
+          current
+            ? {
+                ...current,
+                lastReadSequence: variables.lastReadSequence,
+                unreadCount: calculateUnreadCount(
+                  current.latestSequence,
+                  variables.lastReadSequence
+                ),
+              }
+            : current
+      );
+    },
+  });
+};
+
+export const useReadReceipts = (
+  messageId: string | undefined,
+  enabled = true
+) =>
+  useQuery<ReadReceipt[]>({
+    queryKey: readReceiptsKey(messageId ?? ''),
+    queryFn: async () =>
+      (await communicationService.getReadReceipts(messageId!)).data,
+    enabled: Boolean(messageId) && enabled,
+    staleTime: 15_000,
+  });

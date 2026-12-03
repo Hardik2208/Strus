@@ -1012,6 +1012,99 @@ None
 
 ---
 
+# GET /api/v1/dashboard/client/client-dashboard/workspaces
+
+## Purpose
+
+Returns cached workspace summaries for the authenticated client's dashboard.
+
+---
+
+## Authentication
+
+Access Token
+
+---
+
+## Request
+
+None
+
+---
+
+## Success
+
+**HTTP**
+
+```text
+200 OK
+```
+
+**Response**
+
+```json
+{
+    "success": true,
+    "data": [
+        {
+            "id": "workspace-id",
+            "name": "Client Workspace",
+            "slug": "client-workspace",
+            "workspaceType": "CLIENT",
+            "updatedAt": "2026-11-28T10:00:00.000Z",
+            "memberCount": 3,
+            "totalProjects": 4,
+            "activeProjects": 2,
+            "draftProjects": 1,
+            "completedProjects": 1,
+            "executionProgress": null
+        }
+    ]
+}
+```
+
+---
+
+## Business Rules
+
+- Only workspaces where the authenticated user is a member are returned.
+- Summaries are ordered by active projects, then draft projects, then most
+  recently updated workspace.
+- Results are capped at 100 workspaces.
+- `executionProgress` is currently always `null`.
+
+---
+
+## Database Changes
+
+None
+
+---
+
+## Redis
+
+Reads
+
+```text
+dashboard:client:workspaces:{userId}
+```
+
+Cache Miss
+
+- Query workspace membership and project counts
+- Build the sorted summaries above
+- Store response in Redis with a 600-second TTL
+
+The cache is invalidated by workspace and project changes.
+
+---
+
+## Socket Events
+
+None
+
+---
+
 # GET /api/v1/dashboard/client/client-dashboard/requires-attention
 
 ## Purpose
@@ -1154,6 +1247,7 @@ Invalidated after:
 | Method | Endpoint |
 |---------|----------|
 | GET | `/api/v1/dashboard/client/client-dashboard/overview` |
+| GET | `/api/v1/dashboard/client/client-dashboard/workspaces` |
 | GET | `/api/v1/dashboard/client/client-dashboard/requires-attention` |
 
 ####################################################################################################################
@@ -1206,6 +1300,37 @@ interface DashboardOverviewResponse {
     }
 }
 ```
+
+---
+
+# Workspace Summary Response
+
+Returned by:
+
+```text
+GET /api/v1/dashboard/client/client-dashboard/workspaces
+```
+
+## Response Model
+
+```ts
+interface ClientWorkspaceSummary {
+    id: string;
+    name: string;
+    slug: string;
+    workspaceType: string;
+    updatedAt: Date;
+    memberCount: number;
+    totalProjects: number;
+    activeProjects: number;
+    draftProjects: number;
+    completedProjects: number;
+    executionProgress: number | null;
+}
+```
+
+`data` is an array of these summaries; `updatedAt` is serialized as an ISO
+timestamp and `executionProgress` is currently always `null`.
 
 ---
 
@@ -1708,21 +1833,18 @@ If authorization fails:
 
 # Validation Errors
 
-Invalid query parameters should return validation errors.
-
-Example:
-
-```text
-GET /recent-activity?activityLimit=-5
-```
-
-Response
+The implemented dashboard endpoints take no client-validated query parameters;
+the old `GET /recent-activity?activityLimit=-5` example referred to a route
+that is not exposed. Dashboard responses do not return a per-parameter
+validation error. Malformed requests that fail shared request validation use
+the standard error envelope:
 
 ```json
 {
     "success": false,
-    "message": "Invalid activity limit.",
-    "code": "INVALID_REQUEST"
+    "message": "Validation failed",
+    "code": "VALIDATION_ERROR",
+    "errors": {}
 }
 ```
 

@@ -1,13 +1,21 @@
 import { z } from "zod";
 
+import {
+  parseEventCursor,
+} from "../utils/event-pagination.js";
+
 export const GetProfessionalDashboardActivitiesSchema =
   z.object({
     cursor: z
-      .object({
-        createdAt: z.coerce.date(),
-        eventId: z.uuid(),
-      })
-      .optional(),
+      .preprocess(
+        parseEventCursor,
+        z
+          .object({
+            createdAt: z.coerce.date(),
+            eventId: z.uuid(),
+          })
+          .optional()
+      ),
 
     limit: z
       .coerce

@@ -3,7 +3,7 @@ import type { NavigationConfig, SidebarNavigationItem } from './navigation.types
 
 const clientNavigation: SidebarNavigationItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, route: '/dashboard/client', section: 'WORKSPACE' },
-  { id: 'activities', label: 'Recent Activity', icon: Activity, route: '/dashboard/client/activities', section: 'WORKSPACE' },
+  { id: 'activities', label: 'Recent Activity', icon: Activity, route: '/dashboard/client/activity', section: 'WORKSPACE' },
   { id: 'workspaces', label: 'Workspaces', icon: Building2, route: '/workspaces', section: 'WORKSPACE' },
   { id: 'quick-actions', label: 'Quick Actions', icon: Zap, route: '/dashboard/client#quick-actions', section: 'QUICK_ACTIONS' },
   { id: 'settings', label: 'Settings', icon: Settings, route: '/dashboard/client/settings', section: 'ACCOUNT' },

@@ -4,7 +4,10 @@ import { AvatarController } from "../controllers/avatar.controller.js";
 
 import { authenticate } from "../../auth/middleware/auth.middleware.js";
 
-import { uploadAvatar } from "../../../core/middleware/upload-avatar.middleware.js";
+import {
+  uploadAvatar,
+  validateAvatarContent,
+} from "../../../core/middleware/upload-avatar.middleware.js";
 
 const router = Router();
 
@@ -12,6 +15,7 @@ router.post(
   "/me/avatar",
   authenticate,
   uploadAvatar.single("avatar"),
+  validateAvatarContent,
   AvatarController.upload
 );
 

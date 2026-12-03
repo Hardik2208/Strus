@@ -87,6 +87,16 @@ CONVERSATION_LEFT:
   "communication:conversation:left",
 
 // ==================================================
+// Event notifications
+// ==================================================
+
+EVENT_NOTIFICATION_CREATED:
+  "event:notification:created",
+
+EVENT_NOTIFICATION_READ:
+  "event:notification:read",
+
+// ==================================================
 // Negotiation
 // ==================================================
 

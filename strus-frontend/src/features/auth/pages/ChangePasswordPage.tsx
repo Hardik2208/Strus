@@ -1,24 +1,17 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { toast } from "react-hot-toast";
 
 import { Card } from "../../../components/ui/Card";
 import { Input } from "../../../components/ui/Input";
 import { Button } from "../../../components/ui/Button";
 import { authService } from "../services/auth.service";
+import { changePasswordSchema } from "../schemas/auth.schemas";
 import { mapAuthError } from "../../../lib/api/api-error";
 import styles from "./RegisterPage.module.css";
 
-const schema = z.object({
-  currentPassword: z.string().min(1, "Current password is required"),
-  newPassword: z.string().min(8, "Password must be at least 8 characters"),
-  confirmPassword: z.string()
-}).refine((data) => data.newPassword === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ["confirmPassword"],
-});
+const schema = changePasswordSchema;
 
 export const ChangePasswordPage: React.FC = () => {
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({

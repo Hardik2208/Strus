@@ -2357,3 +2357,19 @@ The frontend should use `profileCompleted` to determine whether the user should 
 | Backend Implementation | ✅ Complete |
 | Frontend Integration   | Pending    |
 | End-to-End Testing     | Pending    |
+
+## Current Implementation Status — Hardening Addendum (supersedes stale TTL and error notes)
+
+Recent changes align the runtime with the configured contract:
+
+- `JWT_ACCESS_EXPIRES_IN` and `JWT_REFRESH_EXPIRES_IN` are parsed once and used for JWT signing, database session expiry, refresh rotation, and the `expiresIn` response value.
+- Refresh tokens carry a random `jti`, so rotation generates a new token even within the same second; stale-token replay still revokes the session.
+- Access-token verification maps `TokenExpiredError` to `TOKEN_EXPIRED` and malformed or bad-signature tokens to `INVALID_TOKEN`.
+- Login verifies a password hash before disclosing account state. Unknown, passwordless, and wrong-password attempts all return the same `INVALID_CREDENTIALS` response.
+- Register, reset-password, and change-password share one complexity policy and a 72-byte maximum matching bcrypt's effective input limit.
+- A consumed password-reset token is never restored after the password write; downstream notification/cache failures cannot make it replayable.
+- Revoking sessions (logout, logout-all, session management, password change, reset password) disconnects the corresponding live sockets. Socket event handlers also re-check session and user state before joining conversations.
+- SMTP transport configuration is consolidated on validated environment values, uses `requireTLS`, and enables implicit TLS on port 465. Provider-side STARTTLS support remains an external dependency.
+- Auth rate limits keep separate IP and account buckets; logout is IP-throttled and returns one uniform invalid-token response.
+
+Deferred by explicit decision or external dependency: HttpOnly refresh-token cookies, JWT issuer/audience binding, OTP HMAC/key-hashing migration, reverse-proxy `trust proxy` topology, and live Google/SMTP verification.

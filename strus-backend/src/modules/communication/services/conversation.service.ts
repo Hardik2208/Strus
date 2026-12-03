@@ -1,5 +1,4 @@
 import {  ConversationType } from "../../../generated/prisma/enums.js";
-import { ConversationMapper } from "../mappers/conversation.mapper.js";
 import { ConversationRepository } from "../repositories/conversation.repository.js";
 import { ConversationParticipantRepository } from "../repositories/conversation-participant.repository.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
@@ -7,9 +6,6 @@ import { CommunicationCache } from "../cache/conversation.cache.js";
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 import type { ConversationResponse } from "../interfaces/conversation-response.interface.js";
-import { prisma } from "../../../core/database/prisma.js";
-import { ProjectPermissionService } from "../../project/services/project-permission.service.js";
-import { ProjectConversationService } from "./project-conversation.service.js";
 
 export class ConversationService {
   private static calculateConversationState(
@@ -153,53 +149,88 @@ static async getWorkspaceConversation(
   userId: string
 ): Promise<ConversationResponse> {
   // ------------------------------------------
-  // Cache
+  // Verify current user's conversation membership
   // ------------------------------------------
 
-  const cached =
-    await CommunicationCache.getWorkspaceConversation(
-      workspaceId
-    );
-
-  if (cached) {
-    return cached;
-  }
-
-  // ------------------------------------------
-  // Database
-  // ------------------------------------------
-
-  const conversation =
-    await ConversationRepository.findByWorkspaceId(
+  const participantState =
+    await ConversationRepository.findWorkspaceParticipantState(
       workspaceId,
       userId
     );
 
-  if (!conversation) {
+  if (!participantState) {
     throw new AppError(
       "Workspace conversation not found.",
       404,
       ErrorCode.CONVERSATION_NOT_FOUND
     );
   }
-const response =
-  ConversationMapper.toConversationResponse({
-    ...conversation,
-    ...this.calculateConversationState(
-      conversation
-    ),
-  });
 
   // ------------------------------------------
-  // Cache
+  // Read shared metadata from Redis
   // ------------------------------------------
 
-  await CommunicationCache.setWorkspaceConversation(
-    workspaceId,
-    response
-  );
+  let metadata =
+    await CommunicationCache.getWorkspaceConversation(
+      workspaceId
+    );
 
-  return response;
+  if (
+    !metadata ||
+    metadata.id !== participantState.id
+  ) {
+    metadata =
+      await ConversationRepository.findWorkspaceMetadata(
+        workspaceId
+      );
+
+    if (!metadata) {
+      throw new AppError(
+        "Workspace conversation not found.",
+        404,
+        ErrorCode.CONVERSATION_NOT_FOUND
+      );
+    }
+
+    if (metadata.id !== participantState.id) {
+      await CommunicationCache.invalidateWorkspaceConversation(
+        workspaceId
+      );
+
+      throw new AppError(
+        "Workspace conversation state is inconsistent.",
+        409,
+        ErrorCode.CONVERSATION_NOT_FOUND
+      );
+    }
+
+    await CommunicationCache.setWorkspaceConversation(
+      workspaceId,
+      {
+        id: metadata.id,
+        type: metadata.type,
+        status: metadata.status,
+        workspace: metadata.workspace,
+        project: metadata.project,
+        lastActivityAt: metadata.lastActivityAt,
+        lastMessage: metadata.lastMessage,
+      }
+    );
+  }
+
+  // ------------------------------------------
+  // Calculate fresh user-specific read state
+  // ------------------------------------------
+
+  const state =
+    this.calculateConversationState(
+      participantState
+    );
+
+  return {
+    ...metadata,
+    ...state,
+  };
 }
 
 static async getProjectConversation(

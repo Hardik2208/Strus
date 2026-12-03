@@ -9,6 +9,7 @@ import { Card } from "../../../components/ui/Card";
 import { Input } from "../../../components/ui/Input";
 import { Button } from "../../../components/ui/Button";
 import { authService } from "../services/auth.service";
+import { AUTH_ERROR_CODES, mapAuthError } from "../../../lib/api/api-error";
 import styles from "./RegisterPage.module.css";
 
 const schema = z.object({
@@ -24,11 +25,19 @@ export const ForgotPasswordPage: React.FC = () => {
   const onSubmit = async (data: any) => {
     try {
       await authService.forgotPassword(data.email);
-    } catch (e) {
-      // Ignore to prevent account enumeration
-    } finally {
+
+      // The backend uses the same response for known and unknown accounts, so
+      // success wording does not leak account existence.
       toast.success("If an account exists, a verification code has been sent.");
       navigate("/verify-forgot-password", { state: { email: data.email } });
+    } catch (error: any) {
+      const code = error?.code as string | undefined;
+
+      toast.error(
+        code === AUTH_ERROR_CODES.RATE_LIMITED
+          ? mapAuthError(code)
+          : "Could not send a verification code. Please try again."
+      );
     }
   };
 

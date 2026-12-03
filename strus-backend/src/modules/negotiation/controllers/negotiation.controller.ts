@@ -4,7 +4,10 @@ import type {
 } from "express";
 
 import { prisma } from "../../../core/database/prisma.js";
-import type { CreateNegotiationDto } from "../dtos/create-negotiation.dto.js";
+import {
+  createNegotiationSchema,
+  type CreateNegotiationDto,
+} from "../dtos/create-negotiation.dto.js";
 import type {
   AuthenticatedRequest,
 } from "../../auth/interfaces/auth.interface.js";
@@ -29,7 +32,14 @@ import type {
   CreateNegotiationRequest,
 } from "../types/create-negotiation.types.js";
 import { NegotiationPublisher } from "../../event/publishers/negotiation.publisher.js";
+import { ActionRequestPublisher } from "../../event/publishers/action-request.publisher.js";
 import { NegotiationSocket } from "../../../core/socket/negotiation.socket.js";
+
+import { NegotiationHelperRepository } from "../repositories/negotiation-helper.repository.js";
+import { ExecutionPermissionService } from "../../execution/services/execution-permission.service.js";
+import { AppError } from "../../../core/errors/AppError.js";
+import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
+import { isNegotiationParty } from "../utils/negotiation-party.js";
 
 export class NegotiationController {
 
@@ -47,6 +57,59 @@ static async getNegotiation(
 
     const negotiationId =
       req.params.negotiationId;
+
+    // Resolve the owning project and authorize before any cache hit.
+    const negotiationContext =
+      await NegotiationHelperRepository.findNegotiationForResponse(
+        negotiationId
+      );
+
+    if (!negotiationContext) {
+      throw new AppError(
+        "Negotiation not found.",
+        404,
+        ErrorCode.NOT_FOUND
+      );
+    }
+
+    if (
+      negotiationContext.projectId !==
+        negotiationContext.milestone.projectId ||
+      negotiationContext.milestone.agreementParticipant
+        .agreement.projectId !==
+        negotiationContext.projectId
+    ) {
+      throw new AppError(
+        "Negotiation project context is inconsistent.",
+        409,
+        ErrorCode.CONFLICT
+      );
+    }
+
+    if (
+      !isNegotiationParty(
+        req.user.id,
+        {
+          projectCreatedById:
+            negotiationContext.project
+              .createdById,
+          assignedProfessionalId:
+            negotiationContext.milestone
+              .agreementParticipant.userId,
+        }
+      )
+    ) {
+      throw new AppError(
+        "Negotiation not found.",
+        404,
+        ErrorCode.NOT_FOUND
+      );
+    }
+
+    await ExecutionPermissionService.ensureExecutionAccess(
+      negotiationContext.projectId,
+      req.user.id
+    );
 
     const cached =
       await NegotiationCache.getNegotiation(
@@ -120,6 +183,43 @@ static async getNegotiations(
         req.query.limit ?? 10
       );
 
+    // Resolve the owning project and authorize before any cache hit.
+    const milestone =
+      await NegotiationHelperRepository.findMilestoneForPartyCheck(
+        milestoneId
+      );
+
+    if (!milestone) {
+      throw new AppError(
+        "Milestone not found.",
+        404,
+        ErrorCode.NOT_FOUND
+      );
+    }
+
+    if (
+      !isNegotiationParty(
+        req.user.id,
+        {
+          projectCreatedById:
+            milestone.project.createdById,
+          assignedProfessionalId:
+            milestone.agreementParticipant.userId,
+        }
+      )
+    ) {
+      throw new AppError(
+        "Negotiation not found.",
+        404,
+        ErrorCode.NOT_FOUND
+      );
+    }
+
+    await ExecutionPermissionService.ensureExecutionAccess(
+      milestone.projectId,
+      req.user.id
+    );
+
     const cached =
       await NegotiationCache.get(
         milestoneId,
@@ -177,6 +277,52 @@ static async getNegotiations(
 // Create Negotiation
 // ==================================================
 
+static async getNegotiationEligibility(
+  req: AuthenticatedRequest<MilestoneIdParamDto>,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+
+  try {
+
+    const milestoneId =
+      req.params.milestoneId;
+
+    const milestone =
+      await NegotiationHelperRepository.findMilestone(
+        milestoneId
+      );
+
+    if (!milestone) {
+      throw new AppError(
+        "Milestone not found.",
+        404,
+        ErrorCode.MILESTONE_NOT_FOUND
+      );
+    }
+
+    await ExecutionPermissionService.ensureExecutionAccess(
+      milestone.projectId,
+      req.user.id
+    );
+
+    const eligibility =
+      await NegotiationService.getNegotiationEligibility(
+        milestoneId,
+        req.user.id
+      );
+
+    res.status(200).json({
+      success: true,
+      data: eligibility,
+    });
+
+  } catch (error) {
+    next(error);
+  }
+
+}
+
 static async createNegotiation(
   req: AuthenticatedRequest<
     MilestoneIdParamDto,
@@ -189,6 +335,11 @@ static async createNegotiation(
 
   try {
 
+    const body =
+      createNegotiationSchema.parse(
+        req.body
+      );
+
     const request: CreateNegotiationRequest = {
 
       milestoneId:
@@ -198,15 +349,34 @@ static async createNegotiation(
         req.user.id,
 
       proposedPercentage:
-        req.body.proposedPercentage,
+        body.proposedPercentage,
 
       proposedAmount:
-        req.body.proposedAmount,
+        body.proposedAmount ?? null,
 
       reason:
-        req.body.reason,
+        body.reason,
 
     };
+
+    // Authorize against the milestone's owning project before any write.
+    const milestoneContext =
+      await NegotiationHelperRepository.findMilestone(
+        request.milestoneId
+      );
+
+    if (!milestoneContext) {
+      throw new AppError(
+        "Milestone not found.",
+        404,
+        ErrorCode.MILESTONE_NOT_FOUND
+      );
+    }
+
+    await ExecutionPermissionService.ensureExecutionAccess(
+      milestoneContext.projectId,
+      req.user.id
+    );
 
     const result =
   await prisma.$transaction(
@@ -340,6 +510,15 @@ await NegotiationPublisher.publishNegotiationAccepted({
     req.user.id,
 
 });
+
+if (negotiation.actionRequest?.id) {
+  await ActionRequestPublisher.publishActionRequestCreated({
+    actionRequestId:
+      negotiation.actionRequest.id,
+    createdById:
+      req.user.id,
+  });
+}
 
     NegotiationSocket.emitNegotiationAccepted(
 

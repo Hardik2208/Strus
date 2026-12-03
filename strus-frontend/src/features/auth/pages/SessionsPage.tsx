@@ -11,14 +11,20 @@ import styles from "./RegisterPage.module.css";
 export const SessionsPage: React.FC = () => {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [revokingAll, setRevokingAll] = useState(false);
 
   const fetchSessions = async () => {
+    setLoading(true);
+    setFetchError(null);
+
     try {
       const res = await authService.getSessions();
       setSessions(res.data.sessions);
     } catch (error: any) {
-      toast.error(mapAuthError(error.code));
+      const message = mapAuthError(error.code);
+      setFetchError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -73,6 +79,17 @@ export const SessionsPage: React.FC = () => {
 
       {loading ? (
         <p>Loading sessions...</p>
+      ) : fetchError ? (
+        <div style={{ marginBottom: '24px' }}>
+          <p style={{ color: 'var(--color-error)', marginBottom: '12px' }}>{fetchError}</p>
+          <Button variant="outline" onClick={() => void fetchSessions()}>
+            Retry
+          </Button>
+        </div>
+      ) : sessions.length === 0 ? (
+        <p style={{ color: 'var(--color-text-secondary)', marginBottom: '24px' }}>
+          No active sessions.
+        </p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}>
           {sessions.map((session) => (

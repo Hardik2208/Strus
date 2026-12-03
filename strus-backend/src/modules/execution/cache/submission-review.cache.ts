@@ -1,4 +1,5 @@
 import { redis } from "../../../core/cache/redis.js";
+import { safeJsonGet } from "../../../core/cache/safe-json-get.js";
 
 export class SubmissionReviewCache {
   private static readonly PREFIX =
@@ -34,16 +35,9 @@ export class SubmissionReviewCache {
   static async getPendingReviews<T>(
     workspaceId: string
   ): Promise<T | null> {
-    const value =
-      await redis.get(
-        this.pendingReviewsKey(
-          workspaceId
-        )
-      );
-
-    return value
-      ? JSON.parse(value)
-      : null;
+    return safeJsonGet<T>(
+      this.pendingReviewsKey(workspaceId)
+    );
   }
 
   // ==================================================
@@ -72,16 +66,9 @@ export class SubmissionReviewCache {
   static async getReview<T>(
     submissionId: string
   ): Promise<T | null> {
-    const value =
-      await redis.get(
-        this.reviewKey(
-          submissionId
-        )
-      );
-
-    return value
-      ? JSON.parse(value)
-      : null;
+    return safeJsonGet<T>(
+      this.reviewKey(submissionId)
+    );
   }
 
   // ==================================================

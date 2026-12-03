@@ -8,7 +8,11 @@ import type { AuthenticatedRequest } from "../../auth/interfaces/auth.interface.
 import type { MarkConversationReadDto } from "../dtos/mark-conversation-read.dto.js";
 import { MarkConversationReadSchema } from "../dtos/mark-conversation-read.dto.js";
 import type { SendMessageDto } from "../dtos/send-message.dto.js";
+import { sendMessageSchema } from "../dtos/send-message.dto.js";
 import { getMessageSchema } from "../dtos/get-message.dto.js"
+import {
+  getMessageAttachmentUrlSchema,
+} from "../dtos/get-message-attachment-url.dto.js";
 import { MessageService } from "../services/message.service.js";
 import { MessageMapper } from "../mappers/message.mapper.js";
 import { getConversationMessagesSchema } from "../dtos/get-conversation-messages.dto.js"
@@ -39,10 +43,10 @@ static async sendMessage(
     const files =
       (req.files as Express.Multer.File[]) ?? [];
 
-    const dto: SendMessageDto = {
+    const dto: SendMessageDto = sendMessageSchema.parse({
       conversationId: req.params.conversationId,
       ...req.body,
-    };
+    });
 
     const message =
       await MessageService.sendMessage(
@@ -138,6 +142,39 @@ static async getMessage(
       data: MessageMapper.toMessageResponse(
         message
       ),
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// ==================================================
+// Get Message Attachment URL
+// ==================================================
+
+static async getMessageAttachmentUrl(
+  req: AuthenticatedRequest<{
+    messageId: string;
+    attachmentId: string;
+  }>,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const dto = getMessageAttachmentUrlSchema.parse({
+      messageId: req.params.messageId,
+      attachmentId: req.params.attachmentId,
+    });
+
+    const result =
+      await MessageService.getMessageAttachmentUrl(
+        dto,
+        req.user.id
+      );
+
+    res.status(200).json({
+      success: true,
+      data: result,
     });
   } catch (error) {
     next(error);

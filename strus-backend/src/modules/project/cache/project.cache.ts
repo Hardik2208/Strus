@@ -1,4 +1,5 @@
 import { redis } from "../../../core/cache/redis.js";
+import { safeJsonGet } from "../../../core/cache/safe-json-get.js";
 import { prisma } from "../../../core/database/prisma.js";
 import { ClientDashboardOverviewCache } from "../../dashboard/client-dashboard-cache/overview.cache.js";
 import { ProjectMapper } from "../mappers/project.mapper.js";
@@ -26,13 +27,9 @@ export class ProjectCache {
   static async get(
     projectId: string
   ) {
-    const cached = await redis.get(
+    return safeJsonGet<any>(
       this.projectKey(projectId)
     );
-
-    return cached
-      ? JSON.parse(cached)
-      : null;
   }
 
   static async set(
@@ -62,35 +59,36 @@ export class ProjectCache {
 
   private static workspaceProjectsKey(
     workspaceId: string,
+    userId: string,
     queryHash: string
   ) {
-    return `workspace:${workspaceId}:projects:${queryHash}`;
+    return `workspace:${workspaceId}:projects:${userId}:${queryHash}`;
   }
 
   static async getWorkspaceProjects(
     workspaceId: string,
+    userId: string,
     queryHash: string
   ) {
-    const cached = await redis.get(
+    return safeJsonGet<any>(
       this.workspaceProjectsKey(
         workspaceId,
+        userId,
         queryHash
       )
     );
-
-    return cached
-      ? JSON.parse(cached)
-      : null;
   }
 
   static async setWorkspaceProjects(
     workspaceId: string,
+    userId: string,
     queryHash: string,
     value: unknown
   ) {
     await redis.set(
       this.workspaceProjectsKey(
         workspaceId,
+        userId,
         queryHash
       ),
       JSON.stringify(value),
@@ -183,16 +181,12 @@ export class ProjectCache {
     userId: string,
     queryHash: string
   ) {
-    const cached = await redis.get(
+    return safeJsonGet<any>(
       this.professionalProjectsKey(
         userId,
         queryHash
       )
     );
-
-    return cached
-      ? JSON.parse(cached)
-      : null;
   }
 
   static async setProfessionalProjects(

@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { authService } from '../../features/auth/services/auth.service';
 import { useAuthStore } from '../../features/auth/store/auth.store';
+import { logDevError } from '../../lib/logging/dev-logger';
 import { useProfile } from '../../features/user/hooks/useProfile';
 import { UserAvatar } from '../../features/user/components/UserAvatar';
 
@@ -78,8 +79,8 @@ export const HeaderAccountMenu: React.FC = () => {
 
     try {
       await authService.logout();
-    } catch (error) {
-      console.error('Logout request failed:', error);
+    } catch {
+      logDevError('Logout request failed.');
     } finally {
       // authService.logout clears local authentication,
       // tokens and React Query cache in its finally block.

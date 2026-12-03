@@ -1,12 +1,6 @@
-import {
-  ConversationStatus,
-  MessageStatus,
-} from "../../../generated/prisma/enums.js";
-
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 import { ConversationRepository } from "../repositories/conversation.repository.js";
-import { ConversationParticipantRepository } from "../repositories/conversation-participant.repository.js";
 import { MessageRepository } from "../repositories/message.repository.js";
 
 

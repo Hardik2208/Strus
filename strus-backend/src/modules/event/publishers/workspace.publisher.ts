@@ -1,6 +1,6 @@
+import { addEventJob } from "../utils/add-event-job.js";
 import type { JobsOptions } from "bullmq";
 
-import { eventQueue } from "../../../core/queues/queues/event.queue.js";
 import type  {
   NotificationJob,
   WorkspaceCreatedJobData,
@@ -16,7 +16,6 @@ import type {
 import type {
   WorkspaceOwnershipTransferredJobData,
 } from "../types/notification.types.js";
-import { JOB_NAMES } from "../../../core/queues/queue.constants.js";
 import type {
   WorkspaceMemberLeftJobData,
 } from "../types/notification.types.js";
@@ -34,11 +33,7 @@ export class WorkspacePublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
   }
 
   static async publishWorkspaceDeleted(
@@ -50,11 +45,7 @@ export class WorkspacePublisher {
     payload,
   };
 
-  await eventQueue.add(
-    JOB_NAMES.CREATE_EVENT,
-    job,
-    options
-  );
+  await addEventJob(job, options);
 }
 
 /**
@@ -70,11 +61,7 @@ static async publishWorkspaceMemberJoined(
         payload,
     };
 
-    await eventQueue.add(
-        JOB_NAMES.CREATE_EVENT,
-        job,
-        options
-    );
+    await addEventJob(job, options);
 }
 
 /**
@@ -90,11 +77,7 @@ static async publishWorkspaceMemberRemoved(
         payload,
     };
 
-    await eventQueue.add(
-       JOB_NAMES.CREATE_EVENT,
-        job,
-        options
-    );
+    await addEventJob(job, options);
 }
 
 /**
@@ -110,11 +93,7 @@ static async publishWorkspaceOwnershipTransferred(
     payload,
   };
 
-  await eventQueue.add(
-    JOB_NAMES.CREATE_EVENT,
-    job,
-    options
-  );
+  await addEventJob(job, options);
 
 }
 
@@ -131,11 +110,7 @@ static async publishWorkspaceMemberLeft(
     payload,
   };
 
-  await eventQueue.add(
-    JOB_NAMES.CREATE_EVENT,
-    job,
-    options
-  );
+  await addEventJob(job, options);
 
 }
 }

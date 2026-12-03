@@ -1,25 +1,14 @@
 import { z } from "zod";
 
+import { passwordSchema } from "./password.schema.js";
+
 export const changePasswordSchema = z
   .object({
     currentPassword: z
       .string()
       .min(1, "Current password is required."),
 
-    newPassword: z
-      .string()
-      .min(
-        8,
-        "Password must be at least 8 characters."
-      )
-      .max(
-        128,
-        "Password cannot exceed 128 characters."
-      )
-      .regex(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/,
-        "Password must contain uppercase, lowercase, number and special character."
-      ),
+    newPassword: passwordSchema,
   })
   .refine(
     (data) =>

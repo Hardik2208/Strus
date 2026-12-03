@@ -457,4 +457,59 @@ static async findProjectMetadata(
     select: conversationSummarySelect,
   });
 }
+
+// ==================================================
+// Workspace Participant State
+// ==================================================
+
+static async findWorkspaceParticipantState(
+  workspaceId: string,
+  userId: string
+) {
+  return prisma.conversation.findFirst({
+    where: {
+      workspaceId,
+
+      participants: {
+        some: {
+          userId,
+        },
+      },
+    },
+
+    select: {
+      id: true,
+
+      nextMessageSequence: true,
+
+      participants: {
+        where: {
+          userId,
+        },
+
+        select: {
+          lastReadSequence: true,
+        },
+
+        take: 1,
+      },
+    },
+  });
+}
+
+// ==================================================
+// Workspace Metadata
+// ==================================================
+
+static async findWorkspaceMetadata(
+  workspaceId: string
+) {
+  return prisma.conversation.findUnique({
+    where: {
+      workspaceId,
+    },
+
+    select: conversationSummarySelect,
+  });
+}
 }

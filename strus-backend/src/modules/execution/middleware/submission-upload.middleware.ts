@@ -1,90 +1,103 @@
+import type {
+  NextFunction,
+  Request,
+  Response,
+} from "express";
 import multer from "multer";
 
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
+import { validateUploadedFilesContent } from "../../../core/upload/validate-upload-content.js";
+import {
+  isAllowedSubmissionMimeType,
+  SUBMISSION_MAX_ATTACHMENTS,
+  SUBMISSION_MAX_TOTAL_UPLOAD_BYTES,
+} from "../utils/submission-workflow.js";
 
 const MAX_FILE_SIZE =
   100 * 1024 * 1024;
 
-const MAX_FILES = 20;
+export const isWithinSubmissionUploadTotalLimit = (
+  files: ReadonlyArray<{ size: number }>
+): boolean =>
+  files.reduce(
+    (total, file) => total + file.size,
+    0
+  ) <= SUBMISSION_MAX_TOTAL_UPLOAD_BYTES;
 
-const ALLOWED_MIME_TYPES = new Set([
-  // Images
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-  "image/svg+xml",
+const parseAttachments = multer({
+  storage: multer.memoryStorage(),
 
-  // Videos
-  "video/mp4",
-  "video/quicktime",
-  "video/webm",
-  "video/x-msvideo",
-  "video/x-matroska",
+  limits: {
+    fileSize: MAX_FILE_SIZE,
 
-  // Documents
-  "application/pdf",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    files: SUBMISSION_MAX_ATTACHMENTS,
+  },
 
-  // Excel
-  "application/vnd.ms-excel",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-
-  // PowerPoint
-  "application/vnd.ms-powerpoint",
-  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-
-  // Text
-  "text/plain",
-  "text/csv",
-  "application/json",
-  "text/markdown",
-
-  // Archives
-  "application/zip",
-  "application/x-zip-compressed",
-  "application/x-rar-compressed",
-  "application/vnd.rar",
-  "application/x-7z-compressed",
-
-  // Generic Binary
-  "application/octet-stream",
-]);
-
-export const uploadSubmissionAttachments =
-  multer({
-    storage: multer.memoryStorage(),
-
-    limits: {
-      fileSize: MAX_FILE_SIZE,
-
-      files: MAX_FILES,
-    },
-
-    fileFilter(
-      req,
-      file,
-      callback
+  fileFilter(
+    req,
+    file,
+    callback
+  ) {
+    if (
+      !isAllowedSubmissionMimeType(
+        file.mimetype
+      )
     ) {
+      return callback(
+        new AppError(
+          `Unsupported file type: ${file.mimetype}`,
+          400,
+          ErrorCode.INVALID_SUBMISSION
+        )
+      );
+    }
+
+    callback(null, true);
+  },
+}).array(
+  "attachments",
+  SUBMISSION_MAX_ATTACHMENTS
+);
+
+export function uploadSubmissionAttachments(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  parseAttachments(
+    req,
+    res,
+    (error: unknown) => {
+      if (error) {
+        next(error);
+        return;
+      }
+
+      const files = Array.isArray(req.files)
+        ? req.files
+        : [];
+
       if (
-        !ALLOWED_MIME_TYPES.has(
-          file.mimetype
+        !isWithinSubmissionUploadTotalLimit(
+          files
         )
       ) {
-        return callback(
+        next(
           new AppError(
-            `Unsupported file type: ${file.mimetype}`,
+            "Submission attachments exceed the total upload limit.",
             400,
             ErrorCode.INVALID_SUBMISSION
           )
         );
+        return;
       }
 
-      callback(null, true);
-    },
-  }).array(
-    "attachments",
-    MAX_FILES
+      void validateUploadedFilesContent(files, {
+        errorCode: ErrorCode.INVALID_SUBMISSION,
+        message:
+          "Submission attachment content does not match its MIME type.",
+      }).then(() => next(), next);
+    }
   );
+}

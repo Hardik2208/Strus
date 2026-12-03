@@ -9,49 +9,71 @@ export class SubmissionAutoApprovalJob {
   // ==================================================
 
   static async execute(): Promise<void> {
-    const submissions =
-      await SubmissionAutoApprovalRepository.findExpiredSubmissions();
+    const batchSize = 100;
+    let cursor: string | undefined;
+    let processed = 0;
 
-    if (submissions.length === 0) {
-      return;
-    }
-
-    logger.info(
-      {
-        count: submissions.length,
-      },
-      "Running automatic submission approval."
-    );
-
-    for (const submission of submissions) {
-      try {
-        await SubmissionReviewService.autoApprove(
-          submission.id
+    while (true) {
+      const submissions =
+        await SubmissionAutoApprovalRepository.findExpiredSubmissions(
+          batchSize,
+          cursor
         );
 
+      if (submissions.length === 0) {
+        break;
+      }
+
+      if (processed === 0) {
         logger.info(
-          {
-            submissionId:
-              submission.id,
-          },
-          "Submission auto approved."
+          "Running automatic submission approval."
         );
-      } catch (error) {
-        logger.error(
-          {
-            error,
-            submissionId:
-              submission.id,
-          },
-          "Failed to auto approve submission."
-        );
+      }
+
+      for (const submission of submissions) {
+        try {
+          await SubmissionReviewService.autoApprove(
+            submission.id
+          );
+
+          processed += 1;
+
+          logger.info(
+            {
+              submissionId:
+                submission.id,
+            },
+            "Submission auto approved."
+          );
+        } catch (error) {
+          logger.error(
+            {
+              error,
+              submissionId:
+                submission.id,
+            },
+            "Failed to auto approve submission."
+          );
+        }
+      }
+
+      const lastSubmission =
+        submissions[submissions.length - 1];
+
+      if (!lastSubmission) {
+        break;
+      }
+
+      cursor = lastSubmission.id;
+
+      if (submissions.length < batchSize) {
+        break;
       }
     }
 
     logger.info(
       {
-        processed:
-          submissions.length,
+        processed,
       },
       "Automatic submission approval completed."
     );

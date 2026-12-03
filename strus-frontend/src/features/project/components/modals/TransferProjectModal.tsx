@@ -25,7 +25,7 @@ export const TransferProjectModal: React.FC<TransferProjectModalProps> = ({
 
   // Filter workspaces: Must be TEAM workspace, user must have OWNER/ADMIN role, and cannot be the current workspace
   const eligibleWorkspaces =
-  workspacesData?.workspaces?.filter(
+  workspacesData?.filter(
     (workspace) =>
       workspace.workspaceType === 'TEAM' &&
       workspace.id !== currentWorkspaceId

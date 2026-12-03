@@ -1,5 +1,16 @@
 import crypto from "node:crypto";
 
+import {
+  ACCESS_TOKEN_TTL_SECONDS,
+  REFRESH_TOKEN_TTL_MS,
+} from "../../../core/config/env.js";
+import { prisma } from "../../../core/database/prisma.js";
+import { AppError } from "../../../core/errors/AppError.js";
+import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
+import { disconnectSocketsForUser } from "../../../core/socket/socket-registry.js";
+
+import { UserStatus } from "../../../generated/prisma/enums.js";
+
 import { AuthRepository } from "../repositories/auth.repository.js";
 import { SessionRepository } from "../repositories/session.repository.js";
 
@@ -17,134 +28,151 @@ export class SessionService {
   static async create(
     data: CreateSessionRequest
   ): Promise<AuthResponse> {
-    // ------------------------------------------
-    // Find/Create Device
-    // ------------------------------------------
+    return prisma.$transaction(async (tx) => {
+      // ------------------------------------------
+      // Serialize With Account Status Mutations
+      // ------------------------------------------
 
-    let device =
-      await AuthRepository.findDevice(
-        data.userId,
-        data.deviceIdentifier
-      );
+      const user =
+        await AuthRepository.lockUserForAuth(
+          tx,
+          data.userId
+        );
 
-    if (!device) {
-      device =
-        await AuthRepository.createDevice({
-          deviceIdentifier:
-            data.deviceIdentifier,
+      if (
+        !user ||
+        user.status !== UserStatus.ACTIVE ||
+        user.deletedAt
+      ) {
+        throw new AppError(
+          "Account is inactive.",
+          403,
+          ErrorCode.FORBIDDEN
+        );
+      }
 
-          deviceName:
-            data.deviceName,
+      // ------------------------------------------
+      // Find/Create Device
+      // ------------------------------------------
 
-          platform:
-            data.platform,
+      const device =
+        await AuthRepository.upsertDevice(
+          data.userId,
+          data.deviceIdentifier,
+          {
+            deviceIdentifier:
+              data.deviceIdentifier,
 
-          browser:
-            data.browser,
+            deviceName:
+              data.deviceName,
 
-          operatingSystem:
-            data.operatingSystem,
+            platform:
+              data.platform,
 
-          lastSeenAt: new Date(),
+            browser:
+              data.browser,
+
+            operatingSystem:
+              data.operatingSystem,
+
+            lastSeenAt: new Date(),
+
+            user: {
+              connect: {
+                id: data.userId,
+              },
+            },
+          },
+          tx
+        );
+
+      // ------------------------------------------
+      // Generate Session Id
+      // ------------------------------------------
+
+      const sessionId =
+        crypto.randomUUID();
+
+      // ------------------------------------------
+      // Generate JWT Tokens
+      // ------------------------------------------
+
+      const accessToken =
+        JwtUtil.signAccessToken({
+          userId: data.userId,
+
+          sessionId,
+
+          deviceId: device.id,
+        });
+
+      const refreshToken =
+        JwtUtil.signRefreshToken({
+          userId: data.userId,
+
+          sessionId,
+
+          deviceId: device.id,
+        });
+
+      // ------------------------------------------
+      // Persist Session
+      // ------------------------------------------
+
+      await SessionRepository.create(
+        {
+          id: sessionId,
+
+          refreshTokenHash:
+            TokenUtil.hash(refreshToken),
+
+          expiresAt: new Date(
+            Date.now() +
+              REFRESH_TOKEN_TTL_MS
+          ),
+
+          lastActivityAt:
+            new Date(),
 
           user: {
             connect: {
               id: data.userId,
             },
           },
-        });
-    } else {
-      await AuthRepository.updateDeviceLastSeen(
-        device.id
+
+          device: {
+            connect: {
+              id: device.id,
+            },
+          },
+        },
+        tx
       );
-    }
 
-    // ------------------------------------------
-    // Generate Session Id
-    // ------------------------------------------
+      // ------------------------------------------
+      // Update Last Login
+      // ------------------------------------------
 
-    const sessionId =
-      crypto.randomUUID();
+      await AuthRepository.updateLastLogin(
+        data.userId,
+        tx
+      );
 
-    // ------------------------------------------
-    // Generate JWT Tokens
-    // ------------------------------------------
+      // ------------------------------------------
+      // Return Tokens
+      // ------------------------------------------
 
-    const accessToken =
-      JwtUtil.signAccessToken({
-        userId: data.userId,
+      return {
+        accessToken,
 
-        sessionId,
+        refreshToken,
 
-        deviceId: device.id,
-      });
+        expiresIn: ACCESS_TOKEN_TTL_SECONDS,
 
-    const refreshToken =
-      JwtUtil.signRefreshToken({
-        userId: data.userId,
-
-        sessionId,
-
-        deviceId: device.id,
-      });
-
-    // ------------------------------------------
-    // Persist Session
-    // ------------------------------------------
-
-    await SessionRepository.create({
-      id: sessionId,
-
-      refreshTokenHash:
-        TokenUtil.hash(refreshToken),
-
-      expiresAt: new Date(
-        Date.now() +
-          30 *
-            24 *
-            60 *
-            60 *
-            1000
-      ),
-
-      lastActivityAt:
-        new Date(),
-
-      user: {
-        connect: {
-          id: data.userId,
-        },
-      },
-
-      device: {
-        connect: {
-          id: device.id,
-        },
-      },
+        profileCompleted:
+          user.profileCompleted,
+      };
     });
-
-    // ------------------------------------------
-    // Update Last Login
-    // ------------------------------------------
-
-    await AuthRepository.updateLastLogin(
-      data.userId
-    );
-
-    // ------------------------------------------
-    // Return Tokens
-    // ------------------------------------------
-
-    return {
-      accessToken,
-
-      refreshToken,
-
-      expiresIn: 900,
-
-      profileCompleted:
-        data.profileCompleted,
-    };
   }
 
   // ==================================================
@@ -207,6 +235,11 @@ export class SessionService {
       userId,
       sessionId
     );
+
+    await disconnectSocketsForUser(
+      userId,
+      { sessionId }
+    );
   }
 
   // ==================================================
@@ -220,6 +253,11 @@ export class SessionService {
     await SessionRepository.revokeOtherSessions(
       userId,
       currentSessionId
+    );
+
+    await disconnectSocketsForUser(
+      userId,
+      { exceptSessionId: currentSessionId }
     );
   }
 }

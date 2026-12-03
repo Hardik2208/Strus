@@ -15,6 +15,7 @@ import { registerSchema } from "../validators/register.schema.js";
 import { verifyEmailSchema } from "../validators/verify-email.schema.js";
 import { resendOtpSchema } from "../validators/resend-otp.schema.js";
 import { loginSchema } from "../validators/login.schema.js";
+import { uniformLogoutTokenError } from "../utils/logout-error.js";
 
 export class AuthController {
   // ==================================================
@@ -67,7 +68,10 @@ static async logout(
         "Logged out successfully.",
     });
   } catch (error) {
-    next(error);
+    const uniformError =
+      uniformLogoutTokenError(error);
+
+    next(uniformError ?? error);
   }
 }
 

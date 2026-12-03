@@ -4,6 +4,16 @@ import toast from 'react-hot-toast';
 
 import { socketManager } from '../../../core/realtime/socket-manager';
 import { SOCKET_EVENTS } from '../../../core/realtime/socket-events';
+import type { RealtimeEvent } from '../../../core/realtime/socket-types';
+
+type AgreementEventNotificationPayload = {
+  event?: {
+    type?: string;
+    metadata?: {
+      projectId?: string;
+    };
+  };
+};
 
 import { agreementKeys } from './useAgreementQueries';
 import { projectQueryKeys } from '../../project/hooks/useProjectQueries';
@@ -57,27 +67,32 @@ export const useAgreementRealtime = (projectId: string) => {
       }
     });
 
-    const unsubscribeCreated = socketManager.subscribe(
-      SOCKET_EVENTS.AGREEMENT_CREATED,
-      (event) => {
-        if (event.data?.projectId !== projectId) {
+    // The backend persists Agreement transitions as generic event
+    // notifications; the dedicated agreement:created/updated channels are not
+    // emitted. Filter the authoritative payload by project before refreshing.
+    const unsubscribeEventNotification = socketManager.subscribe(
+      SOCKET_EVENTS.EVENT_NOTIFICATION_CREATED,
+      (
+        event: RealtimeEvent<AgreementEventNotificationPayload>
+      ) => {
+        const notification = event.data?.event;
+
+        if (
+          notification?.metadata?.projectId !== projectId
+        ) {
           return;
         }
 
-        invalidateAgreementState();
-      },
-    );
-
-    const unsubscribeUpdated = socketManager.subscribe(
-      SOCKET_EVENTS.AGREEMENT_UPDATED,
-      (event) => {
-        if (event.data?.projectId !== projectId) {
+        if (notification.type === 'AGREEMENT_CREATED') {
+          invalidateAgreementState();
           return;
         }
 
-        invalidateAgreementDetails();
-        invalidateAudits();
-        invalidateProject();
+        if (notification.type === 'AGREEMENT_UPDATED') {
+          invalidateAgreementDetails();
+          invalidateAudits();
+          invalidateProject();
+        }
       },
     );
 
@@ -150,8 +165,7 @@ export const useAgreementRealtime = (projectId: string) => {
 
     return () => {
       unsubscribeStatus();
-      unsubscribeCreated();
-      unsubscribeUpdated();
+      unsubscribeEventNotification();
       unsubscribeInvitationCreated();
       unsubscribeInvitationAccepted();
       unsubscribeInvitationDeclined();

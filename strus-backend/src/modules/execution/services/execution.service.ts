@@ -1,15 +1,18 @@
 import type { Prisma } from "../../../generated/prisma/client.js";
 
 import {
+  ExecutionAuditAction,
   ProjectSetupStage,
 } from "../../../generated/prisma/enums.js";
+import {
+  hasAcceptedParticipantCoverage,
+  isAcceptedAgreementParticipant,
+} from "../utils/participant-access.js";
 
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
-import {
-  MilestoneStatus,
-} from "../../../generated/prisma/enums.js";
 import { ExecutionRepository } from "../repositories/execution.repository.js";
+import { ExecutionAuditRepository } from "../repositories/execution-audit.repository.js";
 
 export class ExecutionService {
   // ==================================================
@@ -43,6 +46,33 @@ export class ExecutionService {
     if (milestones.length === 0) {
       throw new AppError(
         "Execution plan has not been created.",
+        400,
+        ErrorCode.INVALID_PROJECT_SETUP_STAGE
+      );
+    }
+
+    const acceptedParticipantIds =
+      agreement.participants
+        .filter((participant) =>
+          isAcceptedAgreementParticipant(participant)
+        )
+        .map((participant) => participant.id);
+
+    const plannedParticipantIds = new Set(
+      milestones.map(
+        (milestone) =>
+          milestone.agreementParticipantId
+      )
+    );
+
+    if (
+      !hasAcceptedParticipantCoverage(
+        acceptedParticipantIds,
+        plannedParticipantIds
+      )
+    ) {
+      throw new AppError(
+        "Every accepted professional must have at least one milestone before execution can start.",
         400,
         ErrorCode.INVALID_PROJECT_SETUP_STAGE
       );
@@ -89,16 +119,34 @@ export class ExecutionService {
 
 static async startExecution(
   tx: Prisma.TransactionClient,
-  projectId: string
+  projectId: string,
+  userId: string
 ): Promise<void> {
 
   const now = new Date();
 
-  await ExecutionRepository.startFirstMilestones(
-    tx,
-    projectId,
-    now
-  );
+  const startedMilestones =
+    await ExecutionRepository.startFirstMilestones(
+      tx,
+      projectId,
+      userId,
+      now
+    );
+
+  for (const milestone of startedMilestones) {
+    await ExecutionAuditRepository.create(tx, {
+      project: {
+        connect: { id: projectId },
+      },
+      actor: {
+        connect: { id: userId },
+      },
+      milestone: {
+        connect: { id: milestone.id },
+      },
+      action: ExecutionAuditAction.MILESTONE_STARTED,
+    });
+  }
 }
 
 }

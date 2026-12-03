@@ -40,8 +40,11 @@ export class AuthRepository {
     });
   }
 
-  static updateLastLogin(userId: string) {
-    return prisma.user.update({
+  static updateLastLogin(
+    userId: string,
+    client: Prisma.TransactionClient | typeof prisma = prisma
+  ) {
+    return client.user.update({
       where: {
         id: userId,
       },
@@ -49,6 +52,41 @@ export class AuthRepository {
         lastLoginAt: new Date(),
       },
     });
+  }
+
+  /**
+   * Locks the user row for the duration of login/session creation. A
+   * suspension takes the same lock, so a session can never be created from a
+   * stale ACTIVE read while a suspension is committing.
+   */
+  static async lockUserForAuth(
+    tx: Prisma.TransactionClient,
+    userId: string
+  ): Promise<{
+    id: string;
+    status: string;
+    deletedAt: Date | null;
+    profileCompleted: boolean;
+  } | null> {
+    const rows = await tx.$queryRaw<
+      Array<{
+        id: string;
+        status: string;
+        deletedAt: Date | null;
+        profileCompleted: boolean;
+      }>
+    >`
+      SELECT
+        "id",
+        "status"::text AS "status",
+        "deleted_at" AS "deletedAt",
+        "profile_completed" AS "profileCompleted"
+      FROM "users"
+      WHERE "id" = ${userId}::uuid
+      FOR UPDATE
+    `;
+
+    return rows[0] ?? null;
   }
 
   // ==================================================
@@ -74,6 +112,26 @@ export class AuthRepository {
   ) {
     return prisma.device.create({
       data,
+    });
+  }
+
+  static upsertDevice(
+    userId: string,
+    deviceIdentifier: string,
+    data: Prisma.DeviceCreateInput,
+    client: Prisma.TransactionClient | typeof prisma = prisma
+  ) {
+    return client.device.upsert({
+      where: {
+        userId_deviceIdentifier: {
+          userId,
+          deviceIdentifier,
+        },
+      },
+      create: data,
+      update: {
+        lastSeenAt: new Date(),
+      },
     });
   }
 

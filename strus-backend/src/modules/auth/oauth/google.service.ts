@@ -5,6 +5,8 @@ import { env } from "../../../core/config/env.js";
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 
+import { UserStatus } from "../../../generated/prisma/enums.js";
+
 import { GoogleRepository } from "./google.repository.js";
 
 import { SessionService } from "../services/session.service.js";
@@ -25,26 +27,36 @@ export class GoogleService {
   static async verifyIdToken(
     idToken: string
   ): Promise<GoogleProfile> {
-    const ticket =
-      await client.verifyIdToken({
-        idToken,
+    let payload;
 
-        audience:
-          env.GOOGLE_CLIENT_ID,
-      });
+    try {
+      const ticket =
+        await client.verifyIdToken({
+          idToken,
 
-    const payload =
-      ticket.getPayload();
+          audience:
+            env.GOOGLE_CLIENT_ID,
+        });
+
+      payload = ticket.getPayload();
+    } catch {
+      throw new AppError(
+        "Invalid Google token.",
+        401,
+        ErrorCode.INVALID_GOOGLE_TOKEN
+      );
+    }
 
     if (
       !payload ||
       !payload.sub ||
-      !payload.email
+      !payload.email ||
+      payload.email_verified !== true
     ) {
       throw new AppError(
         "Invalid Google account.",
         401,
-        ErrorCode.INVALID_TOKEN
+        ErrorCode.INVALID_GOOGLE_TOKEN
       );
     }
 
@@ -87,6 +99,18 @@ export class GoogleService {
       );
 
     if (oauth) {
+      if (
+        oauth.user.status !==
+          UserStatus.ACTIVE ||
+        oauth.user.deletedAt
+      ) {
+        throw new AppError(
+          "Account is inactive.",
+          403,
+          ErrorCode.FORBIDDEN
+        );
+      }
+
       return SessionService.create({
         userId:
           oauth.user.id,
@@ -121,13 +145,39 @@ export class GoogleService {
       );
 
     if (user) {
-      await GoogleRepository.linkGoogleAccount(
-        user.id,
+      if (
+        user.status !== UserStatus.ACTIVE ||
+        user.deletedAt
+      ) {
+        throw new AppError(
+          "Account is inactive.",
+          403,
+          ErrorCode.FORBIDDEN
+        );
+      }
 
-        profile.googleId,
+      try {
+        await GoogleRepository.linkGoogleAccount(
+          user.id,
 
-        profile.email
-      );
+          profile.googleId,
+
+          profile.email
+        );
+      } catch (error) {
+        if (
+          (error as { code?: string }).code ===
+          "P2002"
+        ) {
+          throw new AppError(
+            "Google account is already linked.",
+            409,
+            ErrorCode.GOOGLE_ACCOUNT_ALREADY_LINKED
+          );
+        }
+
+        throw error;
+      }
     } else {
       user =
         await GoogleRepository.createGoogleUser({

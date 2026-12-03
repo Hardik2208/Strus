@@ -3,6 +3,7 @@ import type {
 } from "../../../generated/prisma/client.js";
 
 import { prisma } from "../../../core/database/prisma.js";
+import { buildReadAdvanceWhere } from "../utils/conversation-read-access.js";
 
 export class ConversationParticipantRepository {
     
@@ -131,21 +132,11 @@ static async updateLastRead(
   lastReadSequence: number
 ) {
   return tx.conversationParticipant.updateMany({
-    where: {
+    where: buildReadAdvanceWhere(
       conversationId,
       userId,
-
-      OR: [
-        {
-          lastReadSequence: null,
-        },
-        {
-          lastReadSequence: {
-            lt: lastReadSequence,
-          },
-        },
-      ],
-    },
+      lastReadSequence
+    ),
 
     data: {
       lastReadSequence,

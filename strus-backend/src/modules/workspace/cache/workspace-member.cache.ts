@@ -1,4 +1,5 @@
 import { redis } from "../../../core/cache/redis.js";
+import { safeJsonGet } from "../../../core/cache/safe-json-get.js";
 
 import type { MemberListResponse } from "../interfaces/member-list-response.interface.js";
 
@@ -27,22 +28,9 @@ export class WorkspaceMemberCache {
     limit: number,
     search?: string
   ): Promise<MemberListResponse | null> {
-    const cached = await redis.get(
-      this.key(
-        workspaceId,
-        page,
-        limit,
-        search
-      )
+    return safeJsonGet<MemberListResponse>(
+      this.key(workspaceId, page, limit, search)
     );
-
-    if (!cached) {
-      return null;
-    }
-
-    return JSON.parse(
-      cached
-    ) as MemberListResponse;
   }
 
   static async set(

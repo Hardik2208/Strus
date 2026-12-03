@@ -828,6 +828,59 @@ Updates mutable profile fields.
 
 ---
 
+## Check Username Availability
+
+```
+GET /api/v1/users/check-username?username=<value>
+```
+
+Checks username availability. This route does not require authentication.
+
+```json
+{
+  "success": true,
+  "data": {
+    "available": true
+  }
+}
+```
+
+When unavailable, `data` includes a `reason` such as `INVALID_USERNAME` or
+`USERNAME_UNAVAILABLE`.
+
+---
+
+## Update Username
+
+```
+PATCH /api/v1/users/me/username
+```
+
+Requires an Access Token. The authenticated user's ID comes from the session,
+not the request body.
+
+Request body:
+
+```json
+{
+  "username": "new-username"
+}
+```
+
+Success response:
+
+```json
+{
+  "success": true,
+  "message": "Username updated successfully.",
+  "data": {
+    "username": "new-username"
+  }
+}
+```
+
+---
+
 # Design Decisions
 
 ## Separate Profile Table
@@ -836,9 +889,11 @@ Authentication and profile data are intentionally separated to maintain clear do
 
 ---
 
-## Immutable Username
+## Dedicated Username API
 
-Usernames are treated as unique public identifiers and therefore managed by a dedicated API with additional validation and caching.
+Usernames are unique public identifiers managed by a dedicated API with
+normalization, validation, and caching. The availability check is public;
+changes require authentication and update the authenticated user's own profile.
 
 ---
 
@@ -1250,6 +1305,59 @@ Updates mutable profile fields.
 
 ---
 
+## Check Username Availability
+
+```
+GET /api/v1/users/check-username?username=<value>
+```
+
+Checks username availability. This route does not require authentication.
+
+```json
+{
+  "success": true,
+  "data": {
+    "available": true
+  }
+}
+```
+
+When unavailable, `data` includes a `reason` such as `INVALID_USERNAME` or
+`USERNAME_UNAVAILABLE`.
+
+---
+
+## Update Username
+
+```
+PATCH /api/v1/users/me/username
+```
+
+Requires an Access Token. The authenticated user's ID comes from the session,
+not the request body.
+
+Request body:
+
+```json
+{
+  "username": "new-username"
+}
+```
+
+Success response:
+
+```json
+{
+  "success": true,
+  "message": "Username updated successfully.",
+  "data": {
+    "username": "new-username"
+  }
+}
+```
+
+---
+
 # Design Decisions
 
 ## Separate Profile Table
@@ -1258,9 +1366,11 @@ Authentication and profile data are intentionally separated to maintain clear do
 
 ---
 
-## Immutable Username
+## Dedicated Username API
 
-Usernames are treated as unique public identifiers and therefore managed by a dedicated API with additional validation and caching.
+Usernames are unique public identifiers managed by a dedicated API with
+normalization, validation, and caching. The availability check is public;
+changes require authentication and update the authenticated user's own profile.
 
 ---
 

@@ -1,0 +1,60 @@
+# Production override for Strus.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# The base compose file remains the local development workflow. This override
+# removes source bind mounts, replaces development commands, and runs schema
+# changes as a separate one-shot migration service.
+
+services:
+  # The base compose file publishes database/cache ports for local development.
+  # The production override keeps both reachable only from the compose network.
+  postgres:
+    ports: !reset []
+
+  redis:
+    ports: !reset []
+
+  migrate:
+    build:
+      context: ./strus-backend
+
+    container_name: strus-migrate
+
+    restart: "no"
+
+    working_dir: /app
+
+    env_file:
+      - ./strus-backend/.env
+
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-strus}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-strus}?schema=public"
+
+    # One-shot job against the production image; no source bind mount.
+    command:
+      - npm
+      - run
+      - db:migrate:deploy
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    # Drop the development bind mounts inherited from docker-compose.yml.
+    volumes: !reset []
+
+    # Use the production image entrypoint; no development commands or schema push.
+    command: ["npm", "start"]
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+      redis:
+        condition: service_healthy
+
+      migrate:
+        condition: service_completed_successfully

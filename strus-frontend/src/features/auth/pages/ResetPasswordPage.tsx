@@ -1,7 +1,6 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useLocation, useNavigate, Navigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 
@@ -9,16 +8,11 @@ import { Card } from "../../../components/ui/Card";
 import { Input } from "../../../components/ui/Input";
 import { Button } from "../../../components/ui/Button";
 import { authService } from "../services/auth.service";
+import { resetPasswordSchema } from "../schemas/auth.schemas";
 import { mapAuthError } from "../../../lib/api/api-error";
 import styles from "./RegisterPage.module.css";
 
-const schema = z.object({
-  newPassword: z.string().min(8, "Password must be at least 8 characters"),
-  confirmPassword: z.string()
-}).refine((data) => data.newPassword === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ["confirmPassword"],
-});
+const schema = resetPasswordSchema;
 
 export const ResetPasswordPage: React.FC = () => {
   const location = useLocation();

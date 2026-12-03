@@ -1,4 +1,6 @@
 import { prisma } from "../../../core/database/prisma.js";
+import { AppError } from "../../../core/errors/AppError.js";
+import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 
 import type {
   Prisma,
@@ -15,7 +17,6 @@ import type {
 
 import {
   NegotiationStatus,
-  NegotiationContinuationStatus,
   PartyResponseStatus,
 } from "../../../generated/prisma/enums.js";
 
@@ -142,6 +143,11 @@ static async findDetails(
           };
         };
       };
+      actionRequest: {
+        include: {
+          participants: true;
+        };
+      };
     };
   }> | null
 > {
@@ -199,6 +205,16 @@ static async findDetails(
 
       },
 
+      actionRequest: {
+
+        include: {
+
+          participants: true,
+
+        },
+
+      },
+
     },
 
   });
@@ -209,10 +225,11 @@ static async findDetails(
 // ==================================================
 
 static async findLatestByMilestone(
-  milestoneId: string
+  milestoneId: string,
+  db: Prisma.TransactionClient | typeof prisma = prisma
 ): Promise<Negotiation | null> {
 
-  return prisma.negotiation.findFirst({
+  return db.negotiation.findFirst({
 
     where: {
       milestoneId,
@@ -231,10 +248,11 @@ static async findLatestByMilestone(
 // ==================================================
 
 static async findPendingByMilestone(
-  milestoneId: string
+  milestoneId: string,
+  db: Prisma.TransactionClient | typeof prisma = prisma
 ): Promise<Negotiation | null> {
 
-  return prisma.negotiation.findFirst({
+  return db.negotiation.findFirst({
 
     where: {
 
@@ -318,6 +336,22 @@ static async findByMilestone(
           },
         },
 
+        milestone: {
+          select: {
+            agreementParticipant: {
+              select: {
+                userId: true,
+              },
+            },
+          },
+        },
+
+        actionRequest: {
+          include: {
+            participants: true,
+          },
+        },
+
       },
 
     }),
@@ -346,7 +380,10 @@ static async findByMilestone(
 // Find Expired Negotiations
 // ==================================================
 
-static async findExpiredNegotiations() {
+static async findExpiredNegotiations(
+  take = 100,
+  cursor?: string
+) {
 
   return prisma.negotiation.findMany({
 
@@ -417,11 +454,23 @@ static async findExpiredNegotiations() {
 
     },
 
-    orderBy: {
+    orderBy: [
+      {
+        responseDeadline: "asc",
+      },
+      {
+        id: "asc",
+      },
+    ],
 
-      responseDeadline: "asc",
+    take,
 
-    },
+    ...(cursor
+      ? {
+          cursor: { id: cursor },
+          skip: 1,
+        }
+      : {}),
 
   });
 
@@ -453,18 +502,70 @@ static async update(
 // Accept Negotiation
 // ==================================================
 
+private static async transitionPending(
+  tx: Prisma.TransactionClient,
+  negotiationId: string,
+  data: Prisma.NegotiationUncheckedUpdateInput,
+  responseDeadline?: Prisma.DateTimeFilter,
+  conflictMessage = "Negotiation is no longer pending."
+): Promise<Negotiation> {
+
+  const result =
+    await tx.negotiation.updateMany({
+
+      where: {
+        id: negotiationId,
+        status:
+          NegotiationStatus.PENDING,
+        ...(responseDeadline
+          ? { responseDeadline }
+          : {}),
+      },
+
+      data,
+
+    });
+
+  if (result.count !== 1) {
+    throw new AppError(
+      conflictMessage,
+      409,
+      ErrorCode.CONFLICT
+    );
+  }
+
+  return tx.negotiation.findUniqueOrThrow({
+    where: {
+      id: negotiationId,
+    },
+    include: {
+      milestone: {
+        select: {
+          agreementParticipant: {
+            select: {
+              userId: true,
+            },
+          },
+        },
+      },
+      actionRequest: {
+        include: {
+          participants: true,
+        },
+      },
+    },
+  });
+}
+
 static async accept(
   tx: Prisma.TransactionClient,
   negotiationId: string
 ): Promise<Negotiation> {
 
-  return tx.negotiation.update({
-
-    where: {
-      id: negotiationId,
-    },
-
-    data: {
+  return this.transitionPending(
+    tx,
+    negotiationId,
+    {
 
       status:
         NegotiationStatus.ACCEPTED,
@@ -476,8 +577,9 @@ static async accept(
         new Date(),
 
     },
-
-  });
+    { gt: new Date() },
+    "Negotiation has expired."
+  );
 
 }
 
@@ -491,13 +593,10 @@ static async decline(
   negotiationId: string
 ): Promise<Negotiation> {
 
-  return tx.negotiation.update({
-
-    where: {
-      id: negotiationId,
-    },
-
-    data: {
+  return this.transitionPending(
+    tx,
+    negotiationId,
+    {
 
       status:
         NegotiationStatus.DECLINED,
@@ -509,8 +608,9 @@ static async decline(
         new Date(),
 
     },
-
-  });
+    { gt: new Date() },
+    "Negotiation has expired."
+  );
 
 }
 
@@ -523,13 +623,10 @@ static async expire(
   negotiationId: string
 ): Promise<Negotiation> {
 
-  return tx.negotiation.update({
-
-    where: {
-      id: negotiationId,
-    },
-
-    data: {
+  return this.transitionPending(
+    tx,
+    negotiationId,
+    {
 
       status:
         NegotiationStatus.EXPIRED,
@@ -541,8 +638,8 @@ static async expire(
         new Date(),
 
     },
-
-  });
+    { lte: new Date() }
+  );
 
 }
 }

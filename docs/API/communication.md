@@ -14,6 +14,59 @@ The module serves as the collaboration layer that connects workspaces and projec
 
 ---
 
+# Implementation Contract (Authoritative)
+
+The following contract is authoritative where older examples in this document disagree with it. The backend owns route names, request/response fields, socket events, payloads, and authorization decisions. Product rules stated here override illustrative examples elsewhere in the document.
+
+## Routes and fields
+
+- Base path: `/api/v1/communication` (all routes require authentication).
+- Conversation reads:
+  - `GET /workspaces/:workspaceId/conversation`
+  - `GET /projects/:projectId/conversation`
+- Messages:
+  - `GET /conversations/:conversationId/messages?cursor=<number>&limit=<number>`
+  - `POST /conversations/:conversationId/messages` (`multipart/form-data`)
+  - `GET /messages/:messageId`
+  - `PATCH /messages/:messageId`
+  - `DELETE /messages/:messageId`
+- Read state:
+  - `PATCH /conversations/:conversationId/read` with `{ "lastReadSequence": <number> }`
+  - `GET /messages/:messageId/read-receipts`
+- Attachment delivery:
+  - `GET /messages/:messageId/attachments/:attachmentId/url`
+- Send body fields: `content`, optional `type` (defaults to `USER`), optional `replyToMessageId`, optional `attachments[]`. The old `replyToId` name is not accepted.
+- Message response fields include `sequence`, `type`, `status`, `content`, `replyTo`, `attachments`, `createdAt`, and `updatedAt`. There is no `editedAt` field.
+- Cursor pagination uses numeric message sequences. `nextCursor` is a number or `null`; responses nest it under `pagination`. The default page size is 20 and the maximum is 100.
+- Successful responses use `{ "success": true, "message": "...", "data": ... }`.
+
+## Attachment rules
+
+- Only workspace conversations accept attachments. Project conversation attachment uploads are rejected by the backend.
+- Maximum 5 files per message, 5 MB per file, and 25 MB total.
+- Archives are not accepted. The backend MIME/magic-byte allowlist is authoritative.
+- New uploads are stored as authenticated Cloudinary assets and message responses do not expose permanent URLs. Clients call the authorized signed-URL endpoint before previewing or downloading. Legacy public rows may still include a public `url`.
+
+## Read model and realtime
+
+- Read state is derived from `ConversationParticipant.lastReadSequence` and `lastReadAt`. There is no per-message read table.
+- Read pointers never regress. A read socket event is emitted only after the database update commits.
+- Canonical server events: `communication:message:sent`, `communication:message:updated`, `communication:message:deleted`, `communication:message:read`.
+- Room: `conversation:${conversationId}`. Client join/leave commands are `communication:conversation:joined` / `communication:conversation:left`. The server does not replay events missed during a disconnect.
+- Redis is cache-aside only. PostgreSQL remains the source of truth and authorization is never skipped on a cache hit.
+
+## Authorization
+
+- Workspace: OWNER may delete other members' messages; ADMIN may delete MEMBER messages only; MEMBER may delete only their own messages.
+- Project: CLIENT (project creator) may delete their own and PROFESSIONAL messages; PROFESSIONAL may delete only their own messages.
+- Frontend role checks are UX-only. The backend is authoritative and must be treated as such by every client.
+
+## Verification status
+
+Static checks and pure helper tests are recorded in the integration report. They are not proof of production readiness. Live PostgreSQL, Redis, Cloudinary, and multi-client Socket.IO behavior requires an isolated environment and remains unverified unless separately evidenced.
+
+---
+
 # Objectives
 
 - Enable real-time collaboration between project participants.
@@ -288,16 +341,17 @@ Supported attachment types include:
 - Images
 - Documents
 - PDFs
-- Archives
 - Other approved file formats
+
+Archives are not accepted. Project conversation attachments are prohibited.
 
 Attachment metadata includes:
 
 - Original filename
 - MIME type
 - File size
-- Cloudinary URL
-- Public ID
+- Cloudinary public ID
+- Legacy public URL where applicable (new assets use signed delivery)
 
 ---
 
@@ -416,7 +470,7 @@ Workspace members may:
 - Delete their own messages
 - Mark conversations as read
 
-Workspace administrators and owners may additionally moderate messages according to workspace policies.
+Workspace moderation follows a strict hierarchy: OWNER may delete other members' messages, ADMIN may delete MEMBER messages only, and MEMBER may delete only their own messages.
 
 ---
 
@@ -430,6 +484,8 @@ Project participants may:
 - Edit their own messages
 - Delete their own messages
 - Mark conversations as read
+
+Project attachments are prohibited. CLIENT (the project creator) may delete their own and PROFESSIONAL messages; PROFESSIONAL may delete only their own messages.
 
 Conversation membership is inherited directly from the project.
 
@@ -1415,9 +1471,10 @@ Existing replies continue referencing the deleted message.
 Editing a message updates:
 
 - Content
-- editedAt
+- Status to `EDITED`
+- `updatedAt`
 
-The original sender never changes.
+The schema has no separate `editedAt` field. The original sender never changes.
 
 ---
 
@@ -1447,15 +1504,15 @@ Unsupported files are rejected before upload.
 
 ## Rule 3
 
-Maximum attachment size is enforced.
+Each file is limited to 5 MB and a message may contain at most 25 MB of attachments.
 
-Oversized uploads are rejected.
+Oversized uploads are rejected. Project conversation attachments are rejected before upload.
 
 ---
 
 ## Rule 4
 
-Maximum attachment count per message is enforced.
+A message may contain at most 5 attachments.
 
 Additional files beyond the configured limit are rejected.
 
@@ -1463,25 +1520,25 @@ Additional files beyond the configured limit are rejected.
 
 ## Rule 5
 
-All uploaded files are stored in Cloudinary.
+Workspace attachments are uploaded as authenticated Cloudinary assets.
 
-Only metadata is persisted inside PostgreSQL.
+Only metadata is persisted inside PostgreSQL, and message responses do not expose permanent URLs. Clients request an authorized signed URL before previewing or downloading.
 
 ---
 
 ## Rule 6
 
-If database persistence fails after successful uploads, uploaded Cloudinary files are automatically deleted.
+If validation, reply validation, or database persistence fails after upload, uploaded Cloudinary files are cleaned up.
 
-No orphaned files remain.
+No orphaned files should remain.
 
 ---
 
 ## Rule 7
 
-Deleting a message does not immediately remove attachment metadata.
+Deleting a message soft-deletes the message and removes attachment metadata from API responses.
 
-Historical consistency is preserved.
+Cloudinary cleanup is best-effort and must never block the committed message deletion.
 
 ---
 
@@ -1870,10 +1927,9 @@ Every message belongs to one conversation.
 | id | Message identifier |
 | conversationId | Parent conversation |
 | senderId | Message sender |
-| replyToId | Parent reply message |
+| replyToId | Parent reply message (database field; API field is `replyToMessageId`) |
 | sequence | Conversation sequence |
 | content | Message body |
-| editedAt | Last edit timestamp |
 | deletedAt | Soft delete timestamp |
 | createdAt | Creation timestamp |
 | updatedAt | Last update timestamp |
@@ -1939,7 +1995,7 @@ Binary files are stored in Cloudinary.
 ## Constraints
 
 - Attachment belongs to one message.
-- Cloudinary Public ID is unique.
+- Cloudinary Public ID is stored, but the schema does not enforce uniqueness. Do not rely on a unique constraint.
 - Only metadata is stored in PostgreSQL.
 
 ---
@@ -2278,17 +2334,17 @@ Frequently executed queries include
 
 # Redis Cache Keys
 
+Only conversation metadata is cached in Redis. Message pages and read receipts are read from PostgreSQL.
+
 ```text
-communication:conversation:{conversationId}
+workspace:conversation:{workspaceId}
 ```
 
 ```text
-communication:messages:{conversationId}:{cursor}:{limit}
+project:conversation:{projectId}
 ```
 
-```text
-communication:read:{conversationId}
-```
+Cached values include conversation identity, sequence, last-read state, and last-message metadata. Authorization is always re-checked against PostgreSQL.
 
 ---
 
@@ -2442,7 +2498,7 @@ Workspace members only.
 Reads
 
 ```text
-communication:conversation:{conversationId}
+workspace:conversation:{workspaceId} / project:conversation:{projectId}
 ```
 
 ---
@@ -2494,7 +2550,7 @@ Project participants only.
 Reads
 
 ```text
-communication:conversation:{conversationId}
+workspace:conversation:{workspaceId} / project:conversation:{projectId}
 ```
 
 ---
@@ -2528,12 +2584,16 @@ Conversation participants only.
 Multipart Form Data
 
 ```text
-content
+content (optional when attachments are present; max 4000 characters)
 
-replyToId (optional)
+type (optional; defaults to USER)
 
-attachments[]
+replyToMessageId (optional)
+
+attachments[] (workspace conversations only)
 ```
+
+The legacy `replyToId` field is not accepted. The body is parsed with the backend send-message schema before service handling.
 
 ---
 
@@ -2554,30 +2614,36 @@ attachments[]
 - Conversation must exist.
 - User must belong to the conversation.
 - Message must contain content or attachments.
-- Reply target must belong to the same conversation.
-- Attachments upload to Cloudinary.
+- Content cannot exceed 4000 characters.
+- Reply target must exist, belong to the same conversation, and not be deleted.
+- Project conversation attachment uploads are rejected.
+- Workspace attachments obey the 5-file, 5 MB/file, 25 MB total policy.
+- Attachments upload to Cloudinary as authenticated assets.
 - Message sequence generated automatically.
-- Entire operation executes inside one transaction.
+- Reply-target validation happens before upload; the message and attachment rows are written in one transaction.
 
 ---
 
 ## Cache
 
-Invalidates
+Invalidates the parent conversation metadata keys after commit:
 
 ```text
-communication:messages:{conversationId}:*
-communication:conversation:{conversationId}
-communication:read:{conversationId}
+workspace:conversation:{workspaceId}
+project:conversation:{projectId}
 ```
+
+Message pages are not cached in Redis; PostgreSQL remains the source of truth.
 
 ---
 
 ## Socket Event
 
 ```text
-message:created
+communication:message:sent
 ```
+
+Payload: `{ "message": <MessageResponse> }` emitted to `conversation:{conversationId}`.
 
 ---
 
@@ -2605,8 +2671,8 @@ Conversation participants only.
 
 | Parameter | Description |
 |-----------|-------------|
-| cursor | Pagination cursor |
-| limit | Page size |
+| cursor | Numeric message sequence cursor (>= 1) |
+| limit | Page size (1-100, default 20) |
 
 ---
 
@@ -2623,10 +2689,13 @@ GET /conversations/:conversationId/messages?cursor=125&limit=25
 ```json
 {
     "success": true,
+    "message": "Messages retrieved successfully.",
     "data": {
         "messages": [],
-        "nextCursor": 101,
-        "hasMore": true
+        "pagination": {
+            "nextCursor": 101,
+            "hasMore": true
+        }
     }
 }
 ```
@@ -2646,7 +2715,7 @@ GET /conversations/:conversationId/messages?cursor=125&limit=25
 Reads
 
 ```text
-communication:messages:{conversationId}:{cursor}:{limit}
+PostgreSQL message page query (not cached in Redis)
 ```
 
 ---
@@ -2735,17 +2804,13 @@ Message owner only.
 - Message must exist.
 - Sender must own the message.
 - Deleted messages cannot be edited.
-- editedAt updated automatically.
+- Status becomes `EDITED` and `updatedAt` advances; there is no `editedAt` field.
 
 ---
 
 ## Cache
 
-Invalidates
-
-```text
-communication:messages:{conversationId}:*
-```
+Invalidates the parent conversation metadata key after commit. Message pages are not cached in Redis.
 
 ---
 
@@ -2803,8 +2868,8 @@ Workspace or Project moderators may additionally delete messages according to mo
 Invalidates
 
 ```text
-communication:messages:{conversationId}:*
-communication:conversation:{conversationId}
+workspace:conversation:{workspaceId} / project:conversation:{projectId}
+workspace:conversation:{workspaceId} / project:conversation:{projectId}
 ```
 
 ---
@@ -2875,8 +2940,8 @@ Conversation participants only.
 Invalidates
 
 ```text
-communication:read:{conversationId}
-communication:conversation:{conversationId}
+PostgreSQL conversation participant read state (not cached separately)
+workspace:conversation:{workspaceId} / project:conversation:{projectId}
 ```
 
 ---
@@ -2884,7 +2949,7 @@ communication:conversation:{conversationId}
 ## Socket Event
 
 ```text
-conversation:read
+communication:message:read
 ```
 
 ---
@@ -3612,7 +3677,7 @@ Caching conversation information prevents repeated database lookups.
 ## Cache Key
 
 ```text
-communication:conversation:{conversationId}
+workspace:conversation:{workspaceId} / project:conversation:{projectId}
 ```
 
 ---
@@ -3684,7 +3749,7 @@ Entire conversations are never cached.
 ## Cache Key
 
 ```text
-communication:messages:{conversationId}:{cursor}:{limit}
+PostgreSQL message page query (not cached in Redis)
 ```
 
 Example
@@ -3761,7 +3826,7 @@ Caching minimizes repeated participant lookups.
 ## Cache Key
 
 ```text
-communication:read:{conversationId}
+PostgreSQL conversation participant read state (not cached separately)
 ```
 
 ---
@@ -3841,11 +3906,11 @@ No cache is invalidated before transaction commit.
 Invalidates
 
 ```text
-communication:messages:{conversationId}:*
+workspace:conversation:{workspaceId} / project:conversation:{projectId}
 
-communication:conversation:{conversationId}
+workspace:conversation:{workspaceId} / project:conversation:{projectId}
 
-communication:read:{conversationId}
+PostgreSQL conversation participant read state (not cached separately)
 ```
 
 Reason
@@ -3861,7 +3926,7 @@ Reason
 Invalidates
 
 ```text
-communication:messages:{conversationId}:*
+workspace:conversation:{workspaceId} / project:conversation:{projectId}
 ```
 
 Reason
@@ -3875,9 +3940,9 @@ Updated content affects cached pages.
 Invalidates
 
 ```text
-communication:messages:{conversationId}:*
+workspace:conversation:{workspaceId} / project:conversation:{projectId}
 
-communication:conversation:{conversationId}
+workspace:conversation:{workspaceId} / project:conversation:{projectId}
 ```
 
 Reason
@@ -3891,9 +3956,9 @@ Deleted placeholders appear inside message history.
 Invalidates
 
 ```text
-communication:read:{conversationId}
+PostgreSQL conversation participant read state (not cached separately)
 
-communication:conversation:{conversationId}
+workspace:conversation:{workspaceId} / project:conversation:{projectId}
 ```
 
 Reason
@@ -3907,7 +3972,7 @@ Unread counts and read indicators change.
 Invalidates
 
 ```text
-communication:messages:{conversationId}:*
+workspace:conversation:{workspaceId} / project:conversation:{projectId}
 ```
 
 Reason
@@ -4196,57 +4261,37 @@ The Communication Module emits the following events.
 
 ---
 
-## message:created
+## communication:message:sent
 
 Emitted after a new message is successfully persisted.
 
-Payload includes:
-
-- Conversation ID
-- Message ID
-- Sender
-- Sequence
-- Content
-- Attachments
-- Created timestamp
+Payload: `{ "message": <MessageResponse> }`, emitted to `conversation:{conversationId}`.
 
 ---
 
-## message:updated
+## communication:message:updated
 
 Emitted after a message is edited.
 
-Payload includes:
-
-- Message ID
-- Updated content
-- Edited timestamp
+Payload: `{ "message": <MessageResponse> }`, emitted to `conversation:{conversationId}`.
 
 ---
 
-## message:deleted
+## communication:message:deleted
 
 Emitted after a message is soft deleted.
 
-Payload includes:
-
-- Message ID
-- Deleted timestamp
+Payload: `{ "messageId", "conversationId", "deletedAt" }`, emitted to `conversation:{conversationId}`.
 
 Clients replace the original content with the deleted message placeholder.
 
 ---
 
-## conversation:read
+## communication:message:read
 
-Emitted after a participant updates their read state.
+Emitted after a participant advances their read state.
 
-Payload includes:
-
-- Conversation ID
-- User ID
-- Last read sequence
-- Read timestamp
+Payload: `{ "conversationId", "userId", "lastReadSequence", "readAt" }`, emitted to `conversation:{conversationId}`. No event is emitted for a no-op read.
 
 Clients update unread indicators without reloading the conversation.
 
@@ -4339,10 +4384,10 @@ Key characteristics:
 
 | Event | Trigger | Broadcast To |
 |--------|---------|--------------|
-| message:created | Message created | Conversation room |
-| message:updated | Message edited | Conversation room |
-| message:deleted | Message deleted | Conversation room |
-| conversation:read | Read state updated | Conversation room |
+| communication:message:sent | Message created | Conversation room |
+| communication:message:updated | Message edited | Conversation room |
+| communication:message:deleted | Message deleted | Conversation room |
+| communication:message:read | Read state advanced | Conversation room |
 
 ---
 
@@ -4598,7 +4643,7 @@ Edit previously sent message.
 ### Expected Result
 
 - Content updated.
-- editedAt populated.
+- Status is `EDITED` and `updatedAt` advances.
 - Socket event emitted.
 
 ---
@@ -4840,7 +4885,7 @@ Client A sends message.
 Client B immediately receives
 
 ```text
-message:created
+communication:message:sent
 ```
 
 ---
@@ -4882,7 +4927,7 @@ Mark conversation read.
 Other participants receive
 
 ```text
-conversation:read
+communication:message:read
 ```
 
 ---
@@ -4957,47 +5002,40 @@ Every error should return the correct HTTP status code and standardized response
 
 ---
 
-# Acceptance Checklist
+# Verification Checklist
 
-The Communication Module is considered production-ready when all of the following pass successfully.
+This checklist is a verification scope, not a record of completed production validation. Static checks and pure helper tests are reported separately. Live-service results must be recorded only when an isolated database, Redis, Cloudinary, and multi-client Socket.IO environment has actually been exercised.
 
-| Test | Status |
+| Area | Status |
 |------|--------|
-| Authentication | ✅ |
-| Workspace Conversation | ✅ |
-| Project Conversation | ✅ |
-| Message Creation | ✅ |
-| Reply Messages | ✅ |
-| Message Editing | ✅ |
-| Message Deletion | ✅ |
-| Cursor Pagination | ✅ |
-| Attachment Upload | ✅ |
-| Read Tracking | ✅ |
-| Read Receipts | ✅ |
-| Permission Validation | ✅ |
-| Redis Caching | ✅ |
-| Socket.IO Events | ✅ |
-| Transaction Rollback | ✅ |
-| Performance Testing | ✅ |
-| Error Handling | ✅ |
+| Authentication / route authorization | UNVERIFIED in live environment |
+| Workspace and project conversation lifecycle | UNVERIFIED in live environment |
+| Message creation and reply validation | Partially covered by pure tests |
+| Message editing and role-aware deletion | Partially covered by pure tests |
+| Numeric cursor pagination | Static contract aligned; live check UNVERIFIED |
+| Workspace attachment policy and signed delivery | Static contract aligned; live Cloudinary check UNVERIFIED |
+| Sequence-based read tracking and receipts | Partially covered by pure tests |
+| Redis cache invalidation | UNVERIFIED in live environment |
+| Socket.IO room authorization / reconnect recovery | UNVERIFIED in live environment |
+| Transaction rollback and Cloudinary cleanup | UNVERIFIED in live environment |
+| Performance and error handling | UNVERIFIED |
 
 ---
 
 # Completion Criteria
 
-The Communication Module is considered fully validated when:
+The Communication Module can be considered fully validated only when:
 
-- All API endpoints behave according to specification.
-- Authorization rules match the documented permission model.
+- All API endpoints behave according to this contract in a live isolated environment.
+- Authorization rules match the documented permission model, including project CLIENT/PROFESSIONAL moderation.
 - Conversations are automatically managed by the Workspace and Project modules.
 - Message history remains consistent after edits and deletions.
 - Cursor pagination is stable under concurrent activity.
-- Attachments are uploaded securely and cleaned up on rollback.
-- Redis cache remains consistent with PostgreSQL.
-- Socket.IO broadcasts only committed changes.
+- Workspace attachments obey the 5-file / 5 MB-per-file / 25 MB-total policy, project attachments are rejected, and cleanup works on rollback.
+- Redis cache remains consistent with PostgreSQL without bypassing authorization.
+- Socket.IO broadcasts only committed changes and recovers correctly after reconnect.
 - Database transactions maintain data integrity.
-- All functional, security, and performance tests pass successfully.
 
-Successful completion of this guide indicates that the Communication Module is ready for integration with the remaining Strus platform modules and production deployment.
+Passing typecheck, build, or pure helper tests alone does not establish production readiness.
 
 ####################################################################################################################

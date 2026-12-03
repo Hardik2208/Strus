@@ -13,6 +13,7 @@ import type {
   RevisionRequestedPayload,
   ExtensionGrantedPayload,
   MilestoneCompletedPayload,
+  MilestoneRejectedPayload,
 } from "../types/notification.types.js";
 
 import { EventService } from "../services/event.service.js";
@@ -406,7 +407,32 @@ export class ExecutionNotificationFactory {
     );
 
   }
-  
+
+  /**
+   * The schema has no dedicated MILESTONE_REJECTED event type. Reuse the
+   * revision event type so the rejection still reaches both parties without
+   * changing the database enum or migrations.
+   */
+  static async milestoneRejected(
+    data: MilestoneRejectedPayload
+  ): Promise<void> {
+
+    await this.milestoneEvent(
+
+      EventType.REVISION_REQUESTED,
+
+      "Milestone Rejected",
+
+      "The revision limit was reached and the milestone submission was rejected.",
+
+      data,
+
+      ExecutionRecipientResolver.resolveMilestoneRejectedRecipients
+
+    );
+
+  }
+
     /**
    * ======================================================
    * Shared Milestone Event Implementation

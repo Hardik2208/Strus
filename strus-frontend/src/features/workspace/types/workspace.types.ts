@@ -13,13 +13,12 @@ export interface WorkspaceSummary {
   id: string;
   name: string;
   workspaceType: WorkspaceType;
-  role: WorkspaceRole;
+  /** Backend field name; there is intentionally no `role` alias. */
+  myRole: WorkspaceRole;
 }
 
-export interface WorkspaceListResponse {
-  workspaces: WorkspaceSummary[];
-  pagination: PaginationMeta;
-}
+/** GET /workspaces returns a bare array, not a paginated envelope. */
+export type WorkspaceListResponse = WorkspaceSummary[];
 
 export interface WorkspaceDetail {
   id: string;

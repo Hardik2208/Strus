@@ -2,6 +2,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { projectService } from '../api/project.service';
+import { EVENT_QUERY_KEYS } from '../../events/utils/eventQueryKeys';
 import { projectQueryKeys } from './useProjectQueries';
 
 import type {
@@ -36,7 +37,7 @@ const invalidateProjectViews = async (
     }),
 
     queryClient.invalidateQueries({
-      queryKey: ['events', 'dashboard'],
+      queryKey: EVENT_QUERY_KEYS.all,
     }),
   ]);
 };

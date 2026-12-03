@@ -1,4 +1,7 @@
-import type { Prisma } from "../../../generated/prisma/client.js";
+import type {
+  AgreementParticipant,
+  Prisma,
+} from "../../../generated/prisma/client.js";
 import {
   AgreementAuditAction,
   AgreementInvitationStatus,
@@ -7,16 +10,15 @@ import {
   ProjectStatus,
 } from "../../../generated/prisma/enums.js";
 import { ProjectRepository } from "../../project/repositories/project.repository.js";
-import { AgreementCache } from "../cache/agreement.cache.js";
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
+import { isPrismaUniqueConstraintError } from "../../../core/errors/prisma-error.js";
 
 import { AgreementRepository } from "../repositories/agreement.repository.js";
 import { AgreementAuditRepository } from "../repositories/agreement-audit.repository.js";
 import { AgreementPermissionService } from "./agreement-permission.service.js";
 
 import { AgreementParticipantCache } from "../cache/agreement-participant.cache.js";
-import { AgreementAuditCache } from "../cache/agreement-audit.cache.js";
 import { AgreementParticipantRepository } from "../repositories/agreement-participant.repository.js"
 import type { InviteProfessionalDto } from "../dtos/invite-professional.dto.js";
 import type { UpdateInvitationStatusDto } from "../dtos/update-invitation-status.dto.js";
@@ -142,7 +144,8 @@ export class AgreementParticipantService {
   const pendingInvitation =
     await AgreementParticipantRepository.findPendingInvitation(
       agreement.id,
-      dto.userId
+      dto.userId,
+      tx
     );
 
   if (pendingInvitation) {
@@ -160,7 +163,8 @@ export class AgreementParticipantService {
   const acceptedProfessional =
     await AgreementParticipantRepository.findAcceptedProfessional(
       agreement.id,
-      dto.userId
+      dto.userId,
+      tx
     );
 
   if (acceptedProfessional) {
@@ -178,7 +182,8 @@ export class AgreementParticipantService {
   const latestInvitation =
     await AgreementParticipantRepository.findLatestInvitation(
       agreement.id,
-      dto.userId
+      dto.userId,
+      tx
     );
 
   if (
@@ -211,29 +216,45 @@ export class AgreementParticipantService {
   // Create Invitation
   // ==================================================
 
-  const participant =
-    await AgreementParticipantRepository.create(
-      tx,
-      {
-        agreement: {
-          connect: {
-            id: agreement.id,
+  let participant: AgreementParticipant;
+
+  try {
+    participant =
+      await AgreementParticipantRepository.create(
+        tx,
+        {
+          agreement: {
+            connect: {
+              id: agreement.id,
+            },
           },
-        },
 
-        user: {
-          connect: {
-            id: dto.userId,
+          user: {
+            connect: {
+              id: dto.userId,
+            },
           },
-        },
 
-        role:
-          AgreementParticipantRole.PROFESSIONAL,
+          role:
+            AgreementParticipantRole.PROFESSIONAL,
 
-        invitationStatus:
-          AgreementInvitationStatus.PENDING,
-      }
-    );
+          invitationStatus:
+            AgreementInvitationStatus.PENDING,
+        }
+      );
+  } catch (error) {
+    // The pre-check is inside the transaction, but the partial unique index
+    // is the final authority when two invites race.
+    if (isPrismaUniqueConstraintError(error)) {
+      throw new AppError(
+        "An invitation is already pending.",
+        409,
+        ErrorCode.INVITATION_ALREADY_EXISTS
+      );
+    }
+
+    throw error;
+  }
 
   // ==================================================
   // Audit
@@ -256,19 +277,6 @@ export class AgreementParticipantService {
       },
     }
   );
-
-  // ==================================================
-  // Cache
-  // ==================================================
-
-  await Promise.all([
-    AgreementParticipantCache.invalidate(
-      agreement.id
-    ),
-    AgreementAuditCache.invalidate(
-      agreement.id
-    ),
-  ]);
 
   return participant;
 }
@@ -356,12 +364,14 @@ export class AgreementParticipantService {
   // Determine New Status
   // ==================================================
 
+  // The request schema only permits ACCEPTED or DECLINED;
+  // WITHDRAWN is handled by the contractor-only withdraw endpoint.
   const accepted =
     dto.status ===
     AgreementInvitationStatus.ACCEPTED;
 
-  const updatedParticipant =
-    await AgreementParticipantRepository.update(
+  const claimed =
+    await AgreementParticipantRepository.claimPending(
       tx,
       participant.id,
       {
@@ -377,6 +387,28 @@ export class AgreementParticipantService {
         }),
       }
     );
+
+  if (claimed !== 1) {
+    throw new AppError(
+      "Invitation has already been processed.",
+      409,
+      ErrorCode.CONFLICT
+    );
+  }
+
+  const updatedParticipant =
+    await AgreementParticipantRepository.findById(
+      participant.id,
+      tx
+    );
+
+  if (!updatedParticipant) {
+    throw new AppError(
+      "Invitation not found after update.",
+      404,
+      ErrorCode.INVITATION_NOT_FOUND
+    );
+  }
 
   // ==================================================
   // Audit
@@ -429,24 +461,6 @@ export class AgreementParticipantService {
     agreement.id
   );
 }
-
-  // ==================================================
-  // Cache
-  // ==================================================
-
-  await Promise.all([
-    AgreementParticipantCache.invalidate(
-      agreement.id
-    ),
-
-    AgreementAuditCache.invalidate(
-      agreement.id
-    ),
-
-    AgreementCache.invalidate(
-      projectId
-    ),
-  ]);
 
   const participantWithAgreement =
   await AgreementParticipantRepository.findById(
@@ -539,6 +553,26 @@ return participantWithAgreement;
   }
 
   // ==================================================
+  // Milestone Dependency Guard
+  // ==================================================
+
+  // Count soft-deleted milestones too: the FK is RESTRICT even for rows that
+  // are hidden from normal application queries.
+  const milestoneCount =
+    await AgreementParticipantRepository.countMilestonesByParticipant(
+      participant.id,
+      tx
+    );
+
+  if (milestoneCount > 0) {
+    throw new AppError(
+      `Participant cannot be removed because ${milestoneCount} milestone(s) still reference it. Reassign or delete those milestones first.`,
+      409,
+      ErrorCode.PARTICIPANT_HAS_MILESTONES
+    );
+  }
+
+  // ==================================================
   // Delete Participant
   // ==================================================
 
@@ -598,22 +632,6 @@ return participantWithAgreement;
       ProjectSetupStage.AGREEMENT_COMPLETED
     );
   }
-
-  // ==================================================
-  // Cache
-  // ==================================================
-
-  await Promise.all([
-  AgreementCache.invalidate(projectId),
-
-  AgreementParticipantCache.invalidate(
-    agreement.id
-  ),
-
-  AgreementAuditCache.invalidate(
-    agreement.id
-  ),
-]);
 
 return participant;
 }
@@ -690,8 +708,8 @@ static async withdrawInvitation(
   // Withdraw Invitation
   // ==================================================
 
-  const updatedParticipant =
-    await AgreementParticipantRepository.update(
+  const claimed =
+    await AgreementParticipantRepository.claimPending(
       tx,
       participant.id,
       {
@@ -701,6 +719,28 @@ static async withdrawInvitation(
         respondedAt: new Date(),
       }
     );
+
+  if (claimed !== 1) {
+    throw new AppError(
+      "Invitation has already been processed.",
+      409,
+      ErrorCode.CONFLICT
+    );
+  }
+
+  const updatedParticipant =
+    await AgreementParticipantRepository.findById(
+      participant.id,
+      tx
+    );
+
+  if (!updatedParticipant) {
+    throw new AppError(
+      "Invitation not found after update.",
+      404,
+      ErrorCode.INVITATION_NOT_FOUND
+    );
+  }
 
   // ==================================================
   // Audit
@@ -722,24 +762,6 @@ static async withdrawInvitation(
       },
     }
   );
-
-  // ==================================================
-  // Cache
-  // ==================================================
-
-  await Promise.all([
-    AgreementCache.invalidate(
-      projectId
-    ),
-
-    AgreementParticipantCache.invalidate(
-      agreement.id
-    ),
-
-    AgreementAuditCache.invalidate(
-      agreement.id
-    ),
-  ]);
 
   return updatedParticipant;
 }

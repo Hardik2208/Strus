@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { passwordSchema } from "./password.schema.js";
+
 export const resetPasswordSchema =
   z.object({
     resetToken: z
@@ -7,32 +9,7 @@ export const resetPasswordSchema =
       .trim()
       .min(1, "Reset token is required."),
 
-    newPassword: z
-      .string()
-      .min(
-        8,
-        "Password must be at least 8 characters."
-      )
-      .max(
-        128,
-        "Password is too long."
-      )
-      .regex(
-        /^(?=.*[a-z])/,
-        "Password must contain one lowercase letter."
-      )
-      .regex(
-        /^(?=.*[A-Z])/,
-        "Password must contain one uppercase letter."
-      )
-      .regex(
-        /^(?=.*\d)/,
-        "Password must contain one number."
-      )
-      .regex(
-        /^(?=.*[@$!%*?&])/,
-        "Password must contain one special character."
-      ),
+    newPassword: passwordSchema,
   });
 
 export type ResetPasswordInput =

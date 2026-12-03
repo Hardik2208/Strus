@@ -5,6 +5,8 @@ import type {
 
 import type { WorkspaceInvitationParamDto } from "../dtos/workspace-invitation-param.dto.js";
 import { prisma } from "../../../core/database/prisma.js";
+import { AppError } from "../../../core/errors/AppError.js";
+import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 import type { UpdateWorkspaceDto } from "../dtos/update-workspace.dto.js";
 import { WorkspaceMemberCache } from "../cache/workspace-member.cache.js";
 import { WorkspaceRole } from "../../../generated/prisma/enums.js";
@@ -12,7 +14,10 @@ import type { WorkspaceIdParamDto } from "../dtos/workspace-id-param.dto.js";
 import type { AuthenticatedRequest } from "../../auth/interfaces/auth.interface.js";
 import type { WorkspaceMemberParamDto } from "../dtos/workspace-member-param.dto.js";
 import type { UpdateMemberRoleDto } from "../dtos/update-member-role.dto.js";
-import type { CreateWorkspaceDto } from "../dtos/create-workspace.dto.js";
+import {
+  createWorkspaceSchema,
+  type CreateWorkspaceDto,
+} from "../dtos/create-workspace.dto.js";
 import type { CreateWorkspaceInvitationDto } from "../dtos/create-workspace-invitation.dto.js";
 import type { WorkspaceInvitationDeleteParamDto } from "../dtos/workspace-invitation-delete-param.dto.js";
 import type { TransferWorkspaceOwnershipDto } from "../dtos/transfer-workspace-ownership.dto.js";
@@ -27,6 +32,9 @@ import { getIO } from "../../../core/socket/socket.js";
 import type { RemoveMemberParamDto } from "../dtos/remove-member-param.dto.js";
 import { SocketEvents } from "../../../core/socket/socket-events.js";
 import { WorkspacePublisher } from "../../event/publishers/workspace.publisher.js";
+import { ProjectCache } from "../../project/cache/project.cache.js";
+import { ConversationRepository } from "../../communication/repositories/conversation.repository.js";
+import { leaveConversationRooms } from "../../../core/socket/leave-conversation-rooms.js";
 
 export class WorkspaceController {
   // ==================================================
@@ -40,7 +48,8 @@ export class WorkspaceController {
   ): Promise<void> {
     try {
       const userId = req.user.id;
-      const dto = req.body as CreateWorkspaceDto;
+      const dto: CreateWorkspaceDto =
+        createWorkspaceSchema.parse(req.body);
 
       const workspace = await prisma.$transaction(
         async (tx) => {
@@ -127,13 +136,26 @@ export class WorkspaceController {
       const userId = req.user.id;
       const { workspaceId } = req.params;
 
+      // Authorization must precede the cache hit. The role is
+      // request-specific, so it is always resolved freshly and
+      // applied to cached responses instead of trusting the
+      // role of the user who originally populated the entry.
+      const role =
+        await WorkspaceService.getWorkspaceRole(
+          workspaceId,
+          userId
+        );
+
       const cached =
         await WorkspaceCache.getWorkspace(workspaceId);
 
       if (cached) {
         res.status(200).json({
           success: true,
-          data: cached,
+          data: {
+            ...cached,
+            myRole: role,
+          },
         });
 
         return;
@@ -255,8 +277,15 @@ export class WorkspaceController {
         recipientIds: deletedWorkspace.recipientIds,
       });
 
+      const cacheUserIds = new Set([
+        userId,
+        ...deletedWorkspace.recipientIds,
+      ]);
+
       await Promise.all([
-        WorkspaceCache.invalidate(userId),
+        ...Array.from(cacheUserIds).map((id) =>
+          WorkspaceCache.invalidate(id)
+        ),
         WorkspaceCache.invalidateWorkspace(workspaceId),
       ]);
 
@@ -342,9 +371,12 @@ export class WorkspaceController {
           role: dto.role,
         });
 
-      await WorkspaceMemberCache.invalidateWorkspace(
-        workspaceId
-      );
+      await Promise.all([
+        WorkspaceMemberCache.invalidateWorkspace(
+          workspaceId
+        ),
+        ProjectCache.invalidateWorkspace(workspaceId),
+      ]);
 
       res.status(200).json({
         success: true,
@@ -466,6 +498,23 @@ export class WorkspaceController {
           )
       );
 
+      if (result.expired) {
+        next(
+          new AppError(
+            "Invitation has expired.",
+            400,
+            ErrorCode.INVITATION_EXPIRED
+          )
+        );
+        return;
+      }
+
+      await WorkspacePublisher.publishWorkspaceMemberJoined({
+        createdById: userId,
+        workspaceId: result.workspaceId,
+        joinedUserId: userId,
+      });
+
       // Join all of the user's active sockets to the workspace room.
       const sockets = await getIO()
         .in(`user:${userId}`)
@@ -523,6 +572,17 @@ export class WorkspaceController {
             userId
           )
       );
+
+      if (result.expired) {
+        next(
+          new AppError(
+            "Invitation has expired.",
+            400,
+            ErrorCode.INVITATION_EXPIRED
+          )
+        );
+        return;
+      }
 
       getIO()
         .to(`workspace:${result.workspaceId}`)
@@ -616,6 +676,12 @@ export class WorkspaceController {
         memberId,
       } = req.params;
 
+      const conversation =
+        await ConversationRepository.findByWorkspaceId(
+          workspaceId,
+          memberId
+        );
+
       await prisma.$transaction(
         async (tx) =>
           WorkspaceService.removeMember(
@@ -625,6 +691,12 @@ export class WorkspaceController {
             memberId
           )
       );
+
+      await WorkspacePublisher.publishWorkspaceMemberRemoved({
+        createdById: ownerId,
+        workspaceId,
+        removedUserId: memberId,
+      });
 
       // Emit BEFORE removing the member's sockets from the room.
       getIO()
@@ -643,9 +715,18 @@ export class WorkspaceController {
         socket.leave(`workspace:${workspaceId}`);
       }
 
-      await WorkspaceMemberCache.invalidateWorkspace(
-        workspaceId
+      await leaveConversationRooms(
+        memberId,
+        conversation?.id
       );
+
+      await Promise.all([
+        WorkspaceCache.invalidate(memberId),
+        WorkspaceMemberCache.invalidateWorkspace(
+          workspaceId
+        ),
+        ProjectCache.invalidateWorkspace(workspaceId),
+      ]);
 
       res.status(200).json({
         success: true,
@@ -669,6 +750,12 @@ export class WorkspaceController {
       const userId = req.user.id;
       const { workspaceId } = req.params;
 
+      const conversation =
+        await ConversationRepository.findByWorkspaceId(
+          workspaceId,
+          userId
+        );
+
       await prisma.$transaction(
         async (tx) =>
           WorkspaceService.leaveWorkspace(
@@ -677,6 +764,12 @@ export class WorkspaceController {
             userId
           )
       );
+
+      await WorkspacePublisher.publishWorkspaceMemberLeft({
+        createdById: userId,
+        workspaceId,
+        leftUserId: userId,
+      });
 
       // Notify remaining workspace members before the user leaves the room.
       getIO()
@@ -695,11 +788,17 @@ export class WorkspaceController {
         socket.leave(`workspace:${workspaceId}`);
       }
 
+      await leaveConversationRooms(
+        userId,
+        conversation?.id
+      );
+
       await Promise.all([
         WorkspaceCache.invalidate(userId),
         WorkspaceMemberCache.invalidateWorkspace(
           workspaceId
         ),
+        ProjectCache.invalidateWorkspace(workspaceId),
       ]);
 
       res.status(200).json({

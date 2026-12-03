@@ -10,4 +10,6 @@ export interface ForgotPasswordSession {
   nextRetryAt: string;
 
   expiresAt: string;
+
+  resetTokenHash?: string;
 }

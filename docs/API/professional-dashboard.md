@@ -1223,6 +1223,81 @@ None
 
 ---
 
+# GET /api/v1/dashboard/professional/pending-invitations
+
+## Purpose
+
+Returns agreement invitations awaiting a response from the authenticated professional.
+
+---
+
+## Authentication
+
+Access Token
+
+---
+
+## Request
+
+None
+
+---
+
+## Success
+
+**HTTP**
+
+```text
+200 OK
+```
+
+**Response**
+
+```json
+{
+    "success": true,
+    "data": {
+        "invitations": [
+            {
+                "id": "participant-id",
+                "title": "Portfolio Website",
+                "clientName": "Client Name",
+                "projectId": "project-id"
+            }
+        ]
+    }
+}
+```
+
+---
+
+## Business Rules
+
+- Only the authenticated user's agreement participations are returned.
+- Only `PROFESSIONAL` participations with `invitationStatus: PENDING` are included.
+- Results are ordered by invitation time, newest first, and capped at 100 items.
+- Accepting or declining an invitation follows the Agreement Module documentation.
+
+---
+
+## Database Changes
+
+None
+
+---
+
+## Redis
+
+No widget cache is used; invitations are read from PostgreSQL on each request.
+
+---
+
+## Socket Events
+
+None
+
+---
+
 # GET /api/v1/dashboard/professional/quick-actions
 
 ## Purpose
@@ -1327,6 +1402,7 @@ The Professional Dashboard maintains independent caches for every widget.
 | Overview | `dashboard:professional:overview:{userId}` |
 | Active Projects | `dashboard:professional:active-projects:{userId}` |
 | Quick Actions | `dashboard:professional:quick-actions:{userId}` |
+| Pending Invitations | Not cached |
 
 ---
 
@@ -1379,6 +1455,7 @@ Invitation-related invalidation follows the Agreement Module documentation.
 |---------|----------|
 | GET | `/api/v1/dashboard/professional/overview` |
 | GET | `/api/v1/dashboard/professional/active-projects` |
+| GET | `/api/v1/dashboard/professional/pending-invitations` |
 | GET | `/api/v1/dashboard/professional/quick-actions` |
 
 ####################################################################################################################

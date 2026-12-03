@@ -6,6 +6,8 @@ import {
   SubmissionStatus,
 } from "../../../generated/prisma/enums.js";
 import { ProjectRepository } from "../../project/repositories/project.repository.js";
+import { ProjectCache } from "../../project/cache/project.cache.js";
+import { ProjectPermissionService } from "../../project/services/project-permission.service.js";
 
 import {
   ProjectStatus,
@@ -13,6 +15,8 @@ import {
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 import { SubmissionReviewSocket } from "../../../core/socket/submission-review.socket.js";
+import { ExecutionPublisher } from "../../event/publishers/execution.publisher.js";
+import { ProjectPublisher } from "../../event/publishers/project.publisher.js";
 import type {
   ApproveSubmissionDto,
   RequestRevisionDto,
@@ -30,6 +34,16 @@ import { ExecutionPermissionService } from "./execution-permission.service.js";
 import { SubmissionCache } from "../cache/submission.cache.js";
 import { SubmissionReviewCache } from "../cache/submission-review.cache.js";
 import { MilestoneCache } from "../cache/milestone.cache.js";
+import { invalidateAfterCommit } from "../../../core/cache/invalidate-after-commit.js";
+import {
+  buildCompletedMilestoneUpdate,
+  buildStartedMilestoneUpdate,
+} from "../utils/milestone-progression.js";
+import {
+  buildRevisionLimitRejectionUpdates,
+  buildRevisionRequestUpdates,
+  nextRevisionNumber,
+} from "../utils/submission-workflow.js";
 
 export class SubmissionReviewService {
       // ==================================================
@@ -57,6 +71,19 @@ export class SubmissionReviewService {
     submission.milestone.projectId,
     userId
   );
+
+  // Approval and revision are Project Client-only operations. Workspace
+  // roles and assigned professionals must not be able to review their own
+  // submitted work.
+  if (
+    submission.milestone.project.createdById !== userId
+  ) {
+    throw new AppError(
+      "Only the project client can review this submission.",
+      403,
+      ErrorCode.INSUFFICIENT_PERMISSIONS
+    );
+  }
 
   SubmissionReviewValidator.ensureReviewable(
     submission.reviewedAt
@@ -109,8 +136,16 @@ export class SubmissionReviewService {
   const result =
     await prisma.$transaction(
       async (tx) => {
+        // No-op status claim: terminal projects cannot be reviewed or mutated.
+        await ProjectRepository.updateStatus(
+          tx,
+          submission.milestone.projectId,
+          ProjectStatus.ACTIVE,
+          [ProjectStatus.ACTIVE]
+        );
+
         const reviewedSubmission =
-          await SubmissionRepository.updateStatus(
+          await SubmissionRepository.updatePendingStatus(
             tx,
             submissionId,
             {
@@ -120,30 +155,18 @@ export class SubmissionReviewService {
               reviewedAt:
                 new Date(),
 
-              reviewedBy: {
-                connect: {
-                  id: userId,
-                },
-              },
+              reviewedById: userId,
             }
           );
 
         await ExecutionRepository.updateMilestone(
           tx,
           submission.milestone.id,
-          {
-            status:
-              MilestoneStatus.COMPLETED,
-
-            completedAt:
-              new Date(),
-
-            updatedBy: {
-              connect: {
-                id: userId,
-              },
-            },
-          }
+          buildCompletedMilestoneUpdate(
+            userId,
+            new Date()
+          ),
+          [MilestoneStatus.SUBMITTED]
         );
 
         const hasIncompleteMilestones =
@@ -152,11 +175,15 @@ export class SubmissionReviewService {
     submission.milestone.projectId
   );
 
-if (!hasIncompleteMilestones) {
+const projectCompleted =
+  !hasIncompleteMilestones;
+
+if (projectCompleted) {
   await ProjectRepository.updateStatus(
     tx,
     submission.milestone.projectId,
-    ProjectStatus.COMPLETED
+    ProjectStatus.COMPLETED,
+    [ProjectStatus.ACTIVE]
   );
 }
 
@@ -179,19 +206,11 @@ if (
     await ExecutionRepository.updateMilestone(
       tx,
       nextMilestone.id,
-      {
-        status:
-          MilestoneStatus.IN_PROGRESS,
-
-        startedAt:
-          new Date(),
-
-        updatedBy: {
-          connect: {
-            id: userId,
-          },
-        },
-      }
+      buildStartedMilestoneUpdate(
+        userId,
+        new Date()
+      ),
+      [MilestoneStatus.NOT_STARTED]
     );
 }
 
@@ -227,6 +246,40 @@ if (
           }
         );
 
+        if (startedMilestone) {
+          await ExecutionAuditRepository.create(
+            tx,
+            {
+              project: {
+                connect: {
+                  id: submission.milestone.projectId,
+                },
+              },
+
+              actor: {
+                connect: {
+                  id: userId,
+                },
+              },
+
+              milestone: {
+                connect: {
+                  id: startedMilestone.id,
+                },
+              },
+
+              action:
+                ExecutionAuditAction.MILESTONE_STARTED,
+
+              metadata: {
+                submissionId,
+                previousMilestoneId:
+                  submission.milestone.id,
+              },
+            }
+          );
+        }
+
         const hydratedSubmission =
   await SubmissionRepository.findById(
     reviewedSubmission.id
@@ -249,29 +302,39 @@ return {
 
   startedMilestone,
 
+  projectCompleted,
+
 };
       }
     );
 
-  await Promise.all([
-  SubmissionCache.invalidate(
-    submission.id,
-    submission.milestone.id
-  ),
-
-  SubmissionReviewCache.invalidate(
-    submission.id,
-    submission.milestone.project.workspaceId
-  ),
-
-  MilestoneCache.invalidateMilestone(
-    submission.milestone.id
-  ),
-
-  MilestoneCache.invalidateExecutionPlan(
-    submission.milestone.projectId
-  ),
-]);
+  await invalidateAfterCommit(
+    "submission-review.invalidate",
+    [
+      () =>
+        SubmissionCache.invalidate(
+          submission.id,
+          submission.milestone.id
+        ),
+      () =>
+        SubmissionReviewCache.invalidate(
+          submission.id,
+          submission.milestone.project.workspaceId
+        ),
+      () =>
+        MilestoneCache.invalidateMilestone(
+          submission.milestone.id
+        ),
+      () =>
+        MilestoneCache.invalidateExecutionPlan(
+          submission.milestone.projectId
+        ),
+      () =>
+        ProjectCache.syncProject(
+          submission.milestone.projectId
+        ),
+    ]
+  );
 
   SubmissionReviewSocket.emitSubmissionApproved(
   submission.milestone.project.workspaceId,
@@ -283,6 +346,31 @@ SubmissionReviewSocket.emitPendingReviewUpdated(
   submission.milestone.project.workspaceId
 );
 
+  await ExecutionPublisher.publishMilestoneCompleted({
+    createdById: userId,
+    projectId: result.completedMilestone.projectId,
+    milestoneId: result.completedMilestone.id,
+    agreementParticipantId:
+      result.completedMilestone.agreementParticipantId,
+  });
+
+  if (result.startedMilestone) {
+    await ExecutionPublisher.publishMilestoneStarted({
+      createdById: userId,
+      projectId: result.startedMilestone.projectId,
+      milestoneId: result.startedMilestone.id,
+      agreementParticipantId:
+        result.startedMilestone.agreementParticipantId,
+    });
+  }
+
+  if (result.projectCompleted) {
+    await ProjectPublisher.publishProjectCompleted({
+      createdById: userId,
+      projectId: submission.milestone.projectId,
+    });
+  }
+
   return result;
 }
 
@@ -291,189 +379,305 @@ SubmissionReviewSocket.emitPendingReviewUpdated(
   // ==================================================
 
   static async requestRevision(
-  submissionId: string,
-  userId: string,
-  dto: RequestRevisionDto
-) {
-  const submission =
-    await this.getReviewableSubmission(
-      submissionId,
-      userId
+    submissionId: string,
+    userId: string,
+    dto: RequestRevisionDto
+  ) {
+    const submission =
+      await this.getReviewableSubmission(
+        submissionId,
+        userId
+      );
+
+    SubmissionReviewValidator.validateRevision(
+      dto
     );
 
-  SubmissionReviewValidator.validateRevision(
-    dto
-  );
-
-  SubmissionReviewValidator.ensureRevisionLimit(
-    submission.milestone.revisionCount,
-    submission.milestone.revisionLimit
-  );
-
-  const revision = await prisma.$transaction(
-    async (tx) => {
-      const latestRevision =
-        await RevisionRequestRepository.findLatest(
-          submission.milestone.id
+    const outcome = await prisma.$transaction(
+      async (tx) => {
+        // No-op status claim: terminal projects cannot request revisions.
+        await ProjectRepository.updateStatus(
+          tx,
+          submission.milestone.projectId,
+          ProjectStatus.ACTIVE,
+          [ProjectStatus.ACTIVE]
         );
 
-      const revisionNumber =
-        (latestRevision?.revisionNumber ?? 0) +
-        1;
+        const revisionLimitReached =
+          submission.milestone.revisionCount >=
+          submission.milestone.revisionLimit;
 
-      await RevisionRequestRepository.create(
-        tx,
-        {
-          submission: {
-            connect: {
-              id: submission.id,
-            },
-          },
+        if (revisionLimitReached) {
+          const rejection =
+            buildRevisionLimitRejectionUpdates(
+              new Date(),
+              userId
+            );
 
-          milestone: {
-            connect: {
-              id:
-                submission.milestone.id,
-            },
-          },
+          await SubmissionRepository.updatePendingStatus(
+            tx,
+            submission.id,
+            rejection.submission
+          );
 
-          requestedBy: {
-            connect: {
-              id: userId,
-            },
-          },
+          await ExecutionRepository.updateMilestone(
+            tx,
+            submission.milestone.id,
+            rejection.milestone,
+            [MilestoneStatus.SUBMITTED]
+          );
 
-          content:
-            dto.content.trim(),
+          await ExecutionAuditRepository.create(
+            tx,
+            {
+              project: {
+                connect: {
+                  id:
+                    submission.milestone.projectId,
+                },
+              },
+              actor: {
+                connect: {
+                  id: userId,
+                },
+              },
+              milestone: {
+                connect: {
+                  id:
+                    submission.milestone.id,
+                },
+              },
+              action:
+                ExecutionAuditAction.REVISION_LIMIT_REACHED,
+              metadata: {
+                submissionId:
+                  submission.id,
+                revisionCount:
+                  submission.milestone.revisionCount,
+                revisionLimit:
+                  submission.milestone.revisionLimit,
+              },
+            }
+          );
 
-          revisionNumber,
+          await ExecutionAuditRepository.create(
+            tx,
+            {
+              project: {
+                connect: {
+                  id:
+                    submission.milestone.projectId,
+                },
+              },
+              actor: {
+                connect: {
+                  id: userId,
+                },
+              },
+              milestone: {
+                connect: {
+                  id:
+                    submission.milestone.id,
+                },
+              },
+              action:
+                ExecutionAuditAction.MILESTONE_REJECTED,
+              metadata: {
+                submissionId:
+                  submission.id,
+                reason:
+                  "Revision limit reached before a further revision could be requested.",
+              },
+            }
+          );
+
+          return {
+            limitReached: true,
+            revision: null,
+          };
         }
-      );
 
-      await SubmissionRepository.updateStatus(
-        tx,
-        submission.id,
-        {
-          status:
-            SubmissionStatus.REVISION_REQUESTED,
+        const latestRevision =
+          await RevisionRequestRepository.findLatest(
+            submission.milestone.id
+          );
 
-          reviewedAt:
-            new Date(),
+        const revisionNumber =
+          nextRevisionNumber(
+            latestRevision?.revisionNumber
+          );
 
-          reviewedBy: {
-            connect: {
-              id: userId,
+        await RevisionRequestRepository.create(
+          tx,
+          {
+            submission: {
+              connect: {
+                id: submission.id,
+              },
             },
-          },
-        }
-      );
 
-      await ExecutionRepository.updateMilestone(
-        tx,
-        submission.milestone.id,
-        {
-          revisionCount: {
-            increment: 1,
-          },
-
-          status:
-            MilestoneStatus.IN_PROGRESS,
-
-          updatedBy: {
-            connect: {
-              id: userId,
+            milestone: {
+              connect: {
+                id:
+                  submission.milestone.id,
+              },
             },
-          },
-        }
-      );
 
-      await ExecutionAuditRepository.create(
-        tx,
-        {
-          project: {
-            connect: {
-              id:
-                submission.milestone.projectId,
+            requestedBy: {
+              connect: {
+                id: userId,
+              },
             },
-          },
 
-          actor: {
-            connect: {
-              id: userId,
-            },
-          },
-
-          milestone: {
-            connect: {
-              id:
-                submission.milestone.id,
-            },
-          },
-
-          action:
-            ExecutionAuditAction.REVISION_REQUESTED,
-
-          metadata: {
-            submissionId:
-              submission.id,
+            content:
+              dto.content.trim(),
 
             revisionNumber,
-          },
+          }
+        );
+
+        const updates =
+          buildRevisionRequestUpdates(
+            new Date(),
+            userId
+          );
+
+        await SubmissionRepository.updatePendingStatus(
+          tx,
+          submission.id,
+          updates.submission
+        );
+
+        await ExecutionRepository.updateMilestone(
+          tx,
+          submission.milestone.id,
+          updates.milestone,
+          [MilestoneStatus.SUBMITTED]
+        );
+
+        await ExecutionAuditRepository.create(
+          tx,
+          {
+            project: {
+              connect: {
+                id:
+                  submission.milestone.projectId,
+              },
+            },
+
+            actor: {
+              connect: {
+                id: userId,
+              },
+            },
+
+            milestone: {
+              connect: {
+                id:
+                  submission.milestone.id,
+              },
+            },
+
+            action:
+              ExecutionAuditAction.REVISION_REQUESTED,
+
+            metadata: {
+              submissionId:
+                submission.id,
+
+              revisionNumber,
+            },
+          }
+        );
+
+        const createdRevision =
+          await RevisionRequestRepository.findBySubmission(
+            tx,
+            submission.id
+          );
+
+        if (!createdRevision) {
+          throw new AppError(
+            "Revision request could not be retrieved.",
+            500,
+            ErrorCode.INTERNAL_SERVER_ERROR
+          );
+        }
+
+        return {
+          limitReached: false,
+          revision: createdRevision,
+        };
+      }
+    );
+
+    await invalidateAfterCommit(
+      "submission-review.invalidate",
+      [
+        () =>
+          SubmissionCache.invalidate(
+            submission.id,
+            submission.milestone.id
+          ),
+        () =>
+          SubmissionReviewCache.invalidate(
+            submission.id,
+            submission.milestone.project.workspaceId
+          ),
+        () =>
+          MilestoneCache.invalidateMilestone(
+            submission.milestone.id
+          ),
+        () =>
+          MilestoneCache.invalidateExecutionPlan(
+            submission.milestone.projectId
+          ),
+        () =>
+          ProjectCache.syncProject(
+            submission.milestone.projectId
+          ),
+      ]
+    );
+
+    SubmissionReviewSocket.emitPendingReviewUpdated(
+      submission.milestone.project.workspaceId
+    );
+
+    if (outcome.limitReached || !outcome.revision) {
+      // The controller cannot publish after this 409, so the rejection
+      // notification must be queued here after the transaction committed.
+      await ExecutionPublisher.publishMilestoneRejected(
+        {
+          createdById: userId,
+          projectId: submission.milestone.projectId,
+          milestoneId: submission.milestone.id,
+          agreementParticipantId:
+            submission.milestone.agreementParticipantId,
+        },
+        {
+          jobId: `evt_milestone_rejected_${submission.id}`,
         }
       );
 
-      const createdRevision =
-  await RevisionRequestRepository.findBySubmission(
-    tx,
-    submission.id
-  );
-
-      if (!createdRevision) {
-        throw new AppError(
-          "Revision request could not be retrieved.",
-          500,
-          ErrorCode.REVISION_ALREADY_REQUESTED
-        );
-      }
-
-      return createdRevision;
+      throw new AppError(
+        "Revision limit has been reached. The submission was rejected and negotiation is now available.",
+        409,
+        ErrorCode.REVISION_LIMIT_REACHED
+      );
     }
-  );
 
-  await Promise.all([
-  SubmissionCache.invalidate(
-    submission.id,
-    submission.milestone.id
-  ),
+    const revision = outcome.revision;
 
-  SubmissionReviewCache.invalidate(
-    submission.id,
-    submission.milestone.project.workspaceId
-  ),
+    SubmissionReviewSocket.emitRevisionRequested(
+      submission.milestone.project.workspaceId,
+      submission.id,
+      submission.milestone.id
+    );
 
-  MilestoneCache.invalidateMilestone(
-    submission.milestone.id
-  ),
-
-  MilestoneCache.invalidateExecutionPlan(
-    submission.milestone.projectId
-  ),
-]);
-
-  SubmissionReviewSocket.emitRevisionRequested(
-    submission.milestone.project.workspaceId,
-    submission.id,
-    submission.milestone.id
-  );
-
-  SubmissionReviewSocket.emitPendingReviewUpdated(
-    submission.milestone.project.workspaceId
-  );
-
-  return revision;
+    return revision;
 }
 
-    // ==================================================
+  // ==================================================
   // Pending Reviews
   // ==================================================
 
@@ -481,31 +685,18 @@ SubmissionReviewSocket.emitPendingReviewUpdated(
   workspaceId: string,
   userId: string
 ) {
-  const cached =
-    await SubmissionReviewCache.getPendingReviews<
-      Awaited<
-        ReturnType<
-          typeof SubmissionRepository.findWorkspacePendingReviews
-        >
-      >
-    >(workspaceId);
-
-  if (cached) {
-    return cached;
-  }
-
-  const reviews =
-    await SubmissionRepository.findWorkspacePendingReviews(
-      workspaceId,
-      userId
-    );
-
-  await SubmissionReviewCache.setPendingReviews(
+  // Authorization must run before any cache or repository read. Pending
+  // reviews contain attachment URLs and are client-scoped, so a workspace-wide
+  // cache key would leak one client's submissions to every workspace member.
+  await ProjectPermissionService.ensureWorkspaceMember(
     workspaceId,
-    reviews
+    userId
   );
 
-  return reviews;
+  return SubmissionRepository.findWorkspacePendingReviews(
+    workspaceId,
+    userId
+  );
 }
 
 // ==================================================
@@ -532,11 +723,19 @@ static async autoApprove(
     return;
   }
 
-  const reviewedSubmission =
+  const result =
     await prisma.$transaction(
       async (tx) => {
+        // No-op status claim: terminal projects cannot be auto-approved.
+        await ProjectRepository.updateStatus(
+          tx,
+          submission.milestone.projectId,
+          ProjectStatus.ACTIVE,
+          [ProjectStatus.ACTIVE]
+        );
+
         const reviewedSubmission =
-          await SubmissionRepository.updateStatus(
+          await SubmissionRepository.updatePendingStatus(
             tx,
             submission.id,
             {
@@ -551,13 +750,11 @@ static async autoApprove(
         await ExecutionRepository.updateMilestone(
           tx,
           submission.milestone.id,
-          {
-            status:
-              MilestoneStatus.COMPLETED,
-
-            completedAt:
-              new Date(),
-          }
+          buildCompletedMilestoneUpdate(
+            submission.submittedBy.id,
+            new Date()
+          ),
+          [MilestoneStatus.SUBMITTED]
         );
 
         const hasIncompleteMilestones =
@@ -566,13 +763,19 @@ static async autoApprove(
     submission.milestone.projectId
   );
 
-if (!hasIncompleteMilestones) {
+const projectCompleted =
+  !hasIncompleteMilestones;
+
+if (projectCompleted) {
   await ProjectRepository.updateStatus(
     tx,
     submission.milestone.projectId,
-    ProjectStatus.COMPLETED
+    ProjectStatus.COMPLETED,
+    [ProjectStatus.ACTIVE]
   );
 }
+
+        let startedMilestone = null;
 
         const nextMilestone =
           await ExecutionRepository.findNextMilestone(
@@ -588,17 +791,16 @@ if (!hasIncompleteMilestones) {
           nextMilestone.status ===
             MilestoneStatus.NOT_STARTED
         ) {
-          await ExecutionRepository.updateMilestone(
-            tx,
-            nextMilestone.id,
-            {
-              status:
-                MilestoneStatus.IN_PROGRESS,
-
-              startedAt:
-                new Date(),
-            }
-          );
+          startedMilestone =
+            await ExecutionRepository.updateMilestone(
+              tx,
+              nextMilestone.id,
+              buildStartedMilestoneUpdate(
+                submission.submittedBy.id,
+                new Date()
+              ),
+              [MilestoneStatus.NOT_STARTED]
+            );
         }
 
         await ExecutionAuditRepository.create(
@@ -608,6 +810,12 @@ if (!hasIncompleteMilestones) {
               connect: {
                 id:
                   submission.milestone.projectId,
+              },
+            },
+
+            actor: {
+              connect: {
+                id: submission.submittedBy.id,
               },
             },
 
@@ -630,6 +838,41 @@ if (!hasIncompleteMilestones) {
           }
         );
 
+        if (startedMilestone) {
+          await ExecutionAuditRepository.create(
+            tx,
+            {
+              project: {
+                connect: {
+                  id: submission.milestone.projectId,
+                },
+              },
+
+              actor: {
+                connect: {
+                  id: submission.submittedBy.id,
+                },
+              },
+
+              milestone: {
+                connect: {
+                  id: startedMilestone.id,
+                },
+              },
+
+              action:
+                ExecutionAuditAction.MILESTONE_STARTED,
+
+              metadata: {
+                submissionId: submission.id,
+                previousMilestoneId:
+                  submission.milestone.id,
+                autoApproved: true,
+              },
+            }
+          );
+        }
+
         const hydratedSubmission =
           await SubmissionRepository.findById(
             reviewedSubmission.id
@@ -643,29 +886,46 @@ if (!hasIncompleteMilestones) {
           );
         }
 
-        return hydratedSubmission;
+        return {
+          submission: hydratedSubmission,
+
+          completedMilestone:
+            submission.milestone,
+
+          startedMilestone,
+
+          projectCompleted,
+        };
       }
     );
 
-  await Promise.all([
-  SubmissionCache.invalidate(
-    submission.id,
-    submission.milestone.id
-  ),
-
-  SubmissionReviewCache.invalidate(
-    submission.id,
-    submission.milestone.project.workspaceId
-  ),
-
-  MilestoneCache.invalidateMilestone(
-    submission.milestone.id
-  ),
-
-  MilestoneCache.invalidateExecutionPlan(
-    submission.milestone.projectId
-  ),
-]);
+  await invalidateAfterCommit(
+    "submission-review.invalidate",
+    [
+      () =>
+        SubmissionCache.invalidate(
+          submission.id,
+          submission.milestone.id
+        ),
+      () =>
+        SubmissionReviewCache.invalidate(
+          submission.id,
+          submission.milestone.project.workspaceId
+        ),
+      () =>
+        MilestoneCache.invalidateMilestone(
+          submission.milestone.id
+        ),
+      () =>
+        MilestoneCache.invalidateExecutionPlan(
+          submission.milestone.projectId
+        ),
+      () =>
+        ProjectCache.syncProject(
+          submission.milestone.projectId
+        ),
+    ]
+  );
 
   SubmissionReviewSocket.emitSubmissionApproved(
     submission.milestone.project.workspaceId,
@@ -677,6 +937,48 @@ if (!hasIncompleteMilestones) {
     submission.milestone.project.workspaceId
   );
 
-  return reviewedSubmission;
+  await ExecutionPublisher.publishMilestoneCompleted({
+    createdById:
+      submission.milestone.project.createdById,
+
+    projectId:
+      result.completedMilestone.projectId,
+
+    milestoneId:
+      result.completedMilestone.id,
+
+    agreementParticipantId:
+      result.completedMilestone
+        .agreementParticipantId,
+  });
+
+  if (result.startedMilestone) {
+    await ExecutionPublisher.publishMilestoneStarted({
+      createdById:
+        submission.milestone.project.createdById,
+
+      projectId:
+        result.startedMilestone.projectId,
+
+      milestoneId:
+        result.startedMilestone.id,
+
+      agreementParticipantId:
+        result.startedMilestone
+          .agreementParticipantId,
+    });
+  }
+
+  if (result.projectCompleted) {
+    await ProjectPublisher.publishProjectCompleted({
+      createdById:
+        submission.milestone.project.createdById,
+
+      projectId:
+        submission.milestone.projectId,
+    });
+  }
+
+  return result.submission;
 }
 }

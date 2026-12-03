@@ -1,4 +1,7 @@
 import { prisma } from "../../../core/database/prisma.js";
+import { AppError } from "../../../core/errors/AppError.js";
+import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
+import { buildPendingReviewsWhere } from "./pending-review-filter.js";
 
 import type {
   Prisma,
@@ -66,9 +69,10 @@ export class SubmissionRepository {
   // ==================================================
 
   static findLatestSubmission(
-    milestoneId: string
+    milestoneId: string,
+    tx: Prisma.TransactionClient = prisma
   ) {
-    return prisma.milestoneSubmission.findFirst({
+    return tx.milestoneSubmission.findFirst({
       where: {
         milestoneId,
         deletedAt: null,
@@ -167,17 +171,34 @@ export class SubmissionRepository {
   // Update Status
   // ==================================================
 
-  static updateStatus(
+  static async updatePendingStatus(
     tx: Prisma.TransactionClient,
     submissionId: string,
-    data: Prisma.MilestoneSubmissionUpdateInput
-  ) {
-    return tx.milestoneSubmission.update({
+    data: Prisma.MilestoneSubmissionUncheckedUpdateInput
+  ): Promise<MilestoneSubmission> {
+    const result =
+      await tx.milestoneSubmission.updateMany({
+        where: {
+          id: submissionId,
+          status: "SUBMITTED",
+          reviewedAt: null,
+          deletedAt: null,
+        },
+        data,
+      });
+
+    if (result.count !== 1) {
+      throw new AppError(
+        "Submission cannot be reviewed.",
+        409,
+        ErrorCode.CONFLICT
+      );
+    }
+
+    return tx.milestoneSubmission.findUniqueOrThrow({
       where: {
         id: submissionId,
       },
-
-      data,
     });
   }
 
@@ -253,22 +274,10 @@ static findWorkspacePendingReviews(
   userId: string
 ) {
   return prisma.milestoneSubmission.findMany({
-    where: {
-      deletedAt: null,
-
-      status: {
-        in: [
-          "SUBMITTED",
-          "UNDER_REVIEW",
-        ],
-      },
-
-      milestone: {
-        project: {
-          workspaceId,
-        },
-      },
-    },
+    where: buildPendingReviewsWhere(
+      workspaceId,
+      userId
+    ),
 
     include: {
       milestone: true,

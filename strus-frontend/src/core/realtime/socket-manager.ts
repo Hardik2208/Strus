@@ -68,7 +68,10 @@ class SocketManager {
         const payload = args[0] ?? {};
 
         const event: RealtimeEvent = {
-          id: payload?.eventId || crypto.randomUUID(),
+          id:
+            payload?.eventId ||
+            payload?.event?.id ||
+            crypto.randomUUID(),
           type: eventName,
           data: payload,
           timestamp: new Date().toISOString(),
@@ -124,8 +127,10 @@ class SocketManager {
   public onStatusChange(
     listener: (status: SocketStatus) => void
   ): () => void {
+    // Listeners observe subsequent transitions only. Queries already fetch on
+    // mount; calling listeners with the current status here duplicated every
+    // reconnect reconciliation when several hooks mounted together.
     this.statusListeners.add(listener);
-    listener(this.status);
 
     return () => {
       this.statusListeners.delete(listener);

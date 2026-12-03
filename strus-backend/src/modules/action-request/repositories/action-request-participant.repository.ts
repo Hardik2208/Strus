@@ -2,7 +2,6 @@ import { prisma } from "../../../core/database/prisma.js";
 
 import type {
   Prisma,
-  ActionRequestParticipant,
 } from "../../../generated/prisma/client.js";
 
 import {
@@ -134,16 +133,19 @@ export class ActionRequestParticipantRepository {
   // Update
   // ==================================================
 
-  static async update(
+  static async updatePending(
     tx: Prisma.TransactionClient,
     participantId: string,
     data: Prisma.ActionRequestParticipantUpdateInput
-  ): Promise<ActionRequestParticipant> {
+  ): Promise<Prisma.BatchPayload> {
 
-    return tx.actionRequestParticipant.update({
+    return tx.actionRequestParticipant.updateMany({
 
       where: {
         id: participantId,
+
+        status:
+          ActionParticipantStatus.PENDING,
       },
 
       data,

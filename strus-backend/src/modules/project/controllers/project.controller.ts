@@ -8,14 +8,15 @@ import type { UpdateProjectStatusDto } from "../dtos/update-project-status.dto.j
 import type { UpdateProjectDto } from "../dtos/update-project.dto.js";
 import type { CreateProjectDto } from "../dtos/create-project.dto.js";
 import { ProjectService } from "../services/project.service.js";
+import { ProjectPermissionService } from "../services/project-permission.service.js";
 import { ProjectMapper } from "../mappers/project.mapper.js";
 import { ProjectCache } from "../cache/project.cache.js";
 import type { TransferProjectDto } from "../dtos/transfer-project.dto.js";
 import { transferProjectSchema } from "../dtos/transfer-project.dto.js";
 import { getIO } from "../../../core/socket/socket.js";
-import { SocketEvents } from "../../../core/socket/socket-events.js";
 import { ProjectStatus } from "../../../generated/prisma/enums.js";
 import { ProjectPublisher } from "../../event/publishers/project.publisher.js";
+import { ProjectConversationService } from "../../communication/services/project-conversation.service.js";
 
 export class ProjectController {
   // ==================================================
@@ -50,6 +51,10 @@ export class ProjectController {
             )
         );
 
+      await ProjectConversationService.invalidateConversationCache(
+        project.id
+      );
+
       await ProjectPublisher.publishProjectCreated({
 
   createdById: userId,
@@ -66,6 +71,8 @@ export class ProjectController {
   ProjectCache.invalidateRelatedDashboards(
     project.id
   ),
+
+  ProjectAuditCache.invalidate(project.id),
 ]);
 
 const sockets =
@@ -114,10 +121,22 @@ static async getAll(
 
     const cacheKey = JSON.stringify(query);
 
+    // Authorization must run before the cache hit. The workspace
+    // project list is role/user-filtered, so the caller identity is
+    // also part of the cache key.
+    const membership =
+      await ProjectPermissionService.ensureWorkspaceMember(
+        workspaceId,
+        userId
+      );
+
+    const roleScopedCacheKey = `${membership.role}:${cacheKey}`;
+
     const cached =
       await ProjectCache.getWorkspaceProjects(
         workspaceId,
-        cacheKey
+        userId,
+        roleScopedCacheKey
       );
 
     if (cached) {
@@ -164,7 +183,8 @@ static async getAll(
 
     await ProjectCache.setWorkspaceProjects(
       workspaceId,
-      cacheKey,
+      userId,
+      roleScopedCacheKey,
       response
     );
 
@@ -188,6 +208,12 @@ static async getById(
     const userId = req.user.id;
 
     const { projectId } = req.params;
+
+    // Authorization must run before returning cached project data.
+    await ProjectPermissionService.ensureProjectAccess(
+      projectId,
+      userId
+    );
 
     const cached =
       await ProjectCache.get(projectId);
@@ -343,6 +369,10 @@ static async delete(
       ProjectCache.invalidateRelatedDashboards(
         deletedProject.projectId
       ),
+
+      ProjectAuditCache.invalidate(
+        deletedProject.projectId
+      ),
     ]);
 
     res.status(200).json({
@@ -385,6 +415,10 @@ static async updateStatus(
             dto.status
           )
       );
+
+    await ProjectConversationService.invalidateConversationCache(
+      projectId
+    );
 
     // ==========================================
     // Publish Notifications

@@ -10,6 +10,8 @@ import {
 import { ConversationParticipantRepository } from "../repositories/conversation-participant.repository.js";
 import { ConversationRepository } from "../repositories/conversation.repository.js";
 import { AgreementParticipantRepository } from "../../agreement/repositories/agreement-participant.repository.js";
+import { CommunicationCache } from "../cache/conversation.cache.js";
+import { invalidateAfterCommit } from "../../../core/cache/invalidate-after-commit.js";
 
 export class ProjectConversationService {
   /**
@@ -228,6 +230,26 @@ if (
       tx,
       conversation.id,
       usersToRemove
+    );
+  }
+
+  /**
+   * Call only after the caller's project transaction commits. `complete()`
+   * and the terminal branch of `ensureInitialized()` can move the
+   * conversation to READ_ONLY; cached metadata otherwise keeps reporting
+   * ACTIVE. Redis failures stay best-effort and never gate permissions.
+   */
+  static async invalidateConversationCache(
+    projectId: string
+  ): Promise<void> {
+    await invalidateAfterCommit(
+      "project.conversation.invalidate",
+      [
+        () =>
+          CommunicationCache.invalidateProjectConversation(
+            projectId
+          ),
+      ]
     );
   }
 }

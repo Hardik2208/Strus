@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_strus_backend_scripts_db_take_platform_admin_ownership_sql", "label": "take-platform-admin-ownership.sql", "file_type": "code", "source_file": "strus-backend/scripts/db/take-platform-admin-ownership.sql", "source_location": null}], "edges": []}

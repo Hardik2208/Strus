@@ -1,3 +1,11 @@
+export interface ConversationParticipantPreview {
+  id: string;
+  username?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  avatarUrl?: string | null;
+}
+
 export interface Conversation {
   id: string;
   type: 'WORKSPACE' | 'PROJECT';
@@ -5,15 +13,42 @@ export interface Conversation {
   latestSequence: number;
   lastReadSequence: number;
   unreadCount: number;
+  lastActivityAt?: string | null;
+  lastMessage?: {
+    id: string;
+    sequence: number;
+    content: string;
+    createdAt: string;
+    sender?: {
+      id: string;
+      profile?: {
+        firstName?: string | null;
+        lastName?: string | null;
+        avatarUrl?: string | null;
+      } | null;
+    };
+  } | null;
 }
 
 export interface MessageAttachment {
   id: string;
-  url: string;
   fileName?: string;
   originalFileName?: string;
   mimeType: string;
   fileSize?: number;
+  extension?: string;
+  attachmentType?: string;
+  /** Legacy public URL. New attachments are delivered through a signed URL endpoint. */
+  url?: string | null;
+}
+
+export interface ReplyPreview {
+  id: string;
+  sequence: number;
+  type?: string;
+  content: string | null;
+  sender: ConversationParticipantPreview;
+  createdAt: string;
 }
 
 export interface Message {
@@ -25,11 +60,26 @@ export interface Message {
   content: string | null;
   createdAt: string;
   updatedAt: string;
-  sender: { id: string; username?: string; firstName?: string; lastName?: string; avatarUrl?: string | null };
+  sender: ConversationParticipantPreview;
+  replyTo: ReplyPreview | null;
   attachments: MessageAttachment[];
 }
 
 export interface MessagePage {
   messages: Message[];
-  pagination: { nextCursor: string | null; hasMore: boolean };
+  pagination: { nextCursor: number | null; hasMore: boolean };
+}
+
+export interface ReadReceipt {
+  id: string;
+  username: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  avatarUrl: string | null;
+  readAt: string | null;
+}
+
+export interface AttachmentAccessUrl {
+  url: string;
+  expiresIn: number;
 }

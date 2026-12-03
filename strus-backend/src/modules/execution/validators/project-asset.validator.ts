@@ -1,8 +1,10 @@
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
+import {
+  validateAssetAppendFiles,
+} from "../utils/asset-workflow.js";
 
 export class ProjectAssetValidator {
-  private static readonly MAX_FILES = 20;
   private static readonly UUID_REGEX =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -25,37 +27,40 @@ export class ProjectAssetValidator {
   // ==================================================
 
   static validateFiles(files: Express.Multer.File[]): void {
-    const uploadedFiles = files ?? [];
+    const result = validateAssetAppendFiles(
+      [],
+      files ?? []
+    );
 
-    if (uploadedFiles.length === 0) {
-      throw new AppError(
-        "At least one file is required.",
-        400,
-        ErrorCode.INVALID_PROJECT_ASSET
-      );
-    }
+    if (result.allowed) return;
 
-    if (uploadedFiles.length > ProjectAssetValidator.MAX_FILES) {
-      throw new AppError(
-        `Maximum ${ProjectAssetValidator.MAX_FILES} files are allowed.`,
-        400,
-        ErrorCode.INVALID_PROJECT_ASSET
-      );
-    }
+    throw new AppError(
+      result.message,
+      400,
+      result.code === "DUPLICATE"
+        ? ErrorCode.DUPLICATE_PROJECT_ASSET_FILE
+        : ErrorCode.INVALID_PROJECT_ASSET
+    );
+  }
 
-    const duplicateNames = new Set<string>();
+  static validateExistingAndIncomingFiles(
+    existingFiles: Array<{ originalName: string }>,
+    files: Express.Multer.File[]
+  ): void {
+    const result = validateAssetAppendFiles(
+      existingFiles.map((file) => file.originalName),
+      files ?? []
+    );
 
-    for (const file of uploadedFiles) {
-      if (duplicateNames.has(file.originalname)) {
-        throw new AppError(
-          "Duplicate files are not allowed.",
-          400,
-          ErrorCode.DUPLICATE_PROJECT_ASSET_FILE
-        );
-      }
+    if (result.allowed) return;
 
-      duplicateNames.add(file.originalname);
-    }
+    throw new AppError(
+      result.message,
+      400,
+      result.code === "DUPLICATE"
+        ? ErrorCode.DUPLICATE_PROJECT_ASSET_FILE
+        : ErrorCode.INVALID_PROJECT_ASSET
+    );
   }
 
   // ==================================================

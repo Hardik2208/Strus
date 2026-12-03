@@ -1,33 +1,80 @@
-import type { AppEvent } from '../types/event.types';
+import type { AppEvent, DashboardPerspective } from '../types/event.types';
 
-/**
- * Resolves an event's resourceType and resourceId into an application route.
- * Returns null if the event is informational only.
- */
-export function getEventDestination(event: AppEvent): string | null {
-  if (!event.resourceType || !event.resourceId) {
-    return null;
+type ProjectTab = 'agreement' | 'execution' | 'activity';
+
+function metadataString(
+  metadata: Record<string, unknown>,
+  key: string
+): string | null {
+  const value = metadata[key];
+  return typeof value === 'string' && value.length > 0 ? value : null;
+}
+
+function projectBaseRoute(
+  perspective: DashboardPerspective,
+  projectId: string | null,
+  workspaceId: string | null
+): string | null {
+  if (!projectId) return null;
+
+  if (perspective === 'professional') {
+    return `/dashboard/professional/projects/${projectId}`;
   }
 
-  // The actual mapping depends on the routing schema of Strus.
-  // We use placeholder mappings that fit typical SaaS application routing.
-  switch (event.resourceType.toUpperCase()) {
+  // Client project pages are nested under a workspace. Without a workspace id
+  // there is no valid route, so the event stays informational.
+  return workspaceId ? `/workspaces/${workspaceId}/projects/${projectId}` : null;
+}
+
+function projectTabRoute(
+  perspective: DashboardPerspective,
+  projectId: string | null,
+  workspaceId: string | null,
+  tab: ProjectTab
+): string | null {
+  const base = projectBaseRoute(perspective, projectId, workspaceId);
+  return base ? `${base}/${tab}` : null;
+}
+
+export function getActivitiesRoute(perspective: DashboardPerspective): string {
+  return perspective === 'professional'
+    ? '/dashboard/professional/activities'
+    : '/dashboard/client/activity';
+}
+
+/**
+ * Resolves an event to a route that exists in App.tsx. `null` means the event
+ * is informational; callers must not navigate to an invented route.
+ */
+export function getEventDestination(
+  event: AppEvent,
+  perspective: DashboardPerspective
+): string | null {
+  if (!event.resourceId) return null;
+
+  const workspaceId = metadataString(event.metadata ?? {}, 'workspaceId');
+  const projectId = metadataString(event.metadata ?? {}, 'projectId');
+  const resourceType = String(event.resourceType).toUpperCase();
+
+  switch (resourceType) {
+    case 'WORKSPACE':
+      return `/workspaces/${event.resourceId}`;
+
     case 'PROJECT':
-      return `/dashboard/projects/${event.resourceId}`;
-    
+      return projectBaseRoute(perspective, event.resourceId, workspaceId);
+
     case 'AGREEMENT':
-      return `/dashboard/agreements/${event.resourceId}`;
-      
+      return projectTabRoute(perspective, projectId, workspaceId, 'agreement');
+
     case 'MILESTONE':
     case 'SUBMISSION':
-      return `/dashboard/execution/milestones/${event.resourceId}`;
-      
+      return projectTabRoute(perspective, projectId, workspaceId, 'execution');
+
     case 'NEGOTIATION':
-      return `/dashboard/negotiations/${event.resourceId}`;
-      
     case 'DISPUTE':
-      return `/dashboard/disputes/${event.resourceId}`;
-      
+    case 'ACTION_REQUEST':
+      return projectTabRoute(perspective, projectId, workspaceId, 'activity');
+
     default:
       return null;
   }

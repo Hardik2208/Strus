@@ -4,18 +4,10 @@ import { WorkspaceCard } from '../components/WorkspaceCard';
 import { CreateWorkspaceModal } from '../components/modals/CreateWorkspaceModal';
 import { Button } from '../../../components/ui/Button';
 import { useWorkspaceRealtime } from '../hooks/useWorkspaceRealtime';
-import { useInfiniteWorkspacesList } from '../hooks/useWorkspace';
+import { useWorkspaces } from '../hooks/useWorkspace';
 
 export const WorkspacesPage: React.FC = () => {
-  const {
-  data,
-  isLoading,
-  isError,
-  refetch,
-  fetchNextPage,
-  hasNextPage,
-  isFetchingNextPage,
-} = useInfiniteWorkspacesList(10);
+  const { data, isLoading, isError, refetch } = useWorkspaces(10);
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const navigate = useNavigate();
@@ -23,8 +15,8 @@ export const WorkspacesPage: React.FC = () => {
   // Initialize realtime sync for workspace list
   useWorkspaceRealtime();
 
-  const allWorkspaces =
-  data?.pages.flatMap(page => page.workspaces) ?? [];
+  // GET /workspaces returns a bare array with no pagination metadata.
+  const allWorkspaces = data ?? [];
 
 const personalWorkspaces = allWorkspaces.filter(
   w => w.workspaceType === 'PERSONAL'
@@ -59,7 +51,7 @@ const teamWorkspaces = allWorkspaces.filter(
             </div>
           </section>
         </div>
-      ) : isError ? (
+      ) : isError && allWorkspaces.length === 0 ? (
         <div style={{ textAlign: 'center', padding: 'var(--space-48)', backgroundColor: 'var(--color-surface)', borderRadius: '8px', border: '1px solid var(--color-border)' }}>
           <h3 style={{ fontSize: 'var(--text-lg)', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: 'var(--space-8)' }}>Unable to load your workspaces.</h3>
           <p style={{ color: 'var(--color-text-secondary)', marginBottom: 'var(--space-24)' }}>There was a problem communicating with the server.</p>
@@ -100,23 +92,26 @@ const teamWorkspaces = allWorkspaces.filter(
             )}
           </section>
 
-          {hasNextPage && (
-  <div
-    style={{
-      display: 'flex',
-      justifyContent: 'center',
-      marginTop: 'var(--space-24)',
-    }}
-  >
-    <Button
-      variant="outline"
-      onClick={() => fetchNextPage()}
-      disabled={isFetchingNextPage}
-    >
-      {isFetchingNextPage ? 'Loading...' : 'Load more'}
-    </Button>
-  </div>
-)}
+          {isError && allWorkspaces.length > 0 && (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: 'var(--space-12)',
+                marginTop: 'var(--space-16)',
+                color: 'var(--color-text-secondary)',
+              }}
+            >
+              <span>Unable to refresh workspaces.</span>
+              <Button
+                variant="outline"
+                onClick={() => refetch()}
+              >
+                Retry
+              </Button>
+            </div>
+          )}
         </>
       )}
 

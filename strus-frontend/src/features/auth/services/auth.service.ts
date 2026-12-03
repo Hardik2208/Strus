@@ -5,6 +5,8 @@ import type { AuthenticatedUser, AuthResponse, Session } from "../types/auth.typ
 import type { ApiSuccess } from "../../../lib/api/api-error";
 import { getDeviceInformation } from "../../../lib/device/device-info";
 import { queryClient } from "../../../lib/api/query-client";
+import { socketManager } from "../../../core/realtime/socket-manager";
+import { isAuthSessionError } from "../utils/auth-error";
 
 export const authService = {
   async register(data: any) {
@@ -53,8 +55,11 @@ export const authService = {
       store.setAuth(res.data, tokenManager.getAccessToken() || "", res.data.profileCompleted);
       return res;
     } catch (error) {
-      useAuthStore.getState().clearAuth();
-      tokenManager.clearTokens();
+      if (isAuthSessionError(error)) {
+        socketManager.disconnect();
+        useAuthStore.getState().clearAuth();
+        tokenManager.clearTokens();
+      }
       throw error;
     }
   },
@@ -63,6 +68,7 @@ export const authService = {
       const refreshToken = tokenManager.getRefreshToken();
       await apiClient.post("/auth/logout", { refreshToken });
     } finally {
+      socketManager.disconnect();
       useAuthStore.getState().clearAuth();
       tokenManager.clearTokens();
       queryClient.clear();
@@ -73,6 +79,7 @@ export const authService = {
     try {
       await apiClient.post("/auth/logout-all");
     } finally {
+      socketManager.disconnect();
       useAuthStore.getState().clearAuth();
       tokenManager.clearTokens();
       queryClient.clear();

@@ -1,9 +1,12 @@
 import type {
+  Milestone,
   MilestoneSubmission,
   SubmissionAttachment,
   UserProfile,
   User,
 } from "../../../generated/prisma/client.js";
+
+import { MilestoneMapper } from "./milestone.mapper.js";
 
 type SubmissionUser = User & {
   profile: UserProfile | null;
@@ -35,6 +38,9 @@ export class SubmissionMapper {
       status:
         submission.status,
 
+      timing:
+        submission.timing,
+
       submittedAt:
         submission.submittedAt,
 
@@ -48,9 +54,6 @@ export class SubmissionMapper {
 
             originalName:
               attachment.originalName,
-
-            url:
-              attachment.url,
 
             mimeType:
               attachment.mimeType,
@@ -148,6 +151,103 @@ export class SubmissionMapper {
         this.toResponse(
           submission
         )
+    );
+  }
+
+  // ==================================================
+  // Pending Reviews
+  // ==================================================
+
+  /**
+   * Pending reviews are intentionally projected. Raw Prisma rows contain a
+   * BigInt attachment size and a permanent Cloudinary URL; neither belongs in
+   * an API response.
+   */
+  static toPendingReviewResponse(
+    review: MilestoneSubmission & {
+      milestone: Milestone;
+
+      submittedBy: SubmissionUser;
+
+      attachments: SubmissionAttachment[];
+    }
+  ) {
+    return {
+      id: review.id,
+
+      submissionNumber:
+        review.submissionNumber,
+
+      content: review.content,
+
+      status: review.status,
+
+      timing: review.timing,
+
+      submittedAt:
+        review.submittedAt,
+
+      reviewedAt:
+        review.reviewedAt,
+
+      milestone:
+        MilestoneMapper.toResponse(
+          review.milestone
+        ),
+
+      submittedBy: {
+        id: review.submittedBy.id,
+
+        firstName:
+          review.submittedBy.profile
+            ?.firstName,
+
+        lastName:
+          review.submittedBy.profile
+            ?.lastName,
+
+        username:
+          review.submittedBy.profile
+            ?.username,
+      },
+
+      attachments:
+        review.attachments.map(
+          (attachment) => ({
+            id: attachment.id,
+
+            originalName:
+              attachment.originalName,
+
+            mimeType:
+              attachment.mimeType,
+
+            extension:
+              attachment.extension,
+
+            attachmentType:
+              attachment.attachmentType,
+
+            size:
+              Number(attachment.size),
+          })
+        ),
+    };
+  }
+
+  static toPendingReviewResponseList(
+    reviews: Array<
+      MilestoneSubmission & {
+        milestone: Milestone;
+
+        submittedBy: SubmissionUser;
+
+        attachments: SubmissionAttachment[];
+      }
+    >
+  ) {
+    return reviews.map((review) =>
+      this.toPendingReviewResponse(review)
     );
   }
 }

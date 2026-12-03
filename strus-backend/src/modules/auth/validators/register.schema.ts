@@ -1,15 +1,14 @@
 import { z } from "zod";
 
+import { passwordSchema } from "./password.schema.js";
+
 export const registerSchema = z.object({
   email: z
     .string()
     .trim()
     .email(),
 
-  password: z
-    .string()
-    .min(8)
-    .max(100),
+  password: passwordSchema,
 });
 
 export type RegisterDto =

@@ -1,11 +1,12 @@
-
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
 import {
   Check,
   Copy,
+  Eye,
   MoreHorizontal,
   Pencil,
+  Reply,
   Trash2,
   X,
 } from 'lucide-react';
@@ -15,30 +16,68 @@ import toast from 'react-hot-toast';
 import { Button } from '../../../components/ui/Button';
 import { useAuthStore } from '../../auth/store/auth.store';
 
-import type { WorkspaceRole } from '../../workspace/types/workspace.types';
-import type { Message } from '../types/communication.types';
+import type {
+  ConversationParticipantPreview,
+  Message,
+} from '../types/communication.types';
 
 import { MessageAttachmentItem } from './MessageAttachmentItem';
 
 import {
-  useEditMessage,
+  canDeleteMessage,
+  canEditMessage,
+  COMMUNICATION_LIMITS,
+  communicationErrorMessage,
+  messagePreview,
+  type CommunicationRole,
+} from '../utils/communication';
+
+import {
+  readReceiptName,
+  visibleReadReceipts,
+} from '../utils/communication-cache';
+
+import {
   useDeleteMessage,
+  useEditMessage,
+  useReadReceipts,
 } from '../hooks/useCommunication';
 
 interface MessageItemProps {
   message: Message;
-  currentRole: WorkspaceRole;
-  senderRole?: WorkspaceRole;
+  currentRole: CommunicationRole;
+  senderRole?: CommunicationRole;
   scope?: 'workspace' | 'project';
+  onReply?: (message: Message) => void;
+  showReadReceipts?: boolean;
+  isUnread?: boolean;
 }
 
-const EDIT_WINDOW_MS = 15 * 60 * 1000;
+const participantName = (
+  participant: ConversationParticipantPreview | undefined
+): string => {
+  if (!participant) return 'Unknown member';
+
+  const fullName = [participant.firstName, participant.lastName]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+
+  return (
+    fullName ||
+    participant.username ||
+    'Workspace member'
+  );
+};
 
 export const MessageItem: React.FC<MessageItemProps> = ({
   message,
   currentRole,
   senderRole,
   scope = 'workspace',
+  onReply,
+  showReadReceipts = false,
+  isUnread = false,
 }) => {
   const currentUserId = useAuthStore(
     (state) => state.user?.id
@@ -52,16 +91,12 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   const [editedContent, setEditedContent] = useState(
     message.content ?? ''
   );
+  const [receiptsOpen, setReceiptsOpen] = useState(false);
 
-  const [withinEditWindow, setWithinEditWindow] = useState(
-    Date.now() - new Date(message.createdAt).getTime() <
-      EDIT_WINDOW_MS
-  );
-
-  // Normalize role values in case the API returns lowercase strings.
-  const normalizedCurrentRole = String(currentRole).toUpperCase();
+  const normalizedCurrentRole =
+    String(currentRole).toUpperCase() as CommunicationRole;
   const normalizedSenderRole = senderRole
-    ? String(senderRole).toUpperCase()
+    ? (String(senderRole).toUpperCase() as CommunicationRole)
     : undefined;
 
   const isDeleted = message.status === 'DELETED';
@@ -70,101 +105,55 @@ export const MessageItem: React.FC<MessageItemProps> = ({
     Boolean(currentUserId) &&
     message.sender.id === currentUserId;
 
-  useEffect(() => {
-    const expiresAt =
-      new Date(message.createdAt).getTime() +
-      EDIT_WINDOW_MS;
+  const receiptsQuery = useReadReceipts(
+    message.id,
+    showReadReceipts && isOwnMessage && !isDeleted
+  );
 
-    const remaining = expiresAt - Date.now();
-
-    if (remaining <= 0) {
-      setWithinEditWindow(false);
-      return;
-    }
-
-    const timeout = window.setTimeout(() => {
-      setWithinEditWindow(false);
-      setIsEditing(false);
-      setMenuOpen(false);
-    }, remaining);
-
-    return () => window.clearTimeout(timeout);
-  }, [message.createdAt]);
-
-  // Only the message author can edit, and only within 15 minutes.
   const canEdit =
-    isOwnMessage &&
+    canEditMessage({
+      isOwnMessage,
+      status: message.status,
+      hasContent: Boolean(message.content?.trim()),
+    });
+
+  // UX only. The backend is authoritative for message deletion.
+  const canDelete =
     !isDeleted &&
-    withinEditWindow &&
-    Boolean(message.content);
+    canDeleteMessage({
+      scope,
+      isOwnMessage,
+      currentRole: normalizedCurrentRole,
+      senderRole: normalizedSenderRole,
+    });
 
-  /*
-   * Workspace deletion permissions:
-   *
-   * OWNER:
-   * - Can delete any other member's message.
-   *
-   * ADMIN:
-   * - Can delete MEMBER messages.
-   * - Cannot delete OWNER or another ADMIN's messages.
-   *
-   * MEMBER:
-   * - Cannot delete another member's message.
-   *
-   * Own-message deletion is allowed for every role.
-   */
-  const canModerateOtherMessage =
-  scope === 'workspace' &&
-  !isOwnMessage &&
-  (
-    normalizedCurrentRole === 'OWNER' ||
-    (
-      normalizedCurrentRole === 'ADMIN' &&
-      normalizedSenderRole === 'MEMBER'
-    )
-  );
-
-const canDelete =
-  !isDeleted &&
-  (
-    isOwnMessage ||
-    canModerateOtherMessage
-  );
-
-  const hasMessageContent =
-    Boolean(message.content?.trim());
-
-  const hasAttachments =
-    message.attachments.length > 0;
+  const hasMessageContent = Boolean(message.content?.trim());
+  const hasAttachments = message.attachments.length > 0;
 
   const hasMenuActions =
-    canEdit ||
-    canDelete ||
-    hasMessageContent;
+    canEdit || canDelete || hasMessageContent || !isDeleted;
 
-  const senderName =
-    message.sender.firstName ||
-    message.sender.username ||
-    'Workspace member';
+  const senderName = participantName(message.sender);
+  const replySenderName = participantName(
+    message.replyTo?.sender
+  );
 
   const wasEdited =
     !isDeleted &&
-    new Date(message.updatedAt).getTime() >
-      new Date(message.createdAt).getTime();
+    (message.status === 'EDITED' ||
+      new Date(message.updatedAt).getTime() >
+        new Date(message.createdAt).getTime());
+
+  const receipts = visibleReadReceipts(
+    receiptsQuery.data ?? [],
+    currentUserId
+  );
 
   const saveEdit = async () => {
     const trimmedContent = editedContent.trim();
 
     if (!trimmedContent) {
       toast.error('Message cannot be empty.');
-      return;
-    }
-
-    if (!withinEditWindow) {
-      toast.error(
-        'Messages can only be edited within 15 minutes.'
-      );
-      setIsEditing(false);
       return;
     }
 
@@ -176,11 +165,12 @@ const canDelete =
 
       setIsEditing(false);
       toast.success('Message updated.');
-    } catch (error: any) {
+    } catch (error) {
       toast.error(
-        error?.response?.data?.message ??
-          error?.message ??
+        communicationErrorMessage(
+          error,
           'Unable to update message.'
+        )
       );
     }
   };
@@ -196,14 +186,14 @@ const canDelete =
 
     try {
       await deleteMutation.mutateAsync(message.id);
-
       setMenuOpen(false);
       toast.success('Message deleted.');
-    } catch (error: any) {
+    } catch (error) {
       toast.error(
-        error?.response?.data?.message ??
-          error?.message ??
+        communicationErrorMessage(
+          error,
           'Unable to delete message.'
+        )
       );
     }
   };
@@ -246,9 +236,7 @@ const canDelete =
           }}
         >
           <strong
-            style={{
-              color: 'var(--color-text-primary)',
-            }}
+            style={{ color: 'var(--color-text-primary)' }}
           >
             {senderName}
           </strong>
@@ -259,22 +247,31 @@ const canDelete =
 
           {wasEdited && (
             <span
-              style={{
-                marginLeft: 6,
-                fontStyle: 'italic',
-              }}
+              style={{ marginLeft: 6, fontStyle: 'italic' }}
             >
               (edited)
+            </span>
+          )}
+
+          {isUnread && (
+            <span
+              style={{
+                marginLeft: 8,
+                padding: '1px 6px',
+                borderRadius: 999,
+                background: 'var(--color-primary-soft)',
+                color: 'var(--color-primary)',
+                fontWeight: 600,
+              }}
+            >
+              New
             </span>
           )}
         </div>
 
         {hasMenuActions && (
           <div
-            style={{
-              position: 'relative',
-              flexShrink: 0,
-            }}
+            style={{ position: 'relative', flexShrink: 0 }}
           >
             <Button
               type="button"
@@ -297,7 +294,7 @@ const canDelete =
                   right: 0,
                   top: '100%',
                   zIndex: 20,
-                  minWidth: 160,
+                  minWidth: 170,
                   padding: 6,
                   display: 'grid',
                   gap: 4,
@@ -307,6 +304,21 @@ const canDelete =
                   boxShadow: 'var(--shadow-md)',
                 }}
               >
+                {!isDeleted && onReply && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      onReply(message);
+                      setMenuOpen(false);
+                    }}
+                    style={menuItemStyle}
+                  >
+                    <Reply size={14} />
+                    Reply
+                  </button>
+                )}
+
                 {canEdit && (
                   <button
                     type="button"
@@ -379,7 +391,7 @@ const canDelete =
               setEditedContent(event.target.value)
             }
             rows={3}
-            maxLength={5000}
+            maxLength={COMMUNICATION_LIMITS.MAX_MESSAGE_LENGTH}
             aria-label="Edit message"
             onKeyDown={(event) => {
               if (
@@ -438,14 +450,39 @@ const canDelete =
               }
             >
               <Check size={14} />
-              {editMutation.isPending
-                ? 'Saving…'
-                : 'Save'}
+              {editMutation.isPending ? 'Saving…' : 'Save'}
             </Button>
           </div>
         </div>
       ) : (
         <>
+          {message.replyTo && (
+            <div
+              style={{
+                marginBottom: 8,
+                padding: '6px 10px',
+                borderLeft: '3px solid var(--color-primary)',
+                borderRadius: 4,
+                background: 'var(--color-surface)',
+                fontSize: 'var(--text-xs)',
+                color: 'var(--color-text-secondary)',
+              }}
+            >
+              <strong
+                style={{ color: 'var(--color-text-primary)' }}
+              >
+                {replySenderName}
+              </strong>
+
+              {' · #'}
+              {message.replyTo.sequence}
+
+              <div style={{ marginTop: 2 }}>
+                {messagePreview(message.replyTo.content)}
+              </div>
+            </div>
+          )}
+
           {message.content && (
             <div
               style={{
@@ -462,9 +499,89 @@ const canDelete =
               <MessageAttachmentItem
                 key={attachment.id}
                 attachment={attachment}
+                messageId={message.id}
               />
             ))}
         </>
+      )}
+
+      {showReadReceipts && isOwnMessage && !isDeleted && (
+        <div
+          style={{
+            marginTop: 8,
+            fontSize: 'var(--text-xs)',
+            color: 'var(--color-text-secondary)',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setReceiptsOpen((open) => !open);
+              void receiptsQuery.refetch();
+            }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              border: 0,
+              background: 'transparent',
+              color: 'inherit',
+              cursor: 'pointer',
+              font: 'inherit',
+            }}
+            aria-expanded={receiptsOpen}
+          >
+            <Eye size={13} />
+
+            {receiptsQuery.isLoading
+              ? 'Loading receipts…'
+              : receipts.length > 0
+                ? `Seen by ${receipts.length}`
+                : 'Sent'}
+          </button>
+
+          {receiptsOpen && (
+            <div
+              style={{
+                marginTop: 6,
+                padding: 8,
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--color-border)',
+                background: 'var(--color-surface)',
+                display: 'grid',
+                gap: 4,
+              }}
+            >
+              {receiptsQuery.isError ? (
+                <>
+                  <span>Read receipts unavailable.</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      void receiptsQuery.refetch()
+                    }
+                  >
+                    Retry
+                  </Button>
+                </>
+              ) : receipts.length === 0 ? (
+                <span>No one else has read this yet.</span>
+              ) : (
+                receipts.map((receipt) => (
+                  <span key={receipt.id}>
+                    {readReceiptName(receipt)} ·{' '}
+                    {receipt.readAt
+                      ? new Date(
+                          receipt.readAt
+                        ).toLocaleString()
+                      : ''}
+                  </span>
+                ))
+              )}
+            </div>
+          )}
+        </div>
       )}
     </article>
   );

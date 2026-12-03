@@ -12,6 +12,40 @@ The module serves as the operational layer between contractual planning and succ
 
 ---
 
+## Authoritative Part 5 Route Contract
+
+Backend routes are the source of truth. All paths below are relative to `/api/v1/execution`, require a valid JWT, and return `{ success, message?, data }`. Runtime authorization is enforced by backend services; frontend role checks are UX-only. No execution endpoint accepts pagination parameters.
+
+| Route | Method | Payload | Authorization | `data` |
+|---|---|---|---|---|
+| `/projects/:projectId/execution-plan` | POST | Zod-validated `{ professionals: [{ agreementParticipantId, milestones: [...] }] }` | Execution access; DRAFT + `PROFESSIONALS_ASSIGNED` | `Milestone[]` |
+| `/projects/:projectId/execution-plan` | GET | — | Creator, workspace OWNER/ADMIN, or accepted participant scoped to their milestones | `Milestone[]` |
+| `/projects/:projectId/execution-plan` | PATCH | Same as POST | Execution access; DRAFT + `MILESTONES_CREATED`/`READY_TO_START` | `Milestone[]` |
+| `/projects/:projectId/execution-plan` | DELETE | — | Same as PATCH | none |
+| `/projects/:projectId/milestone-extensions` | POST | `{ milestoneId, daysAdded, reason }` | Project creator | `MilestoneExtension` |
+| `/projects/:projectId/milestones/:milestoneId/extensions` | GET | — | Viewer scope | `MilestoneExtension[]` |
+| `/projects/:projectId/assets` | POST | multipart `files` + repeated `visibleToParticipants` | Project creator | `ProjectAsset` |
+| `/projects/:projectId/assets` | GET | — | Creator or accepted participant with matching visibility | `ProjectAsset[]` |
+| `/projects/:projectId/assets/:assetId` | GET | — | Same as asset list | `ProjectAsset` |
+| `/projects/:projectId/assets/:assetId/files/:fileId/access-url` | GET | — | Same as asset detail | `{ url, expiresInSeconds: 300 }` |
+| `/projects/:projectId/assets/:assetId/files` | POST | multipart `files` | Project creator | `ProjectAsset` |
+| `/projects/:projectId/assets/:assetId` | DELETE | — | Project creator | none |
+| `/projects/:projectId/audits` | GET | — | Execution access | `ExecutionAudit[]` |
+| `/milestones/:milestoneId/submissions` | POST | multipart `attachments` + optional `content` | Assigned professional | `Submission` |
+| `/milestones/:milestoneId/submissions` | GET | — | Viewer scope | `Submission[]` |
+| `/submissions/:submissionId` | GET | — | Viewer scope | `Submission` |
+| `/submissions/:submissionId/attachments/:attachmentId` | GET | — | Viewer scope + attachment ownership | `{ url, expiresInSeconds: 300 }` |
+| `/milestones/:milestoneId/revisions` | GET | — | Viewer scope | `RevisionRequest[]` |
+| `/submissions/:submissionId/approve` | PATCH | `{ content? }` | Project creator | `Submission` |
+| `/submissions/:submissionId/request-revision` | PATCH | `{ content }` | Project creator | `RevisionRequest` |
+| `/workspaces/:workspaceId/pending-reviews` | GET | — | Workspace member; backend filters to the caller's projects | pending-review projection |
+
+`Milestone` responses include backend-computed `effectiveTotalDays` and `effectiveDeadline`. `Submission` responses include persisted `timing` and omit permanent Cloudinary URLs. Pending reviews are projected so attachment `size` is a number and `url`/`publicId` are never returned.
+
+Later phase-design sections in this document are historical design notes. Where they describe a professional-initiated extension request/review flow, cursor pagination, `PUT`, or a project-scoped pending-review endpoint, they are **not implemented**; use the table above. Some historical endpoint examples also show stale paths: `GET /projects/:projectId/milestones` corresponds to `GET /projects/:projectId/execution-plan`; there is no public single-milestone GET or extension-request review/list route; paths must not repeat the `/execution` mount prefix; and the asset file URL is `GET /projects/:projectId/assets/:assetId/files/:fileId/access-url`.
+
+---
+
 # Objectives
 
 The Execution Module is designed to:
@@ -1886,7 +1920,7 @@ The Execution Module caches read-heavy resources.
 | Milestones | execution:milestones:{projectId} |
 | Project Assets | execution:assets:{projectId} |
 | Submission | execution:submission:{submissionId} |
-| Pending Reviews | execution:pending-reviews:{projectId} |
+| Pending Reviews | submission-review:workspace:{workspaceId}:pending |
 
 ---
 
@@ -2267,10 +2301,10 @@ Notification is generated only after the database transaction commits successful
 | HTTP | Error Code | Description |
 |------|------------|-------------|
 |400|INVALID_PROJECT_SETUP_STAGE|Execution planning not allowed|
-|400|INVALID_MILESTONE|Milestone validation failed|
+|400|VALIDATION_ERROR|Milestone or execution-plan payload validation failed|
 |400|DUPLICATE_MILESTONE_ORDER|Duplicate milestone ordering|
 |401|UNAUTHORIZED|Authentication required|
-|403|INSUFFICIENT_PERMISSIONS|Only project client may create execution plans|
+|403|INSUFFICIENT_PERMISSIONS|Caller lacks execution access|
 |404|PROJECT_NOT_FOUND|Project does not exist|
 
 ---
@@ -2286,7 +2320,7 @@ The previous execution structure is replaced with the newly supplied execution p
 ## Endpoint
 
 ```http
-PUT /projects/:projectId/execution-plan
+PATCH /projects/:projectId/execution-plan
 ```
 
 ---
@@ -2404,10 +2438,10 @@ Notification is generated only after the transaction commits successfully.
 
 | HTTP | Error Code | Description |
 |------|------------|-------------|
-|400|INVALID_EXECUTION_PLAN|Execution plan cannot be updated|
-|400|INVALID_MILESTONE|Milestone validation failed|
+|400|PROJECT_NOT_EDITABLE|Project status does not allow plan edits|
+|400|VALIDATION_ERROR|Milestone or execution-plan payload validation failed|
 |401|UNAUTHORIZED|Authentication required|
-|403|INSUFFICIENT_PERMISSIONS|Only project client may update execution plans|
+|403|INSUFFICIENT_PERMISSIONS|Caller lacks execution access|
 |404|PROJECT_NOT_FOUND|Project does not exist|
 
 ---
@@ -2533,7 +2567,7 @@ None.
 | Endpoint | Method | Permission |
 |-----------|--------|------------|
 |/projects/:projectId/execution-plan|POST|Project Client|
-|/projects/:projectId/execution-plan|PUT|Project Client|
+|/projects/:projectId/execution-plan|PATCH|Execution access (UI: Project Client)|
 |/projects/:projectId/execution-plan|GET|Project Client / Assigned Professional|
 
 # Milestone APIs
@@ -2561,7 +2595,7 @@ Professionals receive only milestones assigned to them.
 ## Endpoint
 
 ```http
-GET /projects/:projectId/milestones
+GET /projects/:projectId/execution-plan
 ```
 
 ---
@@ -2695,6 +2729,9 @@ Returns detailed information for a single milestone.
 ```http
 GET /projects/:projectId/milestones/:milestoneId
 ```
+
+No public single-milestone GET route is implemented; milestone data is returned
+by `GET /projects/:projectId/execution-plan`.
 
 ---
 
@@ -2936,7 +2973,7 @@ execution:submission:{submissionId}
 
 execution:milestones:{projectId}
 
-execution:pending-reviews:{projectId}
+submission-review:workspace:{workspaceId}:pending
 ```
 
 ---
@@ -3147,7 +3184,7 @@ If another milestone exists for the same professional, it automatically begins e
 ## Endpoint
 
 ```http
-POST /projects/:projectId/submissions/:submissionId/approve
+PATCH /submissions/:submissionId/approve
 ```
 
 ---
@@ -3169,7 +3206,12 @@ Project Client only.
 ```json
 {
     "success": true,
-    "message": "Submission approved successfully."
+    "message": "Submission approved successfully.",
+    "data": {
+        "id": "...",
+        "status": "APPROVED",
+        "timing": "ON_TIME"
+    }
 }
 ```
 
@@ -3210,7 +3252,7 @@ execution:submission:{submissionId}
 
 execution:milestones:{projectId}
 
-execution:pending-reviews:{projectId}
+submission-review:workspace:{workspaceId}:pending
 ```
 
 ---
@@ -3220,7 +3262,7 @@ execution:pending-reviews:{projectId}
 Creates
 
 ```text
-SUBMISSION_APPROVED
+MILESTONE_APPROVED
 ```
 
 ---
@@ -3232,10 +3274,10 @@ Publishes
 ```text
 Milestone Completed
 
-Milestone Started
-```
+Milestone Started (when another milestone exists)
 
-Milestone Started is published only when another milestone exists.
+Project Completed (when the approval completes the project)
+```
 
 ---
 
@@ -3243,7 +3285,7 @@ Milestone Started is published only when another milestone exists.
 
 | HTTP | Error Code | Description |
 |------|------------|-------------|
-|400|INVALID_SUBMISSION|Submission cannot be approved|
+|400|INVALID_SUBMISSION_REVIEW|Submission or milestone is not awaiting review|
 |401|UNAUTHORIZED|Authentication required|
 |403|INSUFFICIENT_PERMISSIONS|Only project client may approve|
 |404|SUBMISSION_NOT_FOUND|Submission not found|
@@ -3261,7 +3303,7 @@ The milestone returns to the IN_PROGRESS state.
 ## Endpoint
 
 ```http
-POST /projects/:projectId/submissions/:submissionId/revision
+PATCH /submissions/:submissionId/request-revision
 ```
 
 ---
@@ -3282,7 +3324,7 @@ Project Client only.
 
 ```json
 {
-    "comment": "Please improve API validation."
+    "content": "Please improve API validation."
 }
 ```
 
@@ -3293,7 +3335,12 @@ Project Client only.
 ```json
 {
     "success": true,
-    "message": "Revision requested successfully."
+    "message": "Revision requested successfully.",
+    "data": {
+        "id": "...",
+        "revisionNumber": 1,
+        "content": "Please improve API validation."
+    }
 }
 ```
 
@@ -3332,7 +3379,7 @@ execution:submission:{submissionId}
 
 execution:milestones:{projectId}
 
-execution:pending-reviews:{projectId}
+submission-review:workspace:{workspaceId}:pending
 ```
 
 ---
@@ -3362,7 +3409,7 @@ Revision Requested
 | HTTP | Error Code | Description |
 |------|------------|-------------|
 |400|REVISION_LIMIT_REACHED|Revision limit exceeded|
-|400|INVALID_SUBMISSION|Submission cannot be revised|
+|400|INVALID_SUBMISSION_REVIEW|Submission or milestone is not awaiting review|
 |401|UNAUTHORIZED|Authentication required|
 |403|INSUFFICIENT_PERMISSIONS|Only project client may request revision|
 
@@ -3377,7 +3424,7 @@ Returns every submission currently awaiting client review.
 ## Endpoint
 
 ```http
-GET /projects/:projectId/pending-reviews
+GET /workspaces/:workspaceId/pending-reviews
 ```
 
 ---
@@ -3390,7 +3437,8 @@ Required
 
 ## Permissions
 
-Project Client only.
+Authenticated workspace member. The backend filters results to submissions
+whose project creator is the caller.
 
 ---
 
@@ -3408,8 +3456,9 @@ Project Client only.
 ## Business Rules
 
 - Only submissions awaiting review are returned.
-- Results are ordered by submission time.
-- Cursor pagination is supported.
+- Results are ordered by submission time (oldest first).
+- The endpoint is unpaginated; no cursor or page parameters are accepted.
+- Responses are projected: attachment `size` is a number and permanent Cloudinary `url`/`publicId` are omitted.
 
 ---
 
@@ -3421,11 +3470,14 @@ None.
 
 ## Cache Operations
 
-Reads
+Mutations invalidate
 
 ```text
-execution:pending-reviews:{projectId}
+submission-review:workspace:{workspaceId}:pending
 ```
+
+The current read path queries committed state directly and does not populate a
+pending-review cache.
 
 ---
 
@@ -3445,20 +3497,32 @@ None.
 
 | Endpoint | Method | Permission |
 |-----------|--------|------------|
-|/projects/:projectId/milestones/:milestoneId/submissions|POST|Assigned Professional|
-|/projects/:projectId/milestones/:milestoneId/submissions|GET|Project Client / Assigned Professional|
-|/projects/:projectId/submissions/:submissionId|GET|Project Client / Submission Owner|
-|/projects/:projectId/submissions/:submissionId/approve|POST|Project Client|
-|/projects/:projectId/submissions/:submissionId/revision|POST|Project Client|
-|/projects/:projectId/pending-reviews|GET|Project Client|
+|/milestones/:milestoneId/submissions|POST|Assigned Professional|
+|/milestones/:milestoneId/submissions|GET|Viewer scope|
+|/submissions/:submissionId|GET|Viewer scope|
+|/submissions/:submissionId/approve|PATCH|Project Client|
+|/submissions/:submissionId/request-revision|PATCH|Project Client|
+|/workspaces/:workspaceId/pending-reviews|GET|Workspace member (client's submissions)|
 
-# Milestone Extension APIs
+# Milestone Extension APIs (historical design note)
 
-The Milestone Extension APIs manage deadline extension requests during project execution.
+The sections below describe an earlier professional-request/client-review design. That design is **not implemented** and must not be added as new endpoints.
 
-Extensions provide a structured mechanism for professionals to request additional execution time while preserving accountability and maintaining a complete audit history.
+The implemented contract is:
 
-An extension request follows the approval workflow below.
+```text
+POST /projects/:projectId/milestone-extensions
+  body: { milestoneId, daysAdded, reason }
+  authorization: project creator
+  data: MilestoneExtension
+
+GET /projects/:projectId/milestones/:milestoneId/extensions
+  data: MilestoneExtension[]
+```
+
+A grant writes one immutable `MilestoneExtension` record and increments the milestone's `extensionDays`; `allocatedDays` is never changed. The backend computes `effectiveTotalDays` and `effectiveDeadline`. There is no request-approval workflow, no rejection endpoint, and no professional-initiated extension route.
+
+The original design diagram is retained below only as historical context.
 
 ```text
 Professional Requests Extension
@@ -4419,7 +4483,7 @@ Access is verified before a signed Cloudinary URL is generated.
 ## Endpoint
 
 ```http
-GET /projects/:projectId/assets/files/:fileId/download
+GET /projects/:projectId/assets/:assetId/files/:fileId/access-url
 ```
 
 ---
@@ -4499,7 +4563,7 @@ None.
 |/projects/:projectId/assets/:assetId|GET|Project Client / Authorized Professional|
 |/projects/:projectId/assets/:assetId/files|POST|Project Client|
 |/projects/:projectId/assets/:assetId|DELETE|Project Client|
-|/projects/:projectId/assets/files/:fileId/download|GET|Project Client / Authorized Professional|
+|/projects/:projectId/assets/:assetId/files/:fileId/access-url|GET|Project Client / Authorized Professional|
 
 # Execution API Reference
 
@@ -4625,8 +4689,8 @@ Execution permissions are derived from project participation rather than workspa
 | Code | Description |
 |------|-------------|
 |PROJECT_NOT_FOUND|Project does not exist|
-|PROJECT_COMPLETED|Project already completed|
-|INVALID_PROJECT_STAGE|Project is not in a valid execution stage|
+|PROJECT_NOT_EDITABLE|Project status does not allow this operation|
+|INVALID_PROJECT_SETUP_STAGE|Project is not in a valid execution stage|
 
 ---
 
@@ -4699,7 +4763,7 @@ Read operations never execute inside transactions.
 |execution:plan:{projectId}|Execution plan|
 |execution:milestones:{projectId}|Project milestones|
 |execution:submission:{submissionId}|Submission details|
-|execution:pending-reviews:{projectId}|Pending client reviews|
+|submission-review:workspace:{workspaceId}:pending|Pending client reviews|
 |execution:assets:{projectId}|Project assets|
 |execution:extensions:{projectId}|Extension requests|
 
@@ -4963,7 +5027,7 @@ The following execution resources are cached.
 | Execution Plan | execution:plan:{projectId} |
 | Milestones | execution:milestones:{projectId} |
 | Submission | execution:submission:{submissionId} |
-| Pending Reviews | execution:pending-reviews:{projectId} |
+| Pending Reviews | submission-review:workspace:{workspaceId}:pending |
 | Project Assets | execution:assets:{projectId} |
 | Extension Requests | execution:extensions:{projectId} |
 
@@ -5046,7 +5110,7 @@ execution:submission:{submissionId}
 ## Cache Key
 
 ```text
-execution:pending-reviews:{projectId}
+submission-review:workspace:{workspaceId}:pending
 ```
 
 ### Cached Data
@@ -8720,4 +8784,131 @@ Responsible for:
 
 The Event module acts as the centralized notification infrastructure for the entire platform, enabling additional delivery mechanisms such as push notifications, webhooks, and mobile notifications to be introduced in the future without requiring changes to business modules.
 
+---
+
+# Authoritative Implemented Events Module Contract (2026-11-28)
+
+> **Source of truth.** Earlier sections of this document are execution-domain design history. The contracts in this final section describe the code that is actually implemented in `strus-backend/src/modules/event`, mounted at `/api/v1/events` by `strus-backend/src/app.ts`. Where this section and earlier examples disagree, this section wins. Static verification does not imply live runtime or production readiness.
+
+## HTTP API
+
+All routes require the existing authenticated user context. Responses use the standard `{ "success": true, "data": ... }` envelope.
+
+| Method | Route | Query / body | Response `data` |
+|---|---|---|---|
+| `GET` | `/api/v1/events/dashboard/client` | `limit` (1-100, default 20), optional `cursor` | `{ activities, nextCursor, hasMore }` |
+| `GET` | `/api/v1/events/dashboard/professional` | `limit` (1-100, default 20), optional `cursor` | `{ activities, nextCursor, hasMore }` |
+| `GET` | `/api/v1/events/dashboard/:perspective/unread-count` | `perspective` is `client` or `professional` | `{ count: number }` |
+| `PATCH` | `/api/v1/events/:eventId/read` | `eventId` must be a UUID | `{ eventId, readAt }` |
+| `PATCH` | `/api/v1/events/dashboard/:perspective/read-all` | `perspective` is `client` or `professional` | `{ count: number }` |
+
+There are no public or fake event endpoints. Every read/list/mutation is scoped to the authenticated `userId` through `EventRecipient`.
+
+## Cursor Pagination
+
+- Ordering is `event.createdAt DESC, event.id DESC`.
+- `limit` is clamped to `1..100` and defaults to `20`.
+- The backend fetches `limit + 1` rows, returns at most `limit`, and sets `hasMore` from the lookahead row.
+- `nextCursor` is an object, not an opaque string or numeric offset:
+
+```json
+{
+  "createdAt": "2026-11-28T10:00:00.000Z",
+  "eventId": "44444444-4444-4444-8444-444444444444"
+}
+```
+
+Clients pass it back as a JSON-encoded query string value: `?cursor=%7B%22createdAt%22%3A...%7D`. Invalid cursors are rejected at the DTO boundary. The client and professional feeds are filtered by recipient audience (`CLIENT`/`BOTH` and `PROFESSIONAL`/`BOTH` respectively) so a recipient row can never leak the other dashboard's feed.
+
+## Activity Payload
+
+Each item in `activities` is serialized as:
+
+```json
+{
+  "id": "uuid",
+  "type": "PROJECT_ACTIVATED",
+  "audience": "CLIENT",
+  "resourceType": "PROJECT",
+  "resourceId": "uuid",
+  "title": "Project Activated",
+  "description": "Example project is now active.",
+  "metadata": {},
+  "createdAt": "2026-11-28T10:00:00.000Z",
+  "createdBy": {
+    "id": "uuid",
+    "firstName": "Ada",
+    "lastName": "Lovelace",
+    "avatarUrl": null
+  },
+  "readAt": null
+}
+```
+
+`readAt` is recipient-specific, read from `EventRecipient.readAt`, and is `null` until that recipient marks the event read. No migration is required: the field and its index already exist in the committed event schema.
+
+## Read State
+
+- `GET .../unread-count` counts only rows where `userId` matches the caller, `readAt IS NULL`, and the event audience belongs to the requested perspective.
+- `PATCH /events/:eventId/read` updates only the caller's `EventRecipient` row. It is idempotent: an already-read event returns the persisted `readAt`; an event with no recipient row for the caller returns `404 EVENT_NOT_FOUND`.
+- `PATCH .../read-all` updates only the caller's unread rows in the requested audience. It returns the number of rows changed.
+- The read socket notification's `count` uses the persisted event audience to select the client or professional count. For `BOTH` events, the client count is the stable default; clients should still refetch their active perspective.
+
+## Socket Contract
+
+The Events module emits to the existing authenticated user room `user:<recipientId>` only after the `Event` and `EventRecipient` rows have been committed:
+
+| Event | Payload |
+|---|---|
+| `event:notification:created` | `{ "event": <activity payload with readAt: null> }` |
+| `event:notification:read` | `{ "eventId": "uuid", "readAt": "ISO", "count": number }` |
+
+`mark-all-read` emits an empty `eventId` because no single event is being acknowledged. Socket delivery is best-effort and channel failures are logged without rolling back persisted dashboard activities. Existing business-domain socket events (execution, negotiation, communication) remain unchanged; the Events module adds these two generic notification events rather than inventing a parallel socket contract.
+
+## Email Contract
+
+`EventEmailDispatcher` is the only event email entry point. It uses the existing templates in `EventEmailService` and the existing `MailService` transport. In this repository the transport is Nodemailer SMTP configured by `SMTP_*`; no Brevo API client is present, so live Brevo delivery cannot be claimed from this code.
+
+Supported event types are:
+
+- `PROJECT_ACTIVATED`
+- `SUBMISSION_UNDER_REVIEW`
+- `PROJECT_COMPLETED`
+- `NEGOTIATION_CREATED`
+- `NEGOTIATION_ACCEPTED`
+- `NEGOTIATION_DECLINED`
+- `NEGOTIATION_EXPIRED`
+- `DISPUTE_CREATED`
+- `DISPUTE_RESOLUTION_PROPOSED`
+- `DISPUTE_RESOLVED`
+- `DISPUTE_CLOSED`
+
+Recipients are resolved from `dto.recipientIds` filtered to active, non-deleted users with an email address. Project/milestone/workspace context is read from event metadata with a database fallback for the project title. Interpolated values are HTML-escaped before template rendering. Per-recipient failures are isolated by the dispatcher's channel wrapper and must not remove the dashboard activity. Live SMTP/Brevo delivery is not verifiable in the local static harness.
+
+## Pipeline And Publisher Coverage
+
+The asynchronous path remains: business transaction commit → publisher → BullMQ `event-queue` → worker → `EventProcessor` → factory/resolver → `EventService.createWithoutTransaction` → `NotificationDispatcherService` → email and socket channels. Terminal one-shot jobs use deterministic job IDs bounded by a 24-hour retention window; this is queue-level dedupe, not durable business idempotency. Unknown job types are rejected so the worker cannot silently acknowledge malformed jobs.
+
+Confirmed publisher wiring includes execution plan create/update, project asset shared, submission created (persisted as `SUBMISSION_UNDER_REVIEW`), revision requested, milestone started/completed, extension granted, project activated/completed, negotiation created/accepted/declined/expired, dispute created, and action request responded. Expired negotiations are now published by the scheduler through `NegotiationExpiryJob`. Submission approval publishes milestone completion/start and project completion once, from the service after commit; the controller no longer duplicates those jobs.
+
+Historical spec names that do not exist in the implemented enum/pipeline (`SUBMISSION_APPROVED`, `EXTENSION_REQUEST_CREATED`, `EXTENSION_REJECTED`, bare `SUBMISSION_CREATED` as a persisted `EventType`) are not exposed as frontend event types. Dispute resolution and action-request creation/expiry factories/publishers exist, but their business workflows are outside this integration; compatibility is established without fabricating endpoints or UI actions for those workflows.
+
+## Verification Boundary
+
+Typecheck, static unit tests, targeted lint, build, and `git diff --check` can verify contracts and mapping logic only. Database-backed recipient resolution, live BullMQ processing, multi-client Socket.IO delivery, and SMTP/Brevo delivery require an isolated runtime harness and remain `BLOCKED`/`UNVERIFIED` when that harness is unavailable.
+
 ####################################################################################################################
+## Current Implementation Status — Durable Outbox Overhaul (supersedes prior pipeline claims)
+
+The historical paragraphs above describe the pre-overhaul design. The current backend code now uses a Postgres-backed durable outbox:
+
+- Business transactions write `outbox_messages` rows with stable `dedupeKey` values in the same transaction. `addEventJob` is now a compatibility wrapper that persists an outbox row instead of writing directly to Redis/BullMQ.
+- `OutboxDispatcherService` claims due rows with `FOR UPDATE SKIP LOCKED`, processes them at-least-once, records attempts, applies exponential backoff, reclaims stale `PROCESSING` rows after five minutes, and marks terminal failures `DEAD`. Graceful shutdown stops the dispatcher and worker.
+- Event creation is replay-safe through `events.source_key` (unique) plus `skipDuplicates` recipient/delivery inserts. Recipients are deduplicated and filtered to active, non-deleted users.
+- Per-recipient `notification_deliveries` rows provide retry identity for `EMAIL` and `SOCKET`. Channel failures are recorded with attempts/errors instead of being swallowed; only eligible event types with implemented templates create email deliveries.
+- Socket notifications are published through Redis pub/sub so standalone workers and multiple API instances can reach connected clients. API instances subscribe and emit to their local rooms.
+- `ACTION_REQUEST_DOMAIN_OUTCOME` outbox rows make post-commit negotiation continuation/termination recovery durable and idempotent; generic Action Request semantics are unchanged.
+
+Transport is generic Nodemailer SMTP (`SMTP_*` env vars), not a Brevo API client. Claims in earlier sections about Brevo API-level retries, webhooks, or guaranteed external delivery are therefore historical and not authoritative. Live SMTP, multi-instance socket delivery, and provider-side delivery remain externally verifiable only in a staging environment with real credentials.
+
+Verification performed on the isolated harness: schema/migration parity is empty-diff, outbox enqueue/claim/retry/completion behavior passes a real Postgres test, and event replay creates exactly one event, one recipient, and one delivery row per channel. These checks do not prove live SMTP or browser-visible socket delivery.

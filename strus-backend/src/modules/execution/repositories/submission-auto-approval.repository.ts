@@ -9,7 +9,10 @@ export class SubmissionAutoApprovalRepository {
   // Expired Pending Reviews
   // ==================================================
 
-  static async findExpiredSubmissions() {
+  static async findExpiredSubmissions(
+    take = 100,
+    cursor?: string
+  ) {
     const cutoff = new Date(
       Date.now() - 72 * 60 * 60 * 1000
     );
@@ -28,27 +31,22 @@ export class SubmissionAutoApprovalRepository {
         deletedAt: null,
       },
 
-      include: {
-        milestone: {
-          include: {
-            project: true,
-          },
-        },
-
-        submittedBy: {
-          include: {
-            profile: true,
-          },
-        },
-
-        reviewedBy: {
-          include: {
-            profile: true,
-          },
-        },
-
-        attachments: true,
+      select: {
+        id: true,
       },
+
+      orderBy: {
+        id: "asc",
+      },
+
+      take,
+
+      ...(cursor
+        ? {
+            cursor: { id: cursor },
+            skip: 1,
+          }
+        : {}),
     });
   }
 }

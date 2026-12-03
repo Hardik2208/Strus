@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+
 import { AuthConstants } from "../constants/auth.constants.js";
 
 import { AppError } from "../../../core/errors/AppError.js";
@@ -10,6 +12,7 @@ import { ForgotPasswordCacheService } from "../cache/forgot-password-cache.servi
 import { AuthEmailService } from "../email/auth-email.service.js";
 
 import { OtpUtil } from "../utils/otp.util.js";
+import { TokenUtil } from "../utils/token.util.js";
 import { RetryUtil } from "../utils/retry.util.js";
 
 export class ForgotPasswordService {
@@ -151,6 +154,24 @@ static async verifyOtp(
     .trim()
     .toLowerCase();
 
+  const jti =
+    crypto.randomUUID();
+
+  // Atomically consume a correct OTP and bind the reset token to it.
+  const consumed =
+    await ForgotPasswordCacheService.consumeOtp(
+      email,
+      OtpUtil.hash(otp),
+      TokenUtil.hash(jti)
+    );
+
+  if (consumed) {
+    return JwtUtil.signResetPasswordToken({
+      email: consumed.email,
+      jti,
+    });
+  }
+
   const session =
     await ForgotPasswordCacheService.get(
       email
@@ -165,31 +186,26 @@ static async verifyOtp(
   }
 
   if (
+    session.resetTokenHash ||
     !OtpUtil.verify(
       otp,
       session.otpHash
     )
   ) {
-    session.attemptCount++;
-
-    if (
-      session.attemptCount >=
-      AuthConstants.OTP_MAX_ATTEMPTS
-    ) {
-      await ForgotPasswordCacheService.delete(
-        email
+    const attempt =
+      await ForgotPasswordCacheService.recordFailedAttempt(
+        email,
+        session.otpHash,
+        AuthConstants.OTP_MAX_ATTEMPTS
       );
 
+    if (attempt?.exhausted) {
       throw new AppError(
         "Maximum verification attempts exceeded.",
         400,
         ErrorCode.INVALID_TOKEN
       );
     }
-
-    await ForgotPasswordCacheService.update(
-      session
-    );
 
     throw new AppError(
       "Invalid verification code.",
@@ -198,9 +214,11 @@ static async verifyOtp(
     );
   }
 
-  return JwtUtil.signResetPasswordToken({
-  email: session.email,
-});
+  throw new AppError(
+    "Invalid verification code.",
+    400,
+    ErrorCode.INVALID_TOKEN
+  );
 }
 }
 

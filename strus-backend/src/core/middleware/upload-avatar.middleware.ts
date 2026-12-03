@@ -1,7 +1,13 @@
+import type {
+  NextFunction,
+  Request,
+  Response,
+} from "express";
 import multer from "multer";
 
 import { AppError } from "../errors/AppError.js";
 import { ErrorCode } from "../errors/ErrorCodes.js";
+import { validateUploadedFileContent } from "../upload/validate-upload-content.js";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 
@@ -35,3 +41,19 @@ export const uploadAvatar = multer({
     callback(null, true);
   },
 });
+
+export function validateAvatarContent(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): void {
+  if (!req.file) {
+    next();
+    return;
+  }
+
+  void validateUploadedFileContent(req.file, {
+    errorCode: ErrorCode.INVALID_FILE_TYPE,
+    message: "Avatar content does not match its MIME type.",
+  }).then(() => next(), next);
+}

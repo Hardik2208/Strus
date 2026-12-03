@@ -1,4 +1,5 @@
 import { redis } from "../../../core/cache/redis.js";
+import { safeJsonGet } from "../../../core/cache/safe-json-get.js";
 
 export class ClientDashboardRequiresAttentionCache {
   private static readonly PREFIX =
@@ -16,13 +17,7 @@ export class ClientDashboardRequiresAttentionCache {
   static async get<T>(
     userId: string
   ): Promise<T | null> {
-    const value = await redis.get(
-      this.key(userId)
-    );
-
-    return value
-      ? JSON.parse(value)
-      : null;
+    return safeJsonGet<T>(this.key(userId));
   }
 
   static async set(

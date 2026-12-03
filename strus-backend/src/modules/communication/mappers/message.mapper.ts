@@ -1,5 +1,35 @@
 import type { MessageWithRelations } from "../types/message.types.js";
+import type { MessageAttachmentType } from "../../../generated/prisma/enums.js";
 
+export interface MessageAttachmentResponseInput {
+  id: string;
+  extension: string;
+  originalName: string;
+  mimeType: string;
+  size: bigint | number;
+  attachmentType: MessageAttachmentType;
+}
+
+/**
+ * Stable metadata derived from real MessageAttachment columns. Authenticated
+ * attachments have no permanent URL; clients request a signed URL through the
+ * attachment URL endpoint after the backend authorizes the participant.
+ */
+export function toMessageAttachmentResponse(
+  attachment: MessageAttachmentResponseInput
+) {
+  return {
+    id: attachment.id,
+    fileName: attachment.extension
+      ? attachment.extension.replace(/^\./, "")
+      : attachment.originalName,
+    originalFileName: attachment.originalName,
+    mimeType: attachment.mimeType,
+    fileSize: Number(attachment.size),
+    extension: attachment.extension,
+    attachmentType: attachment.attachmentType,
+  };
+}
 
 export class MessageMapper {
   static toMessageResponse(
@@ -66,23 +96,7 @@ export class MessageMapper {
 
       attachments:
         message.attachments.map(
-          (attachment: any) => ({
-            id: attachment.id,
-
-            fileName: attachment.fileName,
-
-            originalFileName:
-              attachment.originalFileName,
-
-            mimeType:
-              attachment.mimeType,
-
-            fileSize:
-              attachment.fileSize,
-
-            url:
-              attachment.url,
-          })
+          toMessageAttachmentResponse
         ),
 
       createdAt: message.createdAt,

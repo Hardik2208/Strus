@@ -6,6 +6,7 @@ import type {
 import type { AuthenticatedRequest } from "../../auth/interfaces/auth.interface.js";
 
 import { AgreementAuditService } from "../services/agreement-audit.service.js";
+import { AgreementService } from "../services/agreement.service.js";
 
 import { AgreementAuditMapper } from "../mappers/agreement-audit.mapper.js";
 
@@ -37,9 +38,17 @@ export class AgreementAuditController {
       const cacheKey =
         JSON.stringify(query);
 
+      // AgreementService.get enforces agreement access (including
+      // on its own cache hits) before audit cache data is returned.
+      const agreement =
+        await AgreementService.get(
+          projectId,
+          userId
+        );
+
       const cached =
         await AgreementAuditCache.get(
-          projectId,
+          agreement.id,
           cacheKey
         );
 
@@ -86,7 +95,7 @@ export class AgreementAuditController {
       };
 
       await AgreementAuditCache.set(
-        projectId,
+        agreement.id,
         cacheKey,
         response
       );

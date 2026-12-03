@@ -1,4 +1,5 @@
 import { redis } from "../../../core/cache/redis.js";
+import { safeJsonGet } from "../../../core/cache/safe-json-get.js";
 
 import {
   AgreementParticipantRole
@@ -41,16 +42,9 @@ export class SubmissionCache {
   static async getSubmission<T>(
     submissionId: string
   ): Promise<T | null> {
-    const value =
-      await redis.get(
-        this.submissionKey(
-          submissionId
-        )
-      );
-
-    return value
-      ? JSON.parse(value)
-      : null;
+    return safeJsonGet<T>(
+      this.submissionKey(submissionId)
+    );
   }
 
   // ==================================================
@@ -79,16 +73,9 @@ export class SubmissionCache {
   static async getMilestoneSubmissions<T>(
     milestoneId: string
   ): Promise<T | null> {
-    const value =
-      await redis.get(
-        this.milestoneKey(
-          milestoneId
-        )
-      );
-
-    return value
-      ? JSON.parse(value)
-      : null;
+    return safeJsonGet<T>(
+      this.milestoneKey(milestoneId)
+    );
   }
 
   // ==================================================

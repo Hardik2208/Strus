@@ -1,65 +1,95 @@
 import { apiClient } from '../../../lib/api/api-client';
 import type { ApiSuccess } from '../../../lib/api/api-error';
 import type {
+  AttachmentAccessUrl,
   Conversation,
   Message,
   MessagePage,
+  ReadReceipt,
 } from '../types/communication.types';
+
+export interface SendMessageInput {
+  content: string;
+  files: File[];
+  replyToMessageId?: string;
+}
 
 export const communicationService = {
   getWorkspaceConversation: (workspaceId: string) =>
-    apiClient.get<any, ApiSuccess<Conversation>>(
+    apiClient.get<unknown, ApiSuccess<Conversation>>(
       `/communication/workspaces/${workspaceId}/conversation`
     ),
 
   getProjectConversation: (projectId: string) =>
-    apiClient.get<any, ApiSuccess<Conversation>>(
+    apiClient.get<unknown, ApiSuccess<Conversation>>(
       `/communication/projects/${projectId}/conversation`
     ),
 
-  getMessages: (conversationId: string, cursor?: string) =>
-    apiClient.get<any, ApiSuccess<MessagePage>>(
+  getMessages: (conversationId: string, cursor?: number) =>
+    apiClient.get<unknown, ApiSuccess<MessagePage>>(
       `/communication/conversations/${conversationId}/messages${
-        cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''
+        cursor === undefined
+          ? ''
+          : `?cursor=${encodeURIComponent(String(cursor))}`
       }`
+    ),
+
+  getMessage: (messageId: string) =>
+    apiClient.get<unknown, ApiSuccess<Message>>(
+      `/communication/messages/${messageId}`
     ),
 
   sendMessage: (
     conversationId: string,
-    content: string,
-    files: File[]
+    { content, files, replyToMessageId }: SendMessageInput
   ) => {
     const form = new FormData();
+
+    form.append('type', 'USER');
 
     if (content.trim()) {
       form.append('content', content.trim());
     }
 
+    if (replyToMessageId) {
+      form.append('replyToMessageId', replyToMessageId);
+    }
+
     files.forEach((file) => form.append('attachments', file));
 
-    return apiClient.post<any, ApiSuccess<Message>>(
+    return apiClient.post<unknown, ApiSuccess<Message>>(
       `/communication/conversations/${conversationId}/messages`,
-      form,
-      {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      }
+      form
     );
   },
 
   editMessage: (messageId: string, content: string) =>
-    apiClient.patch<any, ApiSuccess<Message>>(
+    apiClient.patch<unknown, ApiSuccess<Message>>(
       `/communication/messages/${messageId}`,
       { content }
     ),
 
   deleteMessage: (messageId: string) =>
-    apiClient.delete(
+    apiClient.delete<unknown, ApiSuccess<undefined>>(
       `/communication/messages/${messageId}`
     ),
 
-  markRead: (conversationId: string, sequence: number) =>
-    apiClient.patch(
+  markRead: (conversationId: string, lastReadSequence: number) =>
+    apiClient.patch<unknown, ApiSuccess<undefined>>(
       `/communication/conversations/${conversationId}/read`,
-      { lastReadSequence: sequence }
+      { lastReadSequence }
+    ),
+
+  getReadReceipts: (messageId: string) =>
+    apiClient.get<unknown, ApiSuccess<ReadReceipt[]>>(
+      `/communication/messages/${messageId}/read-receipts`
+    ),
+
+  getAttachmentAccessUrl: (
+    messageId: string,
+    attachmentId: string
+  ) =>
+    apiClient.get<unknown, ApiSuccess<AttachmentAccessUrl>>(
+      `/communication/messages/${messageId}/attachments/${attachmentId}/url`
     ),
 };

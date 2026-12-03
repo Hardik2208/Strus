@@ -1,5 +1,7 @@
 import { prisma } from "../../../core/database/prisma.js";
 
+const DASHBOARD_SCAN_LIMIT = 100;
+
 export class ClientDashboardRepository {
   // ==================================================
   // Workspace Summary
@@ -46,6 +48,8 @@ export class ClientDashboardRepository {
     orderBy: {
       updatedAt: "desc",
     },
+
+    take: DASHBOARD_SCAN_LIMIT,
   });
 }
 
@@ -78,6 +82,8 @@ export class ClientDashboardRepository {
         },
       },
     },
+
+    take: DASHBOARD_SCAN_LIMIT,
   });
 }
 
@@ -123,6 +129,8 @@ export class ClientDashboardRepository {
       orderBy: {
         invitedAt: "desc",
       },
+
+      take: DASHBOARD_SCAN_LIMIT,
     });
 
   return invitations.map(

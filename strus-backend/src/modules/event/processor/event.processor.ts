@@ -239,6 +239,16 @@ case NotificationJobType.MILESTONE_COMPLETED: {
 
 }
 
+case NotificationJobType.MILESTONE_REJECTED: {
+
+  await ExecutionNotificationFactory.milestoneRejected(
+    job.payload
+  );
+
+  break;
+
+}
+
 // ======================================================
 // Negotiation
 // ======================================================
@@ -362,7 +372,11 @@ case NotificationJobType.ACTION_REQUEST_EXPIRED: {
 }
 
 default:
-        return;
+        throw new Error(
+          `Unsupported notification job type: ${String(
+            (job as { type: unknown }).type
+          )}`
+        );
 
     }
 

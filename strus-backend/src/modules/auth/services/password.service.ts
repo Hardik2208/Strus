@@ -1,5 +1,6 @@
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
+import { disconnectSocketsForUser } from "../../../core/socket/socket-registry.js";
 
 import { AuthRepository } from "../repositories/auth.repository.js";
 import { PasswordRepository } from "../repositories/password.repository.js";
@@ -81,6 +82,11 @@ export class PasswordService {
     await SessionRepository.revokeOtherSessions(
       userId,
       currentSessionId
+    );
+
+    await disconnectSocketsForUser(
+      userId,
+      { exceptSessionId: currentSessionId }
     );
 
     // ------------------------------------------

@@ -1,24 +1,37 @@
-
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Download,
   FileText,
   Image as ImageIcon,
   LoaderCircle,
   AlertCircle,
+  RefreshCw,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { Button } from '../../../components/ui/Button';
+import { isSafeHttpsUrl } from '../../../lib/security/safe-url';
+import { communicationService } from '../api/communication.service';
 import type { MessageAttachment } from '../types/communication.types';
+import {
+  communicationErrorMessage,
+  formatFileSize,
+} from '../utils/communication';
 
 interface Props {
   attachment: MessageAttachment;
+  messageId: string;
 }
 
 export const MessageAttachmentItem: React.FC<Props> = ({
   attachment,
+  messageId,
 }) => {
+  const [signedUrl, setSignedUrl] = useState<string | null>(
+    null
+  );
+  const [urlLoading, setUrlLoading] = useState(false);
+  const [urlError, setUrlError] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [previewError, setPreviewError] = useState(false);
 
@@ -31,17 +44,67 @@ export const MessageAttachmentItem: React.FC<Props> = ({
   const isPdf = attachment.mimeType === 'application/pdf';
   const canPreview = isImage || isPdf;
 
-  const fileSize = attachment.fileSize
-    ? attachment.fileSize < 1024 * 1024
-      ? `${(attachment.fileSize / 1024).toFixed(1)} KB`
-      : `${(attachment.fileSize / (1024 * 1024)).toFixed(2)} MB`
-    : 'Size unavailable';
+  const loadSecureUrl = useCallback(async () => {
+    setSignedUrl(null);
+    setUrlLoading(true);
+    setUrlError(false);
+
+    try {
+      const response =
+        await communicationService.getAttachmentAccessUrl(
+          messageId,
+          attachment.id
+        );
+
+      if (!isSafeHttpsUrl(response.data.url)) {
+        setUrlError(true);
+        toast.error('Unable to open this attachment.');
+        return;
+      }
+
+      setSignedUrl(response.data.url);
+      setPreviewError(false);
+    } catch (error) {
+      setUrlError(true);
+      toast.error(
+        communicationErrorMessage(
+          error,
+          'Unable to open this attachment.'
+        )
+      );
+    } finally {
+      setUrlLoading(false);
+    }
+  }, [attachment.id, messageId]);
+
+  const directUrl = isSafeHttpsUrl(attachment.url)
+    ? attachment.url
+    : null;
+
+  useEffect(() => {
+    if (directUrl) return;
+
+    void loadSecureUrl();
+  }, [attachment.url, directUrl, loadSecureUrl]);
+
+  const resolvedUrl =
+    directUrl ??
+    (isSafeHttpsUrl(signedUrl)
+      ? signedUrl
+      : null);
 
   const downloadFile = async () => {
+    if (!resolvedUrl) {
+      toast.error(
+        'This attachment is unavailable. Try re-opening it.'
+      );
+      return;
+    }
+
     try {
       setDownloading(true);
 
-      const response = await fetch(attachment.url);
+      const response = await fetch(resolvedUrl);
 
       if (!response.ok) {
         throw new Error('Unable to download attachment.');
@@ -58,22 +121,17 @@ export const MessageAttachmentItem: React.FC<Props> = ({
       link.click();
       link.remove();
 
-      // Delay revocation to allow the browser to start the download.
       window.setTimeout(() => {
         URL.revokeObjectURL(objectUrl);
       }, 1000);
     } catch {
       toast.error(
-        'Download failed. The file may be unavailable or blocked by storage CORS settings.'
+        'Download failed. The signed link may have expired; reopen the attachment and try again.'
       );
     } finally {
       setDownloading(false);
     }
   };
-
-  useEffect(() => {
-    setPreviewError(false);
-  }, [attachment.url]);
 
   return (
     <div
@@ -86,7 +144,6 @@ export const MessageAttachmentItem: React.FC<Props> = ({
         background: 'var(--color-surface)',
       }}
     >
-      {/* File information */}
       <div
         style={{
           display: 'flex',
@@ -118,27 +175,33 @@ export const MessageAttachmentItem: React.FC<Props> = ({
               marginTop: 3,
             }}
           >
-            {attachment.mimeType} · {fileSize}
+            {attachment.mimeType} ·{' '}
+            {attachment.fileSize !== undefined
+              ? formatFileSize(attachment.fileSize)
+              : 'Size unavailable'}
           </div>
         </div>
 
         <Button
           variant="ghost"
           size="sm"
-          onClick={downloadFile}
-          disabled={downloading}
+          onClick={() => void downloadFile()}
+          disabled={downloading || urlLoading}
         >
-          {downloading ? (
+          {downloading || urlLoading ? (
             <LoaderCircle size={15} />
           ) : (
             <Download size={15} />
           )}
-          {downloading ? 'Downloading…' : 'Download'}
+          {downloading
+            ? 'Downloading…'
+            : urlLoading
+              ? 'Preparing…'
+              : 'Download'}
         </Button>
       </div>
 
-      {/* Image preview */}
-      {isImage && !previewError && (
+      {canPreview && resolvedUrl && !previewError && (
         <div
           style={{
             marginTop: 10,
@@ -147,46 +210,37 @@ export const MessageAttachmentItem: React.FC<Props> = ({
             background: 'var(--color-surface-subtle)',
           }}
         >
-          <img
-            src={attachment.url}
-            alt={fileName}
-            loading="lazy"
-            onError={() => setPreviewError(true)}
-            style={{
-              display: 'block',
-              width: '100%',
-              maxHeight: 320,
-              objectFit: 'contain',
-            }}
-          />
+          {isImage ? (
+            <img
+              src={resolvedUrl}
+              alt={fileName}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => setPreviewError(true)}
+              style={{
+                display: 'block',
+                width: '100%',
+                maxHeight: 320,
+                objectFit: 'contain',
+              }}
+            />
+          ) : (
+            <iframe
+              src={resolvedUrl}
+              title={fileName}
+              referrerPolicy="no-referrer"
+              onError={() => setPreviewError(true)}
+              style={{
+                width: '100%',
+                height: 360,
+                border: 0,
+                display: 'block',
+              }}
+            />
+          )}
         </div>
       )}
 
-      {/* PDF preview */}
-      {isPdf && !previewError && (
-        <div
-          style={{
-            marginTop: 10,
-            borderRadius: 'var(--radius-md)',
-            overflow: 'hidden',
-            background: 'var(--color-surface-subtle)',
-          }}
-        >
-          <iframe
-            src={attachment.url}
-            title={fileName}
-            onError={() => setPreviewError(true)}
-            style={{
-              width: '100%',
-              height: 360,
-              border: 0,
-              display: 'block',
-            }}
-          />
-        </div>
-      )}
-
-      {/* Preview unavailable */}
       {canPreview && previewError && (
         <div
           style={{
@@ -194,13 +248,41 @@ export const MessageAttachmentItem: React.FC<Props> = ({
             alignItems: 'center',
             gap: 8,
             marginTop: 10,
-            padding: 10,
             color: 'var(--color-text-secondary)',
             fontSize: 'var(--text-xs)',
           }}
         >
           <AlertCircle size={16} />
           Preview unavailable. You can still download this file.
+        </div>
+      )}
+
+      {!resolvedUrl && !urlLoading && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            marginTop: 10,
+            color: 'var(--color-text-secondary)',
+            fontSize: 'var(--text-xs)',
+          }}
+        >
+          <AlertCircle size={16} />
+          {urlError
+            ? 'Secure link unavailable.'
+            : 'Preparing secure link…'}
+
+          {urlError && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => void loadSecureUrl()}
+            >
+              <RefreshCw size={14} />
+              Retry
+            </Button>
+          )}
         </div>
       )}
     </div>

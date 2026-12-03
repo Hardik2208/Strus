@@ -222,8 +222,8 @@ async function runTests() {
   const ctx = await setupTestData();
   console.log('✅ Test context created for project:', ctx.project.id);
 
-  let createdAssetId = '';
-  let uploadedCloudinaryPublicIds: string[] = [];
+  let createdAssetId: string;
+  const uploadedCloudinaryPublicIds: string[] = [];
 
   try {
     // -------------------------------------------------------------

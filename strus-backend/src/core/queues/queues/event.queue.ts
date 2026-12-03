@@ -17,7 +17,13 @@ export const eventQueue = new Queue(
         delay: 1000,
       },
 
-      removeOnComplete: true,
+      // Retain completed jobs so job-id de-duplication remains effective for
+      // the bounded window. Per-job options from the notification publishers
+      // apply the same retention explicitly.
+      removeOnComplete: {
+        age: 24 * 60 * 60,
+        count: 5000,
+      },
 
       removeOnFail: false,
     },

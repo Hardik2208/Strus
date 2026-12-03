@@ -1,5 +1,4 @@
 import { prisma } from "../../../core/database/prisma.js";
-import { WorkspaceRole } from "../../../generated/prisma/enums.js";
 
 export class EventHelperRepository {
   /**

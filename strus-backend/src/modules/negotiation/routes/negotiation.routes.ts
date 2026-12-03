@@ -10,6 +10,12 @@ const router = Router();
 // Negotiations
 // ==================================================
 
+router.get(
+  "/milestones/:milestoneId/eligibility",
+  authenticate,
+  NegotiationController.getNegotiationEligibility
+);
+
 router.post(
   "/milestones/:milestoneId/negotiations",
   authenticate,

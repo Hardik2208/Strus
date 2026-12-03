@@ -40,6 +40,16 @@ export class ExecutionRecipientResolver {
 
   }
 
+  static async resolveMilestoneRejectedRecipients(
+    milestoneId: string
+  ) {
+
+    return ExecutionHelperRepository.getMilestoneCompletedContext(
+      milestoneId
+    );
+
+  }
+
   static async resolveMilestoneCompletedRecipients(
     milestoneId: string
   ) {

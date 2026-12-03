@@ -1,16 +1,20 @@
 import nodemailer from "nodemailer";
 
+import { env } from "../config/env.js";
+
 export const transporter =
   nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
+    host: env.SMTP_HOST,
 
-    port: Number(process.env.SMTP_PORT),
+    port: env.SMTP_PORT,
 
-    secure: false,
+    secure: env.SMTP_PORT === 465,
+
+    requireTLS: true,
 
     auth: {
-      user: process.env.SMTP_USER,
+      user: env.SMTP_USER,
 
-      pass: process.env.SMTP_PASS,
+      pass: env.SMTP_PASS,
     },
   });

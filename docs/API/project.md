@@ -1913,7 +1913,10 @@ This endpoint exists for lifecycle management, but **ACTIVE** is intended to be 
 ACTIVE may only be requested after the Project Setup Stage reaches READY_TO_START.
 Additionally, all Agreement invitations must have reached a terminal state.
 
-Project activation is rejected while any invitation remains PENDING.
+Project activation is rejected while any invitation remains PENDING. Activation
+re-reads readiness and requires every accepted participant to have at least one
+milestone. The status update is conditional on the observed source status, so a
+concurrent transition receives `409 CONFLICT`.
 ---
 
 ## Authorization
@@ -2035,6 +2038,55 @@ GET /projects/{projectId}/audits?page=1&limit=20&action=UPDATED
 
 ---
 
+# Get Professional Projects
+
+## Endpoint
+
+```text
+GET /me
+```
+
+Full path: `GET /api/v1/project/me`.
+
+## Description
+
+Returns the authenticated user's projects where they are an accepted
+`PROFESSIONAL` agreement participant.
+
+## Authorization
+
+Authenticated professional participant.
+
+## Query Parameters
+
+| Parameter | Type   | Default     | Description                     |
+| --------- | ------ | ----------- | ------------------------------- |
+| page      | Number | 1           | Page number                     |
+| limit     | Number | 20          | Records per page (max 100)      |
+| search    | String | —           | Case-insensitive title/description search |
+| status    | Enum   | —           | Filter by project status        |
+| sort      | Enum   | createdAt   | `createdAt`, `title`, `expectedStartDate`, `expectedCompletionDate` |
+| order     | Enum   | desc        | `asc` / `desc`                  |
+
+## Success Response
+
+```json
+{
+  "success": true,
+  "data": {
+    "projects": [],
+    "pagination": {
+      "page": 1,
+      "limit": 20,
+      "total": 0,
+      "totalPages": 0
+    }
+  }
+}
+```
+
+---
+
 # API Permissions
 
 | Endpoint                | Member              | Admin        | Owner        |
@@ -2058,6 +2110,7 @@ The following endpoints are cached using Redis.
 | GET /projects/:projectId              | ✅     |
 | GET /workspaces/:workspaceId/projects | ✅     |
 | GET /projects/:projectId/audits       | ✅     |
+| GET /me                               | ✅     |
 
 Cache is automatically invalidated after:
 

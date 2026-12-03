@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { useAgreement, useAgreementParticipants } from '../../agreement/hooks/useAgreementQueries';
 import {
   type CreateExecutionPlanDto,
@@ -41,7 +41,7 @@ type ProfessionalSection = {
 interface ExecutionPlanBuilderProps {
   projectId: string;
   onSubmit: (dto: CreateExecutionPlanDto) => Promise<void>;
-  onCancel: () => void;
+  onCancel?: () => void;
   isSubmitting: boolean;
   initialData?: CreateExecutionPlanDto;
 }
@@ -413,29 +413,37 @@ export const ExecutionPlanBuilder: React.FC<ExecutionPlanBuilderProps> = ({
   initialData,
 }) => {
   const { data: agreement } = useAgreement(projectId, 'PROFESSIONALS_ASSIGNED');
-  const { data: participantsData } = useAgreementParticipants(projectId, 'PROFESSIONALS_ASSIGNED');
+  const {
+    data: participantsData,
+    isLoading: participantsLoading,
+    isError: participantsError,
+    refetch: refetchParticipants,
+  } = useAgreementParticipants(projectId, 'PROFESSIONALS_ASSIGNED');
 
   const professionals = (participantsData?.participants ?? []).filter(
     (p) => p.invitationStatus === 'ACCEPTED' && p.role === 'PROFESSIONAL'
   );
 
-  const [sections, setSections] = useState<ProfessionalSection[]>(() => {
-    if (initialData) return initialData.professionals as ProfessionalSection[];
-    return professionals.map((p) => ({
-      agreementParticipantId: p.id,
-      milestones: [emptyMilestone()],
-    }));
-  });
+  // Participants arrive asynchronously. Derive the default sections instead of
+  // copying them into state in an effect; any user edit switches to the
+  // override state and is never replaced when participants resolve.
+  const seededSections = useMemo<ProfessionalSection[]>(
+    () =>
+      initialData?.professionals ??
+      professionals.map((p) => ({
+        agreementParticipantId: p.id,
+        milestones: [emptyMilestone()],
+      })),
+    [initialData, professionals]
+  );
 
-  // Participants arrive asynchronously. Seed the form once they are available,
-  // but never replace milestones the user has already entered.
-  useEffect(() => {
-    if (initialData || sections.length > 0 || professionals.length === 0) return;
-    setSections(professionals.map((p) => ({
-      agreementParticipantId: p.id,
-      milestones: [emptyMilestone()],
-    })));
-  }, [initialData, professionals, sections.length]);
+  const [sectionsOverride, setSectionsOverride] = useState<
+    ProfessionalSection[] | null
+  >(null);
+  const sections = sectionsOverride ?? seededSections;
+  const setSections: React.Dispatch<React.SetStateAction<ProfessionalSection[]>> =
+    (value) =>
+      setSectionsOverride(typeof value === 'function' ? value(sections) : value);
 
   const updateSection = (idx: number, updated: ProfessionalSection) => {
     setSections((prev) => prev.map((s, i) => (i === idx ? updated : s)));
@@ -459,21 +467,39 @@ export const ExecutionPlanBuilder: React.FC<ExecutionPlanBuilderProps> = ({
     });
   };
 
-  const budget = agreement?.budget ?? null;
+  // The API serialises Prisma Decimal budgets as strings.
+  const budget =
+    agreement?.budget != null
+      ? Number(agreement.budget)
+      : null;
   const totalAllocated = sections.flatMap((s) => s.milestones).reduce(
     (sum, m) => sum + (Number(m.paymentAllocation) || 0),
     0
   );
-  const budgetMismatch = budget !== null ;
+  const budgetMismatch =
+    budget !== null &&
+    Math.round(totalAllocated * 100) !== Math.round(budget * 100);
 
   const handleSubmit = async () => {
     if (sections.length === 0) {
       toast.error('No accepted professionals are available for this execution plan.');
       return;
     }
-    // Validate checklist content
+    // Validate checklist content and numeric rules enforced by the backend.
     for (const section of sections) {
       for (const m of section.milestones) {
+        if (!Number.isFinite(m.allocatedDays) || m.allocatedDays <= 0) {
+          toast.error('Allocated days must be greater than zero.');
+          return;
+        }
+        if (!Number.isFinite(m.paymentAllocation) || m.paymentAllocation <= 0) {
+          toast.error('Payment allocation must be greater than zero.');
+          return;
+        }
+        if (!Number.isInteger(m.revisionLimit) || m.revisionLimit < 0) {
+          toast.error('Revision limit cannot be negative.');
+          return;
+        }
         for (const r of m.requirements) {
           if (!r.content.trim()) {
             toast.error('Requirement content cannot be empty.');
@@ -513,6 +539,33 @@ export const ExecutionPlanBuilder: React.FC<ExecutionPlanBuilderProps> = ({
     return `${profile.firstName} ${profile.lastName} (@${profile.username})`;
   };
 
+  if (participantsLoading) {
+    return <p role="status">Loading accepted professionals…</p>;
+  }
+
+  if (participantsError) {
+    return (
+      <div role="alert">
+        Unable to load accepted professionals.
+        <div style={{ marginTop: 8 }}>
+          <button
+            type="button"
+            onClick={() => refetchParticipants()}
+            style={{
+              padding: '6px 12px',
+              borderRadius: '6px',
+              border: '1px solid var(--color-border)',
+              background: 'none',
+              cursor: 'pointer',
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* Budget overview */}
@@ -541,7 +594,7 @@ export const ExecutionPlanBuilder: React.FC<ExecutionPlanBuilderProps> = ({
               Allocated: ₹{totalAllocated.toLocaleString()} / Budget: ₹{budget.toLocaleString()}
               {budgetMismatch && (
                 <span style={{ marginLeft: '8px', color: 'var(--color-error)' }}>
-                  (difference: ₹{Math.abs(totalAllocated).toLocaleString()})
+                  (difference: ₹{Math.abs(totalAllocated - budget).toLocaleString()})
                 </span>
               )}
             </div>
@@ -596,7 +649,7 @@ export const ExecutionPlanBuilder: React.FC<ExecutionPlanBuilderProps> = ({
                   onChange={(updated) => updateMilestone(sIdx, mIdx, updated)}
                   onRemove={() => removeMilestone(sIdx, mIdx)}
                   canRemove={section.milestones.length > 1}
-                  budget={1200}
+                  budget={budget}
                   allocatedSoFar={allocatedSoFar}
                 />
               );
@@ -628,21 +681,23 @@ export const ExecutionPlanBuilder: React.FC<ExecutionPlanBuilderProps> = ({
 
       {/* Action buttons */}
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', paddingTop: '8px', borderTop: '1px solid var(--color-border)' }}>
-        <button
-          type="button"
-          onClick={onCancel}
-          style={{
-            padding: '10px 20px',
-            borderRadius: '8px',
-            border: '1px solid var(--color-border)',
-            background: 'none',
-            cursor: 'pointer',
-            fontSize: '14px',
-            color: 'var(--color-text-secondary)',
-          }}
-        >
-          Cancel
-        </button>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            style={{
+              padding: '10px 20px',
+              borderRadius: '8px',
+              border: '1px solid var(--color-border)',
+              background: 'none',
+              cursor: 'pointer',
+              fontSize: '14px',
+              color: 'var(--color-text-secondary)',
+            }}
+          >
+            Cancel
+          </button>
+        )}
         <button
           type="button"
           onClick={handleSubmit}

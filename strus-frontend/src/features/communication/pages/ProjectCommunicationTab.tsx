@@ -1,5 +1,6 @@
 import React, {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -7,12 +8,7 @@ import React, {
 
 import { useParams } from 'react-router-dom';
 
-import {
-  Paperclip,
-  Send,
-  X,
-} from 'lucide-react';
-
+import { Reply, Send, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { Button } from '../../../components/ui/Button';
@@ -21,48 +17,43 @@ import { Card } from '../../../components/ui/Card';
 import { MessageItem } from '../components/MessageItem';
 
 import { useProjectCommunicationRealtime } from '../hooks/useProjectCommunicationRealtime';
+import { useAuthStore } from '../../auth/store/auth.store';
+import { useProjectDetail } from '../../project/hooks/useProjectQueries';
 
 import {
+  useMarkConversationRead,
   useProjectConversation,
   useProjectConversationMessages,
   useSendProjectMessage,
 } from '../hooks/useCommunication';
 
-const MAX_FILES = 5;
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const MAX_TOTAL_SIZE = 40 * 1024 * 1024;
+import type { Message } from '../types/communication.types';
 
-const ACCEPTED_EXTENSIONS = [
-  '.jpg',
-  '.jpeg',
-  '.png',
-  '.webp',
-  '.gif',
-  '.pdf',
-  '.doc',
-  '.docx',
-  '.xls',
-  '.xlsx',
-  '.csv',
-  '.ppt',
-  '.pptx',
-  '.txt',
-  '.json',
-  '.md',
-];
-
-const ACCEPTED_FILE_TYPES =
-  ACCEPTED_EXTENSIONS.join(',');
+import {
+  COMMUNICATION_LIMITS,
+  communicationErrorMessage,
+  messagePreview,
+  type CommunicationRole,
+} from '../utils/communication';
 
 export const ProjectCommunicationTab: React.FC = () => {
   const { projectId } = useParams<{
     projectId: string;
   }>();
 
-  const [content, setContent] = useState('');
-  const [files, setFiles] = useState<File[]>([]);
+  const currentUserId = useAuthStore(
+    (state) => state.user?.id
+  );
+  const projectQuery = useProjectDetail(
+    projectId || '',
+    Boolean(projectId)
+  );
 
-  const fileInput = useRef<HTMLInputElement>(null);
+  const [content, setContent] = useState('');
+  const [replyingTo, setReplyingTo] =
+    useState<Message | null>(null);
+  const [isNearBottom, setIsNearBottom] = useState(true);
+
   const messagesContainerRef =
     useRef<HTMLDivElement>(null);
   const messagesEndRef =
@@ -73,6 +64,7 @@ export const ProjectCommunicationTab: React.FC = () => {
   const previousMessageCountRef = useRef(0);
   const previousScrollHeightRef =
     useRef<number | null>(null);
+  const lastMarkedSequenceRef = useRef(0);
 
   const conversation = useProjectConversation(
     projectId || ''
@@ -95,10 +87,43 @@ export const ProjectCommunicationTab: React.FC = () => {
     conversationId
   );
 
+  const { mutate: markConversationRead } =
+    useMarkConversationRead(
+      'project',
+      projectId || ''
+    );
+
+  /*
+   * The project creator is the CLIENT participant. Everyone else in a
+   * project conversation is a PROFESSIONAL participant. UX-only fallback:
+   * the backend remains authoritative for moderation.
+   */
+  const currentProjectRole: CommunicationRole =
+    currentUserId &&
+    currentUserId === projectQuery.data?.createdById
+      ? 'CLIENT'
+      : 'PROFESSIONAL';
+
   const allMessages =
     messages.data?.pages.flatMap(
       (page) => page.messages
     ) ?? [];
+
+  const latestSequence =
+    conversation.data?.latestSequence ??
+    allMessages[allMessages.length - 1]?.sequence ??
+    0;
+  const lastReadSequence =
+    conversation.data?.lastReadSequence ?? 0;
+  const unreadCount = conversation.data?.unreadCount ?? 0;
+
+  const latestOwnMessageId = [...allMessages]
+    .reverse()
+    .find(
+      (message) =>
+        message.sender.id === currentUserId &&
+        message.status !== 'DELETED'
+    )?.id;
 
   const scrollToBottom = useCallback(
     (behavior: ScrollBehavior = 'auto') => {
@@ -120,19 +145,57 @@ export const ProjectCommunicationTab: React.FC = () => {
       container.scrollTop -
       container.clientHeight;
 
-    isNearBottomRef.current =
-      distanceFromBottom < 120;
+    const nearBottom = distanceFromBottom < 120;
+
+    isNearBottomRef.current = nearBottom;
+    setIsNearBottom(nearBottom);
   }, []);
 
-  // Reset scroll state when switching projects.
+  useEffect(() => {
+    if (
+      !conversationId ||
+      !latestSequence ||
+      unreadCount <= 0 ||
+      !isNearBottom ||
+      lastReadSequence >= latestSequence ||
+      lastMarkedSequenceRef.current === latestSequence
+    ) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      lastMarkedSequenceRef.current = latestSequence;
+
+      markConversationRead(
+        { conversationId, lastReadSequence: latestSequence },
+        {
+          onError: () => {
+            lastMarkedSequenceRef.current = 0;
+          },
+        }
+      );
+    }, 600);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    conversationId,
+    latestSequence,
+    lastReadSequence,
+    unreadCount,
+    isNearBottom,
+    markConversationRead,
+  ]);
+
+  // Reset scroll and read-tracking state when switching projects.
   useLayoutEffect(() => {
     initialScrollDoneRef.current = false;
     previousMessageCountRef.current = 0;
     isNearBottomRef.current = true;
     previousScrollHeightRef.current = null;
+    lastMarkedSequenceRef.current = 0;
+    setIsNearBottom(true);
   }, [conversationId]);
 
-  // Initial load: open at the latest messages.
   useLayoutEffect(() => {
     if (
       !conversationId ||
@@ -144,7 +207,6 @@ export const ProjectCommunicationTab: React.FC = () => {
     }
 
     scrollToBottom('auto');
-
     initialScrollDoneRef.current = true;
     previousMessageCountRef.current =
       allMessages.length;
@@ -156,8 +218,6 @@ export const ProjectCommunicationTab: React.FC = () => {
     scrollToBottom,
   ]);
 
-  // New messages: scroll only if the user was already
-  // near the bottom.
   useLayoutEffect(() => {
     if (!initialScrollDoneRef.current) return;
 
@@ -175,7 +235,6 @@ export const ProjectCommunicationTab: React.FC = () => {
     previousMessageCountRef.current = currentCount;
   }, [allMessages.length, scrollToBottom]);
 
-  // Preserve viewport when older messages are prepended.
   useLayoutEffect(() => {
     const container = messagesContainerRef.current;
     const previousHeight =
@@ -187,81 +246,8 @@ export const ProjectCommunicationTab: React.FC = () => {
 
     container.scrollTop +=
       container.scrollHeight - previousHeight;
-
     previousScrollHeightRef.current = null;
   }, [messages.data?.pages.length]);
-
-  const handleFileSelection = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const selectedFiles = Array.from(
-      event.target.files ?? []
-    );
-
-    if (!selectedFiles.length) return;
-
-    if (
-      selectedFiles.length >
-      MAX_FILES - files.length
-    ) {
-      toast.error(
-        `Maximum ${MAX_FILES} files allowed.`
-      );
-      event.target.value = '';
-      return;
-    }
-
-    const validFiles: File[] = [];
-
-    let totalSize = files.reduce(
-      (total, file) => total + file.size,
-      0
-    );
-
-    for (const file of selectedFiles) {
-      const extension = file.name
-        .slice(file.name.lastIndexOf('.'))
-        .toLowerCase();
-
-      if (!ACCEPTED_EXTENSIONS.includes(extension)) {
-        toast.error(
-          `${file.name}: Unsupported file type.`
-        );
-        continue;
-      }
-
-      if (file.size > MAX_FILE_SIZE) {
-        toast.error(
-          `${file.name}: Maximum size is 10 MB.`
-        );
-        continue;
-      }
-
-      if (totalSize + file.size > MAX_TOTAL_SIZE) {
-        toast.error(
-          'Combined attachment size cannot exceed 40 MB.'
-        );
-        continue;
-      }
-
-      totalSize += file.size;
-      validFiles.push(file);
-    }
-
-    setFiles((current) => [
-      ...current,
-      ...validFiles,
-    ]);
-
-    // Allows selecting the same file again.
-    event.target.value = '';
-  };
-
-  const removeFile = (index: number) => {
-    setFiles((current) =>
-      current.filter((_, i) => i !== index)
-    );
-  };
 
   const loadOlderMessages = async () => {
     const container = messagesContainerRef.current;
@@ -281,7 +267,6 @@ export const ProjectCommunicationTab: React.FC = () => {
       await messages.fetchNextPage();
     } catch {
       previousScrollHeightRef.current = null;
-
       toast.error(
         'Unable to load older messages.'
       );
@@ -289,9 +274,9 @@ export const ProjectCommunicationTab: React.FC = () => {
   };
 
   const submit = async () => {
-    if (!content.trim() && files.length === 0) {
-      return;
-    }
+    if (send.isPending) return;
+
+    if (!content.trim()) return;
 
     if (!conversationId) {
       toast.error(
@@ -300,57 +285,37 @@ export const ProjectCommunicationTab: React.FC = () => {
       return;
     }
 
-    if (files.length > MAX_FILES) {
-      toast.error('Maximum 5 files allowed.');
-      return;
-    }
-
     if (
-      files.some(
-        (file) => file.size > MAX_FILE_SIZE
-      )
+      content.length > COMMUNICATION_LIMITS.MAX_MESSAGE_LENGTH
     ) {
-      toast.error(
-        'Each file must be 10 MB or smaller.'
-      );
-      return;
-    }
-
-    const totalSize = files.reduce(
-      (total, file) => total + file.size,
-      0
-    );
-
-    if (totalSize > MAX_TOTAL_SIZE) {
-      toast.error(
-        'Combined attachment size cannot exceed 40 MB.'
-      );
+      toast.error('Message cannot exceed 4000 characters.');
       return;
     }
 
     try {
       isNearBottomRef.current = true;
+      setIsNearBottom(true);
 
       await send.mutateAsync({
         content,
-        files,
+        files: [],
+        ...(replyingTo
+          ? { replyToMessageId: replyingTo.id }
+          : {}),
       });
 
       setContent('');
-      setFiles([]);
-
-      if (fileInput.current) {
-        fileInput.current.value = '';
-      }
+      setReplyingTo(null);
 
       requestAnimationFrame(() =>
         scrollToBottom('smooth')
       );
-    } catch (error: any) {
+    } catch (error) {
       toast.error(
-        error?.response?.data?.message ??
-          error?.message ??
+        communicationErrorMessage(
+          error,
           'Unable to send message.'
+        )
       );
     }
   };
@@ -367,8 +332,21 @@ export const ProjectCommunicationTab: React.FC = () => {
 
   if (conversation.isError || !conversationId) {
     return (
-      <Card>
-        Project conversation unavailable.
+      <Card
+        style={{
+          display: 'grid',
+          gap: 12,
+          justifyItems: 'start',
+        }}
+      >
+        <span>Project conversation unavailable.</span>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void conversation.refetch()}
+        >
+          Retry
+        </Button>
       </Card>
     );
   }
@@ -379,15 +357,27 @@ export const ProjectCommunicationTab: React.FC = () => {
 
   if (messages.isError) {
     return (
-      <Card>
-        Unable to load project messages.
+      <Card
+        style={{
+          display: 'grid',
+          gap: 12,
+          justifyItems: 'start',
+        }}
+      >
+        <span>Unable to load project messages.</span>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void messages.refetch()}
+        >
+          Retry
+        </Button>
       </Card>
     );
   }
 
   return (
     <Card style={{ overflow: 'hidden' }}>
-      {/* Header */}
       <div
         style={{
           padding: 'var(--space-20)',
@@ -395,9 +385,32 @@ export const ProjectCommunicationTab: React.FC = () => {
             '1px solid var(--color-border)',
         }}
       >
-        <h3 style={{ margin: 0 }}>
-          Project conversation
-        </h3>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
+          <h3 style={{ margin: 0 }}>
+            Project conversation
+          </h3>
+
+          {unreadCount > 0 && (
+            <span
+              style={{
+                padding: '2px 8px',
+                borderRadius: 999,
+                background: 'var(--color-primary-soft)',
+                color: 'var(--color-primary)',
+                fontSize: 'var(--text-xs)',
+                fontWeight: 600,
+              }}
+            >
+              {unreadCount} unread
+            </span>
+          )}
+        </div>
 
         <p
           style={{
@@ -406,12 +419,22 @@ export const ProjectCommunicationTab: React.FC = () => {
             marginTop: 4,
           }}
         >
-          Share project updates, decisions, and
-          delivery context with the project team.
+          Share project updates, decisions, and delivery
+          context with the project team.
+        </p>
+
+        <p
+          style={{
+            marginTop: 8,
+            fontSize: 'var(--text-xs)',
+            color: 'var(--color-text-secondary)',
+          }}
+        >
+          Attachments are not available in project
+          conversations.
         </p>
       </div>
 
-      {/* Messages */}
       <div
         ref={messagesContainerRef}
         onScroll={handleMessagesScroll}
@@ -458,15 +481,22 @@ export const ProjectCommunicationTab: React.FC = () => {
           <MessageItem
             key={message.id}
             message={message}
-            currentRole="MEMBER"
+            currentRole={currentProjectRole}
             scope="project"
+            isUnread={
+              message.sequence > lastReadSequence &&
+              message.sender.id !== currentUserId
+            }
+            showReadReceipts={
+              message.id === latestOwnMessageId
+            }
+            onReply={(target) => setReplyingTo(target)}
           />
         ))}
 
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Composer */}
       <div
         style={{
           borderTop:
@@ -474,45 +504,76 @@ export const ProjectCommunicationTab: React.FC = () => {
           padding: 'var(--space-16)',
         }}
       >
-        {files.length > 0 && (
+        {replyingTo && (
           <div
             style={{
-              display: 'flex',
-              gap: 8,
-              flexWrap: 'wrap',
               marginBottom: 8,
+              padding: '8px 10px',
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid var(--color-border)',
+              background: 'var(--color-surface-subtle)',
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 8,
             }}
           >
-            {files.map((file, index) => (
-              <span
-                key={`${file.name}-${index}`}
+            <Reply size={15} />
+
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <strong style={{ fontSize: 'var(--text-xs)' }}>
+                Replying to #{replyingTo.sequence}
+              </strong>
+
+              <div
                 style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
                   fontSize: 'var(--text-xs)',
-                  background:
-                    'var(--color-primary-soft)',
-                  padding: '4px 8px',
-                  borderRadius: 999,
+                  color: 'var(--color-text-secondary)',
+                  overflowWrap: 'anywhere',
                 }}
               >
-                {file.name}
+                {messagePreview(replyingTo.content)}
+              </div>
+            </div>
 
-                <button
-                  type="button"
-                  onClick={() => removeFile(index)}
-                  aria-label={`Remove ${file.name}`}
-                  style={{
-                    border: 0,
-                    background: 'transparent',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <X size={12} />
-                </button>
-              </span>
-            ))}
+            <button
+              type="button"
+              aria-label="Cancel reply"
+              onClick={() => setReplyingTo(null)}
+              style={{
+                border: 0,
+                background: 'transparent',
+                cursor: 'pointer',
+              }}
+            >
+              <X size={14} />
+            </button>
+          </div>
+        )}
+
+        {send.isError && (
+          <div
+            style={{
+              marginBottom: 8,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              fontSize: 'var(--text-xs)',
+              color: 'var(--color-text-secondary)',
+            }}
+          >
+            <span>
+              {communicationErrorMessage(
+                send.error,
+                'Message could not be sent.'
+              )}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => void submit()}
+            >
+              Retry
+            </Button>
           </div>
         )}
 
@@ -532,6 +593,9 @@ export const ProjectCommunicationTab: React.FC = () => {
           }}
           placeholder="Write a message…"
           rows={3}
+          maxLength={
+            COMMUNICATION_LIMITS.MAX_MESSAGE_LENGTH
+          }
           style={{
             width: '100%',
             resize: 'vertical',
@@ -546,44 +610,10 @@ export const ProjectCommunicationTab: React.FC = () => {
         <div
           style={{
             display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
+            justifyContent: 'flex-end',
             marginTop: 8,
           }}
         >
-          <div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() =>
-                fileInput.current?.click()
-              }
-            >
-              <Paperclip size={15} />
-              Attach
-            </Button>
-
-            <input
-              ref={fileInput}
-              type="file"
-              multiple
-              hidden
-              accept={ACCEPTED_FILE_TYPES}
-              onChange={handleFileSelection}
-            />
-
-            <p
-              style={{
-                fontSize: 'var(--text-xs)',
-                color: 'var(--color-text-secondary)',
-                marginTop: 4,
-                marginBottom: 0,
-              }}
-            >
-              Max 5 files · 10 MB each · 40 MB total
-            </p>
-          </div>
-
           <Button
             size="sm"
             onClick={() => void submit()}

@@ -17,23 +17,42 @@ import {
   DisputeCache,
 } from "../cache/dispute.cache.js";
 
-import {
-  DisputeMapper,
-} from "../mappers/dispute.mapper.js";
-
 import type {
   MilestoneIdParamDto,
+} from "../dtos/milestone-id-param.dto.js";
+
+import {
+  milestoneIdParamSchema,
 } from "../dtos/milestone-id-param.dto.js";
 
 import type {
   DisputeIdParamDto,
 } from "../dtos/dispute-id-param.dto.js";
 
+import {
+  disputeIdParamSchema,
+} from "../dtos/dispute-id-param.dto.js";
+
 import type {
   CreateDisputeDto,
 } from "../dtos/create-dispute.dto.js";
 
+import {
+  createDisputeSchema,
+} from "../dtos/create-dispute.dto.js";
+
+import {
+  getDisputesQuerySchema,
+} from "../dtos/get-disputes-query.dto.js";
+
 import { DisputePublisher } from "../../event/publishers/dispute.publisher.js";
+
+import { DisputeRepository } from "../repositories/dispute.repository.js";
+import { ExecutionPermissionService } from "../../execution/services/execution-permission.service.js";
+import { AppError } from "../../../core/errors/AppError.js";
+import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
+import { invalidateAfterCommit } from "../../../core/cache/invalidate-after-commit.js";
+import { logger } from "../../../core/logger/index.js";
 
 export class DisputeController {
 
@@ -58,58 +77,129 @@ export class DisputeController {
 
       const {
         milestoneId,
-      } = req.params;
+      } =
+        milestoneIdParamSchema.parse(
+          req.params
+        );
 
       const dto =
-        req.body as CreateDisputeDto;
+        createDisputeSchema.parse(
+          req.body
+        );
 
-      const result =
-  await prisma.$transaction(
-    (tx) =>
-      DisputeService.createDispute(
-        tx,
-        {
-          milestoneId,
-
-          userId,
-
-          reason:
-            dto.reason,
-
-          requestedResolution:
-            dto.requestedResolution,
-        }
-      )
-  );
-
-const dispute =
-  result.response;
-
-await DisputePublisher.publishDisputeCreated({
-
-  disputeId:
-    result.event.disputeId,
-
-  projectId:
-    result.event.projectId,
-
-  createdById:
-    result.event.createdById,
-
-});
-
-      
-      await Promise.all([
-
-        DisputeCache.invalidateMilestone(
+      // Dispute escalation is client-only. Assigned professionals must use
+      // the Negotiation response endpoints, not a creation endpoint.
+      const context =
+        await DisputeRepository.findCreateContext(
           milestoneId
-        ),
+        );
 
-        DisputeCache.invalidateDispute(
-          dispute.id
-        ),
+      if (!context) {
+        throw new AppError(
+          "Milestone not found.",
+          404,
+          ErrorCode.MILESTONE_NOT_FOUND
+        );
+      }
 
-      ]);
+      await ExecutionPermissionService.ensureExecutionAccess(
+        context.projectId,
+        userId
+      );
+
+      const isClient =
+        context.project.createdById ===
+        userId;
+
+      if (!isClient) {
+        throw new AppError(
+          "Only the project client can create a dispute for this milestone.",
+          403,
+          ErrorCode.INSUFFICIENT_PERMISSIONS
+        );
+      }
+
+      let result;
+
+      try {
+        result =
+          await prisma.$transaction(
+            (tx) =>
+              DisputeService.createDispute(
+                tx,
+                {
+                  milestoneId,
+
+                  userId,
+
+                  reason:
+                    dto.reason,
+
+                  requestedResolution:
+                    dto.requestedResolution,
+                }
+              )
+          );
+      } catch (error) {
+        if (
+          typeof error === "object" &&
+          error !== null &&
+          "code" in error &&
+          error.code === "P2002"
+        ) {
+          throw new AppError(
+            "A dispute already exists for this milestone.",
+            409,
+            ErrorCode.CONFLICT
+          );
+        }
+
+        throw error;
+      }
+
+      const dispute =
+        result.response;
+
+      // The database transaction is already committed here. A queue failure
+      // must not roll back the dispute or prevent cache invalidation.
+      try {
+        await DisputePublisher.publishDisputeCreated({
+
+          disputeId:
+            result.event.disputeId,
+
+          projectId:
+            result.event.projectId,
+
+          createdById:
+            result.event.createdById,
+
+        });
+      } catch (error) {
+        logger.error(
+          {
+            err: error,
+            disputeId:
+              result.event.disputeId,
+          },
+          "Dispute created event publish failed after commit."
+        );
+      }
+
+      await invalidateAfterCommit(
+        "Dispute creation",
+        [
+          () =>
+            DisputeCache.invalidateMilestone(
+              milestoneId
+            ),
+
+          () =>
+            DisputeCache.invalidateDispute(
+              dispute.id
+            ),
+        ]
+      );
 
       res.status(201).json({
 
@@ -146,7 +236,29 @@ static async getById(
 
     const {
       disputeId,
-    } = req.params;
+    } =
+      disputeIdParamSchema.parse(
+        req.params
+      );
+
+    // Resolve the owning project and authorize before any cache hit.
+    const projectId =
+      await DisputeRepository.findProjectIdByDispute(
+        disputeId
+      );
+
+    if (!projectId) {
+      throw new AppError(
+        "Dispute not found.",
+        404,
+        ErrorCode.NOT_FOUND
+      );
+    }
+
+    await ExecutionPermissionService.ensureExecutionAccess(
+      projectId,
+      req.user.id
+    );
 
     const cached =
       await DisputeCache.getDispute(
@@ -211,17 +323,37 @@ static async getByMilestone(
 
     const {
       milestoneId,
-    } = req.params;
-
-    const page =
-      Number(
-        req.query.page ?? 1
+    } =
+      milestoneIdParamSchema.parse(
+        req.params
       );
 
-    const limit =
-      Number(
-        req.query.limit ?? 10
+    const {
+      page,
+      limit,
+    } =
+      getDisputesQuerySchema.parse(
+        req.query
       );
+
+    // Resolve the owning project and authorize before any cache hit.
+    const projectId =
+      await DisputeRepository.findProjectIdByMilestone(
+        milestoneId
+      );
+
+    if (!projectId) {
+      throw new AppError(
+        "Milestone not found.",
+        404,
+        ErrorCode.NOT_FOUND
+      );
+    }
+
+    await ExecutionPermissionService.ensureExecutionAccess(
+      projectId,
+      req.user.id
+    );
 
     const cached =
       await DisputeCache.get(

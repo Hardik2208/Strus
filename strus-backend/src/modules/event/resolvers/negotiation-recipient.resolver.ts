@@ -1,4 +1,7 @@
 import { NegotiationRepository } from "../repositories/negotiation.repository.js";
+import {
+  buildNegotiationExpiredRecipients,
+} from "../utils/negotiation-recipient-pairs.js";
 
 export class NegotiationRecipientResolver {
 
@@ -140,8 +143,48 @@ export class NegotiationRecipientResolver {
     negotiationId: string
   ) {
 
-    return this.resolveNegotiationAccepted(
-      negotiationId
-    );
+    const context =
+      await this.getContext(
+        negotiationId
+      );
+
+    if (!context) {
+      return null;
+    }
+
+    const recipients =
+      buildNegotiationExpiredRecipients(
+        context.project.agreement!.createdById,
+        context.milestone
+          .agreementParticipant.userId
+      );
+
+    return {
+
+      negotiationId:
+        context.id,
+
+      projectId:
+        context.projectId,
+
+      projectTitle:
+        context.project.title,
+
+      milestoneId:
+        context.milestone.id,
+
+      milestoneOrder:
+        context.milestone.order,
+
+      agreementParticipantId:
+        context.milestone.agreementParticipantId,
+
+      clientRecipientIds:
+        recipients.clientRecipientIds,
+
+      professionalRecipientIds:
+        recipients.professionalRecipientIds,
+
+    };
   }
 }

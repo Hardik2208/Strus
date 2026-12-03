@@ -1,4 +1,5 @@
 import { redis } from "../../../core/cache/redis.js";
+import { safeJsonGet } from "../../../core/cache/safe-json-get.js";
 
 import type { CheckUsernameResponse } from "../interfaces/check-username-response.interface.js";
 
@@ -12,15 +13,9 @@ export class UsernameCache {
   static async get(
     username: string
   ): Promise<CheckUsernameResponse | null> {
-    const cached = await redis.get(
+    return safeJsonGet<CheckUsernameResponse>(
       `${CACHE_PREFIX}${username}`
     );
-
-    if (!cached) {
-      return null;
-    }
-
-    return JSON.parse(cached) as CheckUsernameResponse;
   }
 
   static async set(

@@ -1,6 +1,9 @@
 import { apiClient } from "../../../lib/api/api-client";
 import type { ApiSuccess } from "../../../lib/api/api-error";
 
+import { eventService } from "../../events/services/event.service";
+import type { EventCursor } from "../../events/types/event.types";
+
 import type {
   ClientDashboardOverview,
   RequiresAttentionItem,
@@ -8,8 +11,6 @@ import type {
   ActiveProject,
   QuickAction,
 } from "../types/dashboard.types";
-
-import type { EventListResponse } from "../../events/types/event.types";
 
 export const dashboardService = {
   // CLIENT DASHBOARD
@@ -47,17 +48,13 @@ export const dashboardService = {
   },
 
   // EVENTS MODULE INTEGRATION
-  // These are not Dashboard module endpoints.
+  // These are events endpoints, centralized in the events service.
 
-  getClientActivities(limit = 5) {
-    return apiClient.get<unknown, ApiSuccess<EventListResponse>>(
-      `/events/dashboard/client?limit=${limit}`
-    );
+  getClientActivities(limit = 5, cursor?: EventCursor | null) {
+    return eventService.getEvents("client", cursor, limit);
   },
 
-  getProfessionalActivities(limit = 5) {
-    return apiClient.get<unknown, ApiSuccess<EventListResponse>>(
-      `/events/dashboard/professional?limit=${limit}`
-    );
+  getProfessionalActivities(limit = 5, cursor?: EventCursor | null) {
+    return eventService.getEvents("professional", cursor, limit);
   },
 };

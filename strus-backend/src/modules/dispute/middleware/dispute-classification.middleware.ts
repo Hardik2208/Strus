@@ -1,12 +1,22 @@
+import type {
+  Prisma,
+} from "../../../generated/prisma/client.js";
+
 import {
   DisputeOrigin,
-  MilestoneStatus,
-  SubmissionStatus,
 } from "../../../generated/prisma/enums.js";
+
+import { prisma } from "../../../core/database/prisma.js";
+import { AppError } from "../../../core/errors/AppError.js";
+import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 
 import {
   DisputeHelperRepository,
 } from "../repositories/dispute-helper.repository.js";
+
+import {
+  evaluateDisputeEligibility,
+} from "../utils/dispute-eligibility.js";
 
 export class DisputeClassificationMiddleware {
 
@@ -15,7 +25,8 @@ export class DisputeClassificationMiddleware {
   // ==================================================
 
   static async determineDisputeType(
-    milestoneId: string
+    milestoneId: string,
+    db: Prisma.TransactionClient | typeof prisma = prisma
   ): Promise<DisputeOrigin> {
 
     // ================================================
@@ -24,84 +35,56 @@ export class DisputeClassificationMiddleware {
 
     const milestone =
       await DisputeHelperRepository.findMilestoneForDispute(
-        milestoneId
+        milestoneId,
+        db
       );
 
     if (!milestone) {
 
-      throw new Error(
-        "Milestone not found."
+      throw new AppError(
+        "Milestone not found.",
+        404,
+        ErrorCode.MILESTONE_NOT_FOUND
       );
 
     }
 
     // ================================================
-    // Existing Dispute
+    // Classify From Transaction-Scoped State
     // ================================================
 
-    if (
-      milestone.dispute
-    ) {
+    const eligibility =
+      evaluateDisputeEligibility({
+        milestoneStatus:
+          milestone.status,
 
-      throw new Error(
-        "A dispute already exists for this milestone."
-      );
+        latestSubmissionStatus:
+          milestone.submissions[0]?.status ?? null,
 
-    }
+        hasExistingDispute:
+          Boolean(milestone.dispute),
+      });
 
-    // ================================================
-    // Latest Submission
-    // ================================================
+    if (!eligibility.eligible) {
 
-    const latestSubmission =
-      milestone.submissions[0];
-
-    // ================================================
-    // PRE SUBMISSION
-    // ================================================
-
-    if (!latestSubmission) {
-
-      if (
-        milestone.status !==
-        MilestoneStatus.IN_PROGRESS
-      ) {
-
-        throw new Error(
-          "Pre-submission disputes can only be created for milestones in progress."
+      if (eligibility.reason === "A dispute already exists for this milestone.") {
+        throw new AppError(
+          eligibility.reason,
+          409,
+          ErrorCode.CONFLICT
         );
-
       }
 
-      return DisputeOrigin.PRE_SUBMISSION;
+      throw new AppError(
+        eligibility.reason ??
+          "This milestone is not eligible for dispute creation.",
+        400,
+        ErrorCode.INVALID_REQUEST
+      );
 
     }
 
-    // ================================================
-    // POST SUBMISSION
-    // ================================================
-
-    if (
-
-      latestSubmission.status ===
-      SubmissionStatus.REJECTED &&
-
-      milestone.status ===
-      MilestoneStatus.REVISION_LIMIT_REACHED
-
-    ) {
-
-      return DisputeOrigin.POST_SUBMISSION;
-
-    }
-
-    // ================================================
-    // Invalid
-    // ================================================
-
-    throw new Error(
-      "This milestone is not eligible for dispute creation."
-    );
+    return eligibility.origin as DisputeOrigin;
 
   }
 

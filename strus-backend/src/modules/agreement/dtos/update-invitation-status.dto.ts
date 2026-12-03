@@ -7,7 +7,6 @@ export const updateInvitationStatusSchema =
     status: z.enum([
       AgreementInvitationStatus.ACCEPTED,
       AgreementInvitationStatus.DECLINED,
-      AgreementInvitationStatus.WITHDRAWN,
     ]),
   });
 

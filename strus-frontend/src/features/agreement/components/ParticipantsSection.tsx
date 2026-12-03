@@ -13,12 +13,30 @@ interface ParticipantsSectionProps {
 }
 
 export const ParticipantsSection: React.FC<ParticipantsSectionProps> = ({ projectId, setupStage, isCreator, isEditable }) => {
-  const { data: participantsData, isLoading } = useAgreementParticipants(projectId, setupStage);
+  const {
+    data: participantsData,
+    isLoading,
+    isError,
+    refetch,
+  } = useAgreementParticipants(projectId, setupStage);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
 
   if (isLoading && setupStage !== 'PROJECT_CREATED') {
     return (
       <div style={{ height: '150px', backgroundColor: 'var(--color-surface-subtle)', borderRadius: '8px', animation: 'pulse 1.5s infinite ease-in-out' }} />
+    );
+  }
+
+  if (isError) {
+    return (
+      <div style={{ padding: 'var(--space-16)', backgroundColor: 'var(--color-surface-subtle)', borderRadius: '8px', textAlign: 'center' }}>
+        <p style={{ color: 'var(--color-text-secondary)', marginBottom: 'var(--space-8)' }}>
+          Unable to load participants.
+        </p>
+        <Button size="sm" variant="outline" onClick={() => void refetch()}>
+          Retry
+        </Button>
+      </div>
     );
   }
 

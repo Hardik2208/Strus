@@ -1,4 +1,6 @@
 import dotenv from "dotenv";
+
+import { durationToSeconds, parseDurationToMs } from "./duration.js";
 import { envSchema } from "./schema.js";
 
 dotenv.config();
@@ -15,4 +17,11 @@ if (!parsed.success) {
 
 export const env = parsed.data;
 
-export const REFRESH_TOKEN_EXPIRY_DAYS = 30;
+export const ACCESS_TOKEN_TTL_SECONDS =
+  durationToSeconds(env.JWT_ACCESS_EXPIRES_IN);
+
+export const REFRESH_TOKEN_TTL_MS =
+  parseDurationToMs(env.JWT_REFRESH_EXPIRES_IN);
+
+export const REFRESH_TOKEN_TTL_SECONDS =
+  Math.floor(REFRESH_TOKEN_TTL_MS / 1000);

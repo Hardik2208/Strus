@@ -1,7 +1,6 @@
+import { addEventJob } from "../utils/add-event-job.js";
 import type { JobsOptions } from "bullmq";
 
-import { eventQueue } from "../../../core/queues/queues/event.queue.js";
-import { JOB_NAMES } from "../../../core/queues/queue.constants.js";
 
 import type {
   NotificationJob,
@@ -33,11 +32,7 @@ export class AgreementPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
 
   }
 
@@ -54,11 +49,7 @@ export class AgreementPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
 
   }
 
@@ -75,11 +66,7 @@ export class AgreementPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
 
   }
 
@@ -96,11 +83,7 @@ export class AgreementPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
 
   }
 
@@ -117,11 +100,7 @@ export class AgreementPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
 
   }
 
@@ -138,11 +117,7 @@ export class AgreementPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
 
   }
 
@@ -159,11 +134,7 @@ export class AgreementPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
 
   }
 

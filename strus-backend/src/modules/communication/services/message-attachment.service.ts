@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import path from "path";
 import { MessageAttachmentType } from "../../../generated/prisma/enums.js";
 import { CloudinaryService } from "../../../core/storage/cloudinary.service.js";
+import { resolveMessageAttachmentDeliveryType } from "../utils/message-attachment-policy.js";
 
 export interface UploadedAttachment {
   originalName: string;
@@ -11,9 +12,11 @@ export interface UploadedAttachment {
   size: number;
 
   publicId: string;
+  /** Never persist the permanent URL for authenticated uploads. */
   url: string;
 
   resourceType: "image" | "video" | "raw";
+  deliveryType: "upload" | "authenticated";
 
   attachmentType: MessageAttachmentType;
 }
@@ -22,6 +25,7 @@ export interface UploadedAttachment {
 export interface PersistedAttachment {
   publicId: string;
   mimeType: string;
+  url?: string | null;
 }
 
 export class MessageAttachmentService {
@@ -112,6 +116,8 @@ export class MessageAttachmentService {
 
               resourceType:
                 this.getResourceType(file),
+
+              type: "authenticated",
             }
           );
 
@@ -122,8 +128,9 @@ export class MessageAttachmentService {
   extension,
   size: upload.bytes,
   publicId: upload.publicId,
-  url: upload.url,
+  url: "",
   resourceType: this.toResourceType(upload.resourceType),
+  deliveryType: "authenticated",
   attachmentType: this.getAttachmentType(file),
 });
       }
@@ -134,7 +141,8 @@ export class MessageAttachmentService {
         uploaded.map((file) =>
           CloudinaryService.delete(
             file.publicId,
-            file.resourceType
+            file.resourceType,
+            file.deliveryType
           )
         )
       );
@@ -190,7 +198,8 @@ static async deleteAttachments(
     attachments.map((attachment) =>
       CloudinaryService.delete(
         attachment.publicId,
-        attachment.resourceType
+        attachment.resourceType,
+        attachment.deliveryType
       )
     )
   );
@@ -207,7 +216,10 @@ static async deletePersistedAttachments(
     attachments.map((attachment) =>
       CloudinaryService.delete(
         attachment.publicId,
-        this.mimeTypeToResourceType(attachment.mimeType)
+        this.mimeTypeToResourceType(attachment.mimeType),
+        resolveMessageAttachmentDeliveryType(
+          attachment.url
+        )
       )
     )
   );

@@ -3,12 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useAuthStore } from "../../auth/store/auth.store";
 import { dashboardService } from "../services/dashboard.service";
+import { useEventList } from "../../events/hooks/useEvents";
 
 import { OverviewCards } from "../components/widgets/OverviewCards";
 import { ActiveProjectsWidget } from "../components/widgets/ActiveProjects";
 import { QuickActionsWidget } from "../components/widgets/QuickActions";
 import { MetricSkeleton, ProjectCardSkeleton } from "../components/widgets/Skeletons";
 import { EmptyState } from "../components/widgets/EmptyStates";
+import { Button } from "../../../components/ui/Button";
 import { RecentActivitiesWidget } from "../components/widgets/RecentActivities";
 import { PendingInvitationsWidget } from "../components/widgets/PendingInvitations";
 
@@ -24,6 +26,7 @@ export const ProfessionalDashboardPage: React.FC = () => {
     data: overview,
     isLoading: loadingOverview,
     isError: errorOverview,
+    refetch: refetchOverview,
   } = useQuery({
     queryKey: ["dashboard", "professional", "overview", userId],
     queryFn: async () =>
@@ -37,6 +40,7 @@ export const ProfessionalDashboardPage: React.FC = () => {
     data: projects = [],
     isLoading: loadingProjects,
     isError: errorProjects,
+    refetch: refetchProjects,
   } = useQuery({
     queryKey: ["dashboard", "professional", "active-projects", userId],
     queryFn: async () =>
@@ -51,6 +55,7 @@ export const ProfessionalDashboardPage: React.FC = () => {
     data: invitationsData,
     isLoading: loadingInvitations,
     isError: errorInvitations,
+    refetch: refetchInvitations,
   } = usePendingAgreementInvitations();
 
   // PROFESSIONAL QUICK ACTIONS
@@ -59,6 +64,7 @@ export const ProfessionalDashboardPage: React.FC = () => {
     data: quickActions = [],
     isLoading: loadingActions,
     isError: errorActions,
+    refetch: refetchActions,
   } = useQuery({
     queryKey: ["dashboard", "professional", "quick-actions", userId],
     queryFn: async () =>
@@ -72,12 +78,8 @@ export const ProfessionalDashboardPage: React.FC = () => {
     data: activitiesData,
     isLoading: loadingActivities,
     isError: errorActivities,
-  } = useQuery({
-    queryKey: ["events", "dashboard", "professional", userId, 10],
-    queryFn: async () =>
-      (await dashboardService.getProfessionalActivities(10)).data,
-    enabled: isAuthenticated && Boolean(userId),
-  });
+    refetch: refetchActivities,
+  } = useEventList("professional", 10);
 
   const overviewMetrics = overview
     ? [
@@ -148,6 +150,7 @@ export const ProfessionalDashboardPage: React.FC = () => {
           <EmptyState
             title="Unable to load overview"
             description="There was a problem loading your dashboard metrics."
+            action={<Button variant="outline" onClick={() => void refetchOverview()}>Retry</Button>}
           />
         ) : (
           <OverviewCards metrics={overviewMetrics} />
@@ -193,6 +196,7 @@ export const ProfessionalDashboardPage: React.FC = () => {
             <EmptyState
               title="Unable to load active projects"
               description="We couldn't fetch your active projects right now."
+              action={<Button variant="outline" onClick={() => void refetchProjects()}>Retry</Button>}
             />
           ) : (
             <ActiveProjectsWidget projects={projects} />
@@ -219,6 +223,7 @@ export const ProfessionalDashboardPage: React.FC = () => {
             <EmptyState
               title="Unable to load invitations"
               description="Open the Invitations section to check again."
+              action={<Button variant="outline" onClick={() => void refetchInvitations()}>Retry</Button>}
             />
           ) : (
             <PendingInvitationsWidget
@@ -247,10 +252,14 @@ export const ProfessionalDashboardPage: React.FC = () => {
             <EmptyState
               title="Unable to load activity"
               description="Recent activity is temporarily unavailable."
+              action={<Button variant="outline" onClick={() => void refetchActivities()}>Retry</Button>}
             />
           ) : (
             <RecentActivitiesWidget
-              activities={activitiesData?.data || []}
+              activities={
+                activitiesData?.pages.flatMap((page) => page.data) ?? []
+              }
+              perspective="professional"
             />
           )}
         </section>
@@ -276,6 +285,7 @@ export const ProfessionalDashboardPage: React.FC = () => {
           <EmptyState
             title="Unable to load quick actions"
             description="The dashboard shortcuts could not be loaded."
+            action={<Button variant="outline" onClick={() => void refetchActions()}>Retry</Button>}
           />
         ) : (
           <QuickActionsWidget actions={quickActions} />

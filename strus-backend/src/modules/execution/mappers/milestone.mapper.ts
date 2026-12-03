@@ -1,9 +1,28 @@
-import type { Milestone } from "../../../generated/prisma/client.js";
+import type {
+  Milestone,
+  MilestoneAcceptanceCriteria,
+  MilestoneDeliverable,
+  MilestoneRequirement,
+} from "../../../generated/prisma/client.js";
+
+import { buildEffectiveDeadlineInfo } from "../utils/milestone-extension-workflow.js";
+
+type MilestoneWithSpecifications = Milestone & {
+  requirements?: MilestoneRequirement[];
+  deliverables?: MilestoneDeliverable[];
+  acceptanceCriteria?: MilestoneAcceptanceCriteria[];
+};
 
 export class MilestoneMapper {
   static toResponse(
-    milestone: Milestone
+    milestone: MilestoneWithSpecifications
   ) {
+    const deadline = buildEffectiveDeadlineInfo(
+      milestone.startedAt,
+      milestone.allocatedDays,
+      milestone.extensionDays
+    );
+
     return {
       id: milestone.id,
 
@@ -20,6 +39,12 @@ export class MilestoneMapper {
 
       extensionDays:
         milestone.extensionDays,
+
+      effectiveTotalDays:
+        deadline.effectiveTotalDays,
+
+      effectiveDeadline:
+        deadline.effectiveDeadline,
 
       paymentAllocation:
         milestone.paymentAllocation,
@@ -47,11 +72,26 @@ export class MilestoneMapper {
 
       updatedAt:
         milestone.updatedAt,
+
+      ...(milestone.requirements
+        ? { requirements: milestone.requirements }
+        : {}),
+
+      ...(milestone.deliverables
+        ? { deliverables: milestone.deliverables }
+        : {}),
+
+      ...(milestone.acceptanceCriteria
+        ? {
+            acceptanceCriteria:
+              milestone.acceptanceCriteria,
+          }
+        : {}),
     };
   }
 
   static toResponseList(
-    milestones: Milestone[]
+    milestones: MilestoneWithSpecifications[]
   ) {
     return milestones.map((milestone) =>
       this.toResponse(

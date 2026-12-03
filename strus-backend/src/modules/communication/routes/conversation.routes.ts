@@ -82,6 +82,13 @@ router.patch(
 );
 
 router.get(
+  "/messages/:messageId/attachments/:attachmentId/url",
+  authenticate,
+  rateLimit(RATE_LIMITS.GET_MESSAGES),
+  MessageController.getMessageAttachmentUrl
+);
+
+router.get(
   "/messages/:messageId/read-receipts",
   authenticate,
   rateLimit(RATE_LIMITS.GET_MESSAGES),

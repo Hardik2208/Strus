@@ -41,6 +41,19 @@ export class OtpService {
     email: string,
     otp: string
   ) {
+    const otpHash = OtpUtil.hash(otp);
+
+    // Atomically consume a correct OTP before any user/session writes.
+    const consumed =
+      await RegistrationCacheService.consumeOtp(
+        email,
+        otpHash
+      );
+
+    if (consumed) {
+      return consumed;
+    }
+
     const session =
       await RegistrationCacheService.get(
         email
@@ -64,27 +77,20 @@ export class OtpService {
         session.otpHash
       )
     ) {
-      session.attemptCount++;
-
-      // Maximum Attempts
-      if (
-        session.attemptCount >=
-        AuthConstants.OTP_MAX_ATTEMPTS
-      ) {
-        await RegistrationCacheService.delete(
-          session.email
+      const attempt =
+        await RegistrationCacheService.recordFailedAttempt(
+          email,
+          session.otpHash,
+          AuthConstants.OTP_MAX_ATTEMPTS
         );
 
+      if (attempt?.exhausted) {
         throw new AppError(
           "Maximum verification attempts exceeded. Please register again.",
           400,
           ErrorCode.INVALID_TOKEN
         );
       }
-
-      await RegistrationCacheService.update(
-        session
-      );
 
       throw new AppError(
         "Invalid verification code.",

@@ -1,5 +1,6 @@
 import React, {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -9,7 +10,12 @@ import React, {
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 
-import { Paperclip, Send, X } from 'lucide-react';
+import {
+  Paperclip,
+  Reply,
+  Send,
+  X,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { Button } from '../../../components/ui/Button';
@@ -27,26 +33,27 @@ import { useWorkspaceCommunicationRealtime } from '../hooks/useWorkspaceCommunic
 import { useAuthStore } from '../../auth/store/auth.store';
 
 import {
+  useMarkConversationRead,
+  useSendWorkspaceMessage,
   useWorkspaceConversation,
   useWorkspaceConversationMessages,
-  useSendWorkspaceMessage,
 } from '../hooks/useCommunication';
+
+import type { Message } from '../types/communication.types';
+
+import {
+  ACCEPTED_ATTACHMENT_FILE_TYPES,
+  COMMUNICATION_LIMITS,
+  communicationErrorMessage,
+  messagePreview,
+  validateAttachments,
+} from '../utils/communication';
+
+import { workspaceMemberRolesKey } from '../utils/communication-keys';
 
 interface WorkspaceCommunicationTabProps {
   memberRole: WorkspaceRole;
 }
-
-const MAX_FILES = 5;
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const MAX_TOTAL_SIZE = 40 * 1024 * 1024;
-
-const ACCEPTED_EXTENSIONS = [
-  '.jpg', '.jpeg', '.png', '.webp', '.gif',
-  '.pdf', '.doc', '.docx', '.xls', '.xlsx',
-  '.csv', '.ppt', '.pptx', '.txt', '.json', '.md',
-];
-
-const ACCEPTED_FILE_TYPES = ACCEPTED_EXTENSIONS.join(',');
 
 export const WorkspaceCommunicationTab: React.FC<
   WorkspaceCommunicationTabProps
@@ -55,19 +62,29 @@ export const WorkspaceCommunicationTab: React.FC<
   const currentUserId = useAuthStore(
     (state) => state.user?.id
   );
+
   const [content, setContent] = useState('');
   const [files, setFiles] = useState<File[]>([]);
+  const [replyingTo, setReplyingTo] =
+    useState<Message | null>(null);
+  const [isNearBottom, setIsNearBottom] = useState(true);
 
   const fileInput = useRef<HTMLInputElement>(null);
-  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef =
+    useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const isNearBottomRef = useRef(true);
   const initialScrollDoneRef = useRef(false);
   const previousMessageCountRef = useRef(0);
-  const previousScrollHeightRef = useRef<number | null>(null);
+  const previousScrollHeightRef = useRef<number | null>(
+    null
+  );
+  const lastMarkedSequenceRef = useRef(0);
 
-  const conversation = useWorkspaceConversation(workspaceId || '');
+  const conversation = useWorkspaceConversation(
+    workspaceId || ''
+  );
   const conversationId = conversation.data?.id;
 
   useWorkspaceCommunicationRealtime(
@@ -85,24 +102,25 @@ export const WorkspaceCommunicationTab: React.FC<
     conversationId
   );
 
+  const { mutate: markConversationRead } =
+    useMarkConversationRead(
+      'workspace',
+      workspaceId || ''
+    );
+
   /*
-   * Retrieve all workspace members.
-   *
-   * The message API does not provide sender roles.
-   * We obtain those roles from the existing Workspace Members API.
+   * The message API does not provide sender roles, so we resolve them from
+   * the existing workspace-members endpoint. Including the propagated role
+   * in the key prevents stale role data after a role change.
    */
   const membersQuery = useQuery({
-    queryKey: [
-      'communication',
-      'workspace-member-roles',
-      workspaceId,
-    ],
-
+    queryKey: workspaceMemberRolesKey(
+      workspaceId || '',
+      memberRole
+    ),
     enabled: Boolean(workspaceId),
-
     queryFn: async () => {
       const allMembers: WorkspaceMember[] = [];
-
       let page = 1;
       let hasNext = true;
 
@@ -116,18 +134,15 @@ export const WorkspaceCommunicationTab: React.FC<
         const result = response.data;
 
         allMembers.push(...result.members);
-
         hasNext = result.pagination.hasNext;
         page = result.pagination.page + 1;
       }
 
       return allMembers;
     },
-
     staleTime: 60_000,
   });
 
-  
   const memberRoleByUserId = useMemo(() => {
     const roleMap = new Map<string, WorkspaceRole>();
 
@@ -138,18 +153,36 @@ export const WorkspaceCommunicationTab: React.FC<
     return roleMap;
   }, [membersQuery.data]);
 
-  // Resolve the current user's actual workspace role.
-  const currentWorkspaceMember = useMemo(() => {
-    return membersQuery.data?.find(
-      (member) => member.id === currentUserId
-    );
-  }, [membersQuery.data, currentUserId]);
+  const currentWorkspaceMember = useMemo(
+    () =>
+      membersQuery.data?.find(
+        (member) => member.id === currentUserId
+      ),
+    [membersQuery.data, currentUserId]
+  );
 
   const effectiveMemberRole: WorkspaceRole =
     currentWorkspaceMember?.role ?? memberRole;
 
   const allMessages =
-    messages.data?.pages.flatMap((page) => page.messages) ?? [];
+    messages.data?.pages.flatMap((page) => page.messages) ??
+    [];
+
+  const latestSequence =
+    conversation.data?.latestSequence ??
+    allMessages[allMessages.length - 1]?.sequence ??
+    0;
+  const lastReadSequence =
+    conversation.data?.lastReadSequence ?? 0;
+  const unreadCount = conversation.data?.unreadCount ?? 0;
+
+  const latestOwnMessageId = [...allMessages]
+    .reverse()
+    .find(
+      (message) =>
+        message.sender.id === currentUserId &&
+        message.status !== 'DELETED'
+    )?.id;
 
   const scrollToBottom = useCallback(
     (behavior: ScrollBehavior = 'auto') => {
@@ -171,14 +204,56 @@ export const WorkspaceCommunicationTab: React.FC<
       container.scrollTop -
       container.clientHeight;
 
-    isNearBottomRef.current = distanceFromBottom < 120;
+    const nearBottom = distanceFromBottom < 120;
+
+    isNearBottomRef.current = nearBottom;
+    setIsNearBottom(nearBottom);
   }, []);
+
+  // Automatically mark the conversation read only while the user is at the
+  // newest messages. The backend rejects any attempt to move the pointer back.
+  useEffect(() => {
+    if (
+      !conversationId ||
+      !latestSequence ||
+      unreadCount <= 0 ||
+      !isNearBottom ||
+      lastReadSequence >= latestSequence ||
+      lastMarkedSequenceRef.current === latestSequence
+    ) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      lastMarkedSequenceRef.current = latestSequence;
+
+      markConversationRead(
+        { conversationId, lastReadSequence: latestSequence },
+        {
+          onError: () => {
+            lastMarkedSequenceRef.current = 0;
+          },
+        }
+      );
+    }, 600);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    conversationId,
+    latestSequence,
+    lastReadSequence,
+    unreadCount,
+    isNearBottom,
+    markConversationRead,
+  ]);
 
   useLayoutEffect(() => {
     initialScrollDoneRef.current = false;
     previousMessageCountRef.current = 0;
     isNearBottomRef.current = true;
     previousScrollHeightRef.current = null;
+    lastMarkedSequenceRef.current = 0;
+    setIsNearBottom(true);
   }, [conversationId]);
 
   useLayoutEffect(() => {
@@ -192,7 +267,6 @@ export const WorkspaceCommunicationTab: React.FC<
     }
 
     scrollToBottom('auto');
-
     initialScrollDoneRef.current = true;
     previousMessageCountRef.current = allMessages.length;
   }, [
@@ -227,61 +301,35 @@ export const WorkspaceCommunicationTab: React.FC<
 
     container.scrollTop +=
       container.scrollHeight - previousHeight;
-
     previousScrollHeightRef.current = null;
   }, [messages.data?.pages.length]);
 
   const handleFileSelection = (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
-    const selectedFiles = Array.from(event.target.files ?? []);
+    const selectedFiles = Array.from(
+      event.target.files ?? []
+    );
 
     if (!selectedFiles.length) return;
 
-    if (selectedFiles.length > MAX_FILES - files.length) {
-      toast.error(`Maximum ${MAX_FILES} files allowed.`);
-      event.target.value = '';
-      return;
-    }
-
-    const validFiles: File[] = [];
-
-    let totalSize = files.reduce(
-      (total, file) => total + file.size,
-      0
+    const { accepted, errors } = validateAttachments(
+      selectedFiles,
+      files
     );
 
-    for (const file of selectedFiles) {
-      const extension = file.name
-        .slice(file.name.lastIndexOf('.'))
-        .toLowerCase();
-
-      if (!ACCEPTED_EXTENSIONS.includes(extension)) {
-        toast.error(`${file.name}: Unsupported file type.`);
-        continue;
-      }
-
-      if (file.size > MAX_FILE_SIZE) {
-        toast.error(`${file.name}: Maximum size is 10 MB.`);
-        continue;
-      }
-
-      if (totalSize + file.size > MAX_TOTAL_SIZE) {
-        toast.error('Combined attachment size cannot exceed 40 MB.');
-        continue;
-      }
-
-      totalSize += file.size;
-      validFiles.push(file);
+    errors.forEach((error) => toast.error(error));
+    if (accepted.length) {
+      setFiles((current) => [...current, ...accepted]);
     }
 
-    setFiles((current) => [...current, ...validFiles]);
+    // Allows selecting the same file again.
     event.target.value = '';
   };
 
   const removeFile = (index: number) => {
     setFiles((current) =>
-      current.filter((_, i) => i !== index)
+      current.filter((_, itemIndex) => itemIndex !== index)
     );
   };
 
@@ -307,6 +355,8 @@ export const WorkspaceCommunicationTab: React.FC<
   };
 
   const submit = async () => {
+    if (send.isPending) return;
+
     if (!content.trim() && files.length === 0) return;
 
     if (!conversationId) {
@@ -314,41 +364,50 @@ export const WorkspaceCommunicationTab: React.FC<
       return;
     }
 
-    if (files.length > MAX_FILES) {
-      toast.error('Maximum 5 files allowed.');
+    if (
+      content.length > COMMUNICATION_LIMITS.MAX_MESSAGE_LENGTH
+    ) {
+      toast.error('Message cannot exceed 4000 characters.');
       return;
     }
 
-    if (files.some((file) => file.size > MAX_FILE_SIZE)) {
-      toast.error('Each file must be 10 MB or smaller.');
-      return;
-    }
+    const validation = validateAttachments(files, []);
 
-    const totalSize = files.reduce(
-      (total, file) => total + file.size,
-      0
-    );
-
-    if (totalSize > MAX_TOTAL_SIZE) {
-      toast.error('Combined attachment size cannot exceed 40 MB.');
+    if (validation.errors.length) {
+      toast.error(validation.errors[0]!);
       return;
     }
 
     try {
       isNearBottomRef.current = true;
+      setIsNearBottom(true);
 
-      await send.mutateAsync({ content, files });
+      await send.mutateAsync({
+        content,
+        files,
+        ...(replyingTo
+          ? { replyToMessageId: replyingTo.id }
+          : {}),
+      });
 
       setContent('');
       setFiles([]);
+      setReplyingTo(null);
 
       if (fileInput.current) {
         fileInput.current.value = '';
       }
 
-      requestAnimationFrame(() => scrollToBottom('smooth'));
-    } catch (error: any) {
-      toast.error(error?.message ?? 'Unable to send message.');
+      requestAnimationFrame(() =>
+        scrollToBottom('smooth')
+      );
+    } catch (error) {
+      toast.error(
+        communicationErrorMessage(
+          error,
+          'Unable to send message.'
+        )
+      );
     }
   };
 
@@ -361,7 +420,24 @@ export const WorkspaceCommunicationTab: React.FC<
   }
 
   if (conversation.isError || !conversationId) {
-    return <Card>Workspace conversation unavailable.</Card>;
+    return (
+      <Card
+        style={{
+          display: 'grid',
+          gap: 12,
+          justifyItems: 'start',
+        }}
+      >
+        <span>Workspace conversation unavailable.</span>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void conversation.refetch()}
+        >
+          Retry
+        </Button>
+      </Card>
+    );
   }
 
   if (messages.isLoading) {
@@ -369,7 +445,24 @@ export const WorkspaceCommunicationTab: React.FC<
   }
 
   if (messages.isError) {
-    return <Card>Unable to load workspace messages.</Card>;
+    return (
+      <Card
+        style={{
+          display: 'grid',
+          gap: 12,
+          justifyItems: 'start',
+        }}
+      >
+        <span>Unable to load workspace messages.</span>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void messages.refetch()}
+        >
+          Retry
+        </Button>
+      </Card>
+    );
   }
 
   return (
@@ -380,7 +473,33 @@ export const WorkspaceCommunicationTab: React.FC<
           borderBottom: '1px solid var(--color-border)',
         }}
       >
-        <h3 style={{ margin: 0 }}>Workspace conversation</h3>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
+          <h3 style={{ margin: 0 }}>
+            Workspace conversation
+          </h3>
+
+          {unreadCount > 0 && (
+            <span
+              style={{
+                padding: '2px 8px',
+                borderRadius: 999,
+                background: 'var(--color-primary-soft)',
+                color: 'var(--color-primary)',
+                fontSize: 'var(--text-xs)',
+                fontWeight: 600,
+              }}
+            >
+              {unreadCount} unread
+            </span>
+          )}
+        </div>
+
         <p
           style={{
             color: 'var(--color-text-secondary)',
@@ -388,8 +507,31 @@ export const WorkspaceCommunicationTab: React.FC<
             marginTop: 4,
           }}
         >
-          Share updates and coordinate with workspace members.
+          Share updates and coordinate with workspace
+          members.
         </p>
+
+        {membersQuery.isError && (
+          <div
+            style={{
+              marginTop: 8,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              fontSize: 'var(--text-xs)',
+              color: 'var(--color-text-secondary)',
+            }}
+          >
+            <span>Could not refresh member roles.</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => void membersQuery.refetch()}
+            >
+              Retry
+            </Button>
+          </div>
+        )}
       </div>
 
       <div
@@ -434,11 +576,21 @@ export const WorkspaceCommunicationTab: React.FC<
 
         {allMessages.map((message) => (
           <MessageItem
-  key={message.id}
-  message={message}
-  currentRole={effectiveMemberRole}
-  senderRole={memberRoleByUserId.get(message.sender.id)}
-/>
+            key={message.id}
+            message={message}
+            currentRole={effectiveMemberRole}
+            senderRole={memberRoleByUserId.get(
+              message.sender.id
+            )}
+            isUnread={
+              message.sequence > lastReadSequence &&
+              message.sender.id !== currentUserId
+            }
+            showReadReceipts={
+              message.id === latestOwnMessageId
+            }
+            onReply={(target) => setReplyingTo(target)}
+          />
         ))}
 
         <div ref={messagesEndRef} />
@@ -450,6 +602,53 @@ export const WorkspaceCommunicationTab: React.FC<
           padding: 'var(--space-16)',
         }}
       >
+        {replyingTo && (
+          <div
+            style={{
+              marginBottom: 8,
+              padding: '8px 10px',
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid var(--color-border)',
+              background: 'var(--color-surface-subtle)',
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 8,
+            }}
+          >
+            <Reply size={15} />
+
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <strong style={{ fontSize: 'var(--text-xs)' }}>
+                Replying to #
+                {replyingTo.sequence}
+              </strong>
+
+              <div
+                style={{
+                  fontSize: 'var(--text-xs)',
+                  color: 'var(--color-text-secondary)',
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {messagePreview(replyingTo.content)}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              aria-label="Cancel reply"
+              onClick={() => setReplyingTo(null)}
+              style={{
+                border: 0,
+                background: 'transparent',
+                cursor: 'pointer',
+              }}
+            >
+              <X size={14} />
+            </button>
+          </div>
+        )}
+
         {files.length > 0 && (
           <div
             style={{
@@ -491,17 +690,50 @@ export const WorkspaceCommunicationTab: React.FC<
           </div>
         )}
 
+        {send.isError && (
+          <div
+            style={{
+              marginBottom: 8,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              fontSize: 'var(--text-xs)',
+              color: 'var(--color-text-secondary)',
+            }}
+          >
+            <span>
+              {communicationErrorMessage(
+                send.error,
+                'Message could not be sent.'
+              )}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => void submit()}
+            >
+              Retry
+            </Button>
+          </div>
+        )}
+
         <textarea
           value={content}
           onChange={(event) => setContent(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey) {
+            if (
+              event.key === 'Enter' &&
+              !event.shiftKey
+            ) {
               event.preventDefault();
               void submit();
             }
           }}
           placeholder="Write a message…"
           rows={3}
+          maxLength={
+            COMMUNICATION_LIMITS.MAX_MESSAGE_LENGTH
+          }
           style={{
             width: '100%',
             resize: 'vertical',
@@ -535,7 +767,7 @@ export const WorkspaceCommunicationTab: React.FC<
               type="file"
               multiple
               hidden
-              accept={ACCEPTED_FILE_TYPES}
+              accept={ACCEPTED_ATTACHMENT_FILE_TYPES}
               onChange={handleFileSelection}
             />
 
@@ -547,7 +779,7 @@ export const WorkspaceCommunicationTab: React.FC<
                 marginBottom: 0,
               }}
             >
-              Max 5 files · 10 MB each · 40 MB total
+              Max 5 files · 5 MB each · 25 MB total
             </p>
           </div>
 

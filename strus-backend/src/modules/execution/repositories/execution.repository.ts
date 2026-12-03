@@ -1,4 +1,6 @@
 import { prisma } from "../../../core/database/prisma.js";
+import { AppError } from "../../../core/errors/AppError.js";
+import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 
 import type {
   Milestone,
@@ -10,6 +12,21 @@ import {
   ProjectSetupStage,
   MilestoneStatus,
 } from "../../../generated/prisma/enums.js";
+
+import {
+  buildFirstMilestonesWhere,
+  buildIncompleteMilestonesWhere,
+  buildNextMilestoneWhere,
+  buildStartedFirstMilestonesWhere,
+  buildStartedMilestoneUpdate,
+  buildVisibleMilestonesWhere,
+  type ExecutionViewerScope,
+} from "../utils/milestone-progression.js";
+import { buildMilestoneExtensionUpdate } from "../utils/milestone-extension-workflow.js";
+import {
+  buildMilestoneStateClaimWhere,
+  buildSetupStageClaimWhere,
+} from "../utils/execution-lifecycle.js";
 
 export class ExecutionRepository {
   // ==================================================
@@ -78,6 +95,31 @@ export class ExecutionRepository {
     });
   }
 
+  static async claimSetupStage(
+    tx: Prisma.TransactionClient,
+    projectId: string,
+    expectedStage: ProjectSetupStage,
+    nextStage: ProjectSetupStage
+  ): Promise<void> {
+    const result = await tx.project.updateMany({
+      where: buildSetupStageClaimWhere(
+        projectId,
+        expectedStage
+      ),
+      data: {
+        setupStage: nextStage,
+      },
+    });
+
+    if (result.count !== 1) {
+      throw new AppError(
+        "Project setup stage changed before the plan could be created.",
+        409,
+        ErrorCode.CONFLICT
+      );
+    }
+  }
+
   // ==================================================
 // Agreement
 // ==================================================
@@ -102,13 +144,14 @@ static findAgreementByProjectId(
 
 static findProjectMilestones(
   tx: Prisma.TransactionClient,
-  projectId: string
+  projectId: string,
+  scope: ExecutionViewerScope = {
+    canViewAll: true,
+    participantId: null,
+  }
 ): Promise<Milestone[]> {
   return tx.milestone.findMany({
-    where: {
-      projectId,
-      deletedAt: null,
-    },
+    where: buildVisibleMilestonesWhere(projectId, scope),
     orderBy: [
       {
         agreementParticipantId: "asc",
@@ -117,6 +160,17 @@ static findProjectMilestones(
         order: "asc",
       },
     ],
+    include: {
+      requirements: {
+        orderBy: { order: "asc" },
+      },
+      deliverables: {
+        orderBy: { order: "asc" },
+      },
+      acceptanceCriteria: {
+        orderBy: { order: "asc" },
+      },
+    },
   });
 }
 
@@ -135,6 +189,42 @@ static softDeleteProjectMilestones(
     },
     data: {
       deletedAt: new Date(),
+    },
+  });
+}
+
+/**
+ * Clear the current plan before a DRAFT plan rebuild. Rows are marked deleted
+ * first, then the exact rows claimed by this transaction are removed so the
+ * (agreementParticipantId, order) key can be reused immediately. This works
+ * with the current unique key and with the partial unique index that excludes
+ * soft-deleted rows.
+ */
+static async hardDeleteProjectMilestonesForReplacement(
+  tx: Prisma.TransactionClient,
+  projectId: string
+): Promise<void> {
+  const current = await tx.milestone.findMany({
+    where: {
+      projectId,
+      deletedAt: null,
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  await this.softDeleteProjectMilestones(tx, projectId);
+
+  if (current.length === 0) {
+    return;
+  }
+
+  await tx.milestone.deleteMany({
+    where: {
+      id: {
+        in: current.map((milestone) => milestone.id),
+      },
     },
   });
 }
@@ -166,16 +256,22 @@ static incrementExtensionDays(
       id: milestoneId,
     },
 
-    data: {
-      extensionDays: {
-        increment: daysAdded,
-      },
+    data: buildMilestoneExtensionUpdate(
+      daysAdded,
+      userId
+    ),
+  });
+}
 
-      updatedBy: {
-        connect: {
-          id: userId,
-        },
-      },
+static findMilestoneInProject(
+  milestoneId: string,
+  projectId: string
+) {
+  return prisma.milestone.findFirst({
+    where: {
+      id: milestoneId,
+      projectId,
+      deletedAt: null,
     },
   });
 }
@@ -202,17 +298,44 @@ static findAgreementParticipantsByIds(
   });
 }
 
-static updateMilestone(
+static async updateMilestone(
   tx: Prisma.TransactionClient,
   milestoneId: string,
-  data: Prisma.MilestoneUpdateInput
+  data: Prisma.MilestoneUncheckedUpdateInput,
+  expectedStatuses?: MilestoneStatus[]
 ) {
-  return tx.milestone.update({
+  if (!expectedStatuses) {
+    return tx.milestone.update({
+      where: {
+        id: milestoneId,
+      },
+
+      data,
+    });
+  }
+
+  const result =
+    await tx.milestone.updateMany({
+      where: buildMilestoneStateClaimWhere(
+        milestoneId,
+        expectedStatuses
+      ),
+
+      data,
+    });
+
+  if (result.count !== 1) {
+    throw new AppError(
+      "Milestone is no longer in the expected state.",
+      409,
+      ErrorCode.CONFLICT
+    );
+  }
+
+  return tx.milestone.findUniqueOrThrow({
     where: {
       id: milestoneId,
     },
-
-    data,
   });
 }
 
@@ -227,15 +350,11 @@ static findNextMilestone(
   order: number
 ) {
   return tx.milestone.findFirst({
-    where: {
+    where: buildNextMilestoneWhere(
       projectId,
-
       agreementParticipantId,
-
-      order: order + 1,
-
-      deletedAt: null,
-    },
+      order
+    ),
   });
 }
 
@@ -244,11 +363,7 @@ static async findFirstMilestones(
   projectId: string
 ) {
   return tx.milestone.findMany({
-    where: {
-      projectId,
-      order: 1,
-      deletedAt: null,
-    },
+    where: buildFirstMilestonesWhere(projectId),
   });
 }
 
@@ -256,18 +371,26 @@ static async findFirstMilestones(
 static async startFirstMilestones(
   tx: Prisma.TransactionClient,
   projectId: string,
+  actorId: string,
   startedAt: Date
 ) {
-  return tx.milestone.updateMany({
-    where: {
+  const claimed = await tx.milestone.updateMany({
+    where: buildFirstMilestonesWhere(projectId),
+    data: buildStartedMilestoneUpdate(actorId, startedAt),
+  });
+
+  if (claimed.count === 0) {
+    return [];
+  }
+
+  // Re-read only rows claimed by this transaction so audits never describe
+  // a milestone that a concurrent activation already started.
+  return tx.milestone.findMany({
+    where: buildStartedFirstMilestonesWhere(
       projectId,
-      order: 1,
-      deletedAt: null,
-    },
-    data: {
-      status: MilestoneStatus.IN_PROGRESS,
-      startedAt,
-    },
+      actorId,
+      startedAt
+    ),
   });
 }
 
@@ -280,20 +403,16 @@ static async startNextMilestone(
   projectId: string,
   agreementParticipantId: string,
   currentOrder: number,
+  actorId: string,
   startedAt: Date
 ) {
   return tx.milestone.updateMany({
-    where: {
+    where: buildNextMilestoneWhere(
       projectId,
       agreementParticipantId,
-      order: currentOrder + 1,
-      status: MilestoneStatus.NOT_STARTED,
-      deletedAt: null,
-    },
-    data: {
-      status: MilestoneStatus.IN_PROGRESS,
-      startedAt,
-    },
+      currentOrder
+    ),
+    data: buildStartedMilestoneUpdate(actorId, startedAt),
   });
 }
 
@@ -327,13 +446,7 @@ static async hasIncompleteMilestones(
   projectId: string
 ): Promise<boolean> {
   const count = await tx.milestone.count({
-    where: {
-      projectId,
-      deletedAt: null,
-      status: {
-        not: MilestoneStatus.COMPLETED,
-      },
-    },
+    where: buildIncompleteMilestonesWhere(projectId),
   });
 
   return count > 0;

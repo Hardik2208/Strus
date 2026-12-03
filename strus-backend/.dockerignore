@@ -1,0 +1,17 @@
+node_modules
+dist
+coverage
+logs
+*.log
+
+**/.env*
+.npmrc
+.netrc
+
+*.pem
+*.key
+id_rsa*
+
+.DS_Store
+.vscode
+.git

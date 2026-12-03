@@ -1,10 +1,22 @@
 import { prisma } from "../../../core/database/prisma.js";
 
+import { ErrorFactory } from "../../../core/errors/ErrorFactory.js";
+import { invalidateAfterCommit } from "../../../core/cache/invalidate-after-commit.js";
+
+import { NegotiationRepository } from "../../negotiation/repositories/negotiation.repository.js";
+import { NegotiationCache } from "../../negotiation/cache/negotiation.cache.js";
+import { MilestoneCache } from "../../execution/cache/milestone.cache.js";
+
 import {
   ActionParticipantStatus,
   ActionRequestStatus,
   ActionRequestType,
+  OutboxMessageKind,
 } from "../../../generated/prisma/enums.js";
+
+import {
+  NotificationJobType,
+} from "../../event/types/notification.types.js";
 
 import type {
   CreateActionRequestInput,
@@ -18,6 +30,25 @@ import {
 import {
   ActionRequestParticipantRepository,
 } from "../repositories/action-request-participant.repository.js";
+
+import {
+  enqueueOutboxMessage,
+} from "../../outbox/repositories/outbox.repository.js";
+import {
+  enqueueEventJob,
+} from "../../event/utils/add-event-job.js";
+
+export const ACTION_REQUEST_DUPLICATE_RESPONSE_MESSAGE =
+  "You have already responded to this action request.";
+
+function isRecordNotFoundError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "P2025"
+  );
+}
 
 export class ActionRequestService {
 
@@ -36,28 +67,36 @@ export class ActionRequestService {
     // Validate Participants
     // ================================================
 
-    const [
-      firstParticipantId,
-      secondParticipantId,
-    ] = input.participantIds;
+    const participantIds =
+      input.participantIds;
 
     if (
-      !firstParticipantId ||
-      !secondParticipantId
+      !Array.isArray(participantIds) ||
+      participantIds.length !== 2 ||
+      !participantIds.every(
+        (participantId) =>
+          typeof participantId === "string" &&
+          participantId.trim().length > 0
+      )
     ) {
 
-      throw new Error(
+      throw ErrorFactory.badRequest(
         "An action request requires exactly two participants."
       );
 
     }
+
+    const [
+      firstParticipantId,
+      secondParticipantId,
+    ] = participantIds;
 
     if (
       firstParticipantId ===
       secondParticipantId
     ) {
 
-      throw new Error(
+      throw ErrorFactory.badRequest(
         "Action request participants must be different users."
       );
 
@@ -68,11 +107,13 @@ export class ActionRequestService {
     // ================================================
 
     if (
+      !(input.deadline instanceof Date) ||
+      Number.isNaN(input.deadline.getTime()) ||
       input.deadline.getTime() <=
       Date.now()
     ) {
 
-      throw new Error(
+      throw ErrorFactory.badRequest(
         "Action request deadline must be in the future."
       );
 
@@ -89,7 +130,7 @@ export class ActionRequestService {
 
       if (!input.negotiationId) {
 
-        throw new Error(
+        throw ErrorFactory.badRequest(
           "Negotiation continuation requires negotiationId."
         );
 
@@ -97,7 +138,7 @@ export class ActionRequestService {
 
       if (input.disputeResultId) {
 
-        throw new Error(
+        throw ErrorFactory.badRequest(
           "Negotiation continuation cannot contain disputeResultId."
         );
 
@@ -112,7 +153,7 @@ export class ActionRequestService {
 
       if (!input.disputeResultId) {
 
-        throw new Error(
+        throw ErrorFactory.badRequest(
           "Dispute continuation requires disputeResultId."
         );
 
@@ -120,7 +161,7 @@ export class ActionRequestService {
 
       if (input.negotiationId) {
 
-        throw new Error(
+        throw ErrorFactory.badRequest(
           "Dispute continuation cannot contain negotiationId."
         );
 
@@ -205,7 +246,7 @@ export class ActionRequestService {
 
     if (!createdRequest) {
 
-      throw new Error(
+      throw ErrorFactory.internal(
         "Failed to load created action request."
       );
 
@@ -230,7 +271,7 @@ export class ActionRequestService {
 
     if (!actionRequest) {
 
-      throw new Error(
+      throw ErrorFactory.notFound(
         "Action request not found."
       );
 
@@ -248,167 +289,234 @@ export class ActionRequestService {
     request: RespondActionRequestInput
   ) {
 
-    return prisma.$transaction(
-      async (tx) => {
+    try {
 
-        // ============================================
-        // Load Request
-        // ============================================
+      return await prisma.$transaction(
+        async (tx) => {
 
-        const actionRequest =
-          await ActionRequestRepository.findByIdTx(
+          // ==========================================
+          // Serialize Lifecycle Changes
+          // ==========================================
+
+          await ActionRequestRepository.lockByIdForUpdate(
             tx,
             request.actionRequestId
           );
 
-        if (!actionRequest) {
+          // ==========================================
+          // Load Request
+          // ==========================================
 
-          throw new Error(
-            "Action request not found."
-          );
-
-        }
-
-        // ============================================
-        // Validate Request Status
-        // ============================================
-
-        if (
-          actionRequest.status !==
-          ActionRequestStatus.PENDING
-        ) {
-
-          throw new Error(
-            "Action request is no longer pending."
-          );
-
-        }
-
-        // ============================================
-        // Validate Deadline
-        // ============================================
-
-        if (
-          actionRequest.deadline.getTime() <=
-          Date.now()
-        ) {
-
-          throw new Error(
-            "Action request has expired."
-          );
-
-        }
-
-        // ============================================
-        // Find Participant
-        // ============================================
-
-        const participant =
-          await ActionRequestParticipantRepository
-            .findParticipantTx(
-              tx,
-              request.actionRequestId,
-              request.userId
-            );
-
-        if (!participant) {
-
-          throw new Error(
-            "You are not a participant of this action request."
-          );
-
-        }
-
-        // ============================================
-        // Prevent Duplicate Response
-        // ============================================
-
-        if (
-          participant.status !==
-          ActionParticipantStatus.PENDING
-        ) {
-
-          throw new Error(
-            "You have already responded to this action request."
-          );
-
-        }
-
-        // ============================================
-        // Update Participant
-        // ============================================
-
-        await ActionRequestParticipantRepository.update(
-          tx,
-          participant.id,
-          {
-
-            decision:
-              request.decision,
-
-            status:
-              ActionParticipantStatus.RESPONDED,
-
-            respondedAt:
-              new Date(),
-
-          }
-        );
-
-        // ============================================
-        // Check All Participants
-        // ============================================
-
-        const participants =
-          await ActionRequestParticipantRepository
-            .findByRequestTx(
+          const actionRequest =
+            await ActionRequestRepository.findByIdTx(
               tx,
               request.actionRequestId
             );
 
-        const allResponded =
-          participants.length === 2 &&
-          participants.every(
-            (item) =>
-              item.status ===
-              ActionParticipantStatus.RESPONDED
-          );
+          if (!actionRequest) {
 
-        // ============================================
-        // Complete Request
-        // ============================================
+            throw ErrorFactory.notFound(
+              "Action request not found."
+            );
 
-        if (allResponded) {
+          }
 
-          await ActionRequestRepository.complete(
-            tx,
-            request.actionRequestId
-          );
+          // ==========================================
+          // Validate Request Status
+          // ==========================================
+
+          if (
+            actionRequest.status !==
+            ActionRequestStatus.PENDING
+          ) {
+
+            throw ErrorFactory.conflict(
+              "Action request is no longer pending."
+            );
+
+          }
+
+          // ==========================================
+          // Validate Deadline
+          // ==========================================
+
+          if (
+            actionRequest.deadline.getTime() <=
+            Date.now()
+          ) {
+
+            throw ErrorFactory.conflict(
+              "Action request has expired."
+            );
+
+          }
+
+          // ==========================================
+          // Find Participant
+          // ==========================================
+
+          const participant =
+            await ActionRequestParticipantRepository
+              .findParticipantTx(
+                tx,
+                request.actionRequestId,
+                request.userId
+              );
+
+          if (!participant) {
+
+            throw ErrorFactory.forbidden(
+              "You are not a participant of this action request."
+            );
+
+          }
+
+          // ==========================================
+          // Prevent Duplicate Response
+          // ==========================================
+
+          if (
+            participant.status !==
+            ActionParticipantStatus.PENDING
+          ) {
+
+            throw ErrorFactory.conflict(
+              ACTION_REQUEST_DUPLICATE_RESPONSE_MESSAGE
+            );
+
+          }
+
+          // ==========================================
+          // Update Participant
+          // ==========================================
+
+          const updatedParticipant =
+            await ActionRequestParticipantRepository.updatePending(
+              tx,
+              participant.id,
+              {
+
+                decision:
+                  request.decision,
+
+                status:
+                  ActionParticipantStatus.RESPONDED,
+
+                respondedAt:
+                  new Date(),
+
+              }
+            );
+
+          if (updatedParticipant.count !== 1) {
+
+            throw ErrorFactory.conflict(
+              ACTION_REQUEST_DUPLICATE_RESPONSE_MESSAGE
+            );
+
+          }
+
+          // ==========================================
+          // Check All Participants
+          // ==========================================
+
+          const participants =
+            await ActionRequestParticipantRepository
+              .findByRequestTx(
+                tx,
+                request.actionRequestId
+              );
+
+          const allResponded =
+            participants.length === 2 &&
+            participants.every(
+              (item) =>
+                item.status ===
+                ActionParticipantStatus.RESPONDED
+            );
+
+          // ==========================================
+          // Complete Request
+          // ==========================================
+
+          if (allResponded) {
+
+            await ActionRequestRepository.complete(
+              tx,
+              request.actionRequestId
+            );
+
+            // Durable work is committed with the decision itself. If the API
+            // crashes after commit, the dispatcher still applies the domain
+            // outcome and emits the response notification.
+            await enqueueOutboxMessage(
+              tx,
+              {
+                dedupeKey: `action-request-domain:${request.actionRequestId}`,
+                kind:
+                  OutboxMessageKind.ACTION_REQUEST_DOMAIN_OUTCOME,
+                aggregateType: "ActionRequest",
+                aggregateId:
+                  request.actionRequestId,
+                payload: {
+                  actionRequestId:
+                    request.actionRequestId,
+                },
+              }
+            );
+
+            await enqueueEventJob(
+              tx,
+              {
+                type:
+                  NotificationJobType.ACTION_REQUEST_RESPONDED,
+                payload: {
+                  actionRequestId:
+                    request.actionRequestId,
+                  createdById:
+                    request.userId,
+                },
+              }
+            );
+
+          }
+
+          // ==========================================
+          // Return Updated Request
+          // ==========================================
+
+          const updatedRequest =
+            await ActionRequestRepository.findByIdTx(
+              tx,
+              request.actionRequestId
+            );
+
+          if (!updatedRequest) {
+
+            throw ErrorFactory.internal(
+              "Failed to load updated action request."
+            );
+
+          }
+
+          return updatedRequest;
 
         }
+      );
 
-        // ============================================
-        // Return Updated Request
-        // ============================================
+    } catch (error) {
 
-        const updatedRequest =
-          await ActionRequestRepository.findByIdTx(
-            tx,
-            request.actionRequestId
-          );
+      if (isRecordNotFoundError(error)) {
 
-        if (!updatedRequest) {
-
-          throw new Error(
-            "Failed to load updated action request."
-          );
-
-        }
-
-        return updatedRequest;
+        throw ErrorFactory.conflict(
+          "Action request is no longer pending."
+        );
 
       }
-    );
+
+      throw error;
+
+    }
 
   }
 
@@ -420,96 +528,162 @@ export class ActionRequestService {
     actionRequestId: string
   ) {
 
-    return prisma.$transaction(
-      async (tx) => {
+    try {
 
-        // ============================================
-        // Load Request
-        // ============================================
+      const expiredRequest =
+        await prisma.$transaction(
+          async (tx) => {
 
-        const actionRequest =
-          await ActionRequestRepository.findByIdTx(
+          // ==========================================
+          // Serialize Lifecycle Changes
+          // ==========================================
+
+          await ActionRequestRepository.lockByIdForUpdate(
             tx,
             actionRequestId
           );
 
-        if (!actionRequest) {
+          // ==========================================
+          // Load Request
+          // ==========================================
 
-          throw new Error(
-            "Action request not found."
-          );
+          const actionRequest =
+            await ActionRequestRepository.findByIdTx(
+              tx,
+              actionRequestId
+            );
 
-        }
+          if (!actionRequest) {
 
-        // ============================================
-        // Already Processed
-        // ============================================
+            throw ErrorFactory.notFound(
+              "Action request not found."
+            );
 
-        if (
-          actionRequest.status !==
-          ActionRequestStatus.PENDING
-        ) {
+          }
 
-          return actionRequest;
+          // ==========================================
+          // Already Processed
+          // ==========================================
 
-        }
+          if (
+            actionRequest.status !==
+            ActionRequestStatus.PENDING
+          ) {
 
-        // ============================================
-        // Verify Deadline
-        // ============================================
+            return actionRequest;
 
-        if (
-          actionRequest.deadline.getTime() >
-          Date.now()
-        ) {
+          }
 
-          throw new Error(
-            "Action request has not expired yet."
-          );
+          // ==========================================
+          // Verify Deadline
+          // ==========================================
 
-        }
+          if (
+            actionRequest.deadline.getTime() >
+            Date.now()
+          ) {
 
-        // ============================================
-        // Expire Request
-        // ============================================
+            throw ErrorFactory.conflict(
+              "Action request has not expired yet."
+            );
 
-        await ActionRequestRepository.expire(
-          tx,
-          actionRequestId
-        );
+          }
 
-        // ============================================
-        // Expire Pending Participants
-        // ============================================
+          // ==========================================
+          // Expire Request
+          // ==========================================
 
-        await ActionRequestParticipantRepository
-          .expirePending(
+          await ActionRequestRepository.expire(
             tx,
             actionRequestId
           );
 
-        // ============================================
-        // Return Updated Request
-        // ============================================
+          // ==========================================
+          // Expire Pending Participants
+          // ==========================================
 
-        const expiredRequest =
-          await ActionRequestRepository.findByIdTx(
-            tx,
-            actionRequestId
+          await ActionRequestParticipantRepository
+            .expirePending(
+              tx,
+              actionRequestId
+            );
+
+          // ==========================================
+          // Return Updated Request
+          // ==========================================
+
+          const expiredRequest =
+            await ActionRequestRepository.findByIdTx(
+              tx,
+              actionRequestId
+            );
+
+          if (!expiredRequest) {
+
+            throw ErrorFactory.internal(
+              "Failed to load expired action request."
+            );
+
+          }
+
+          return expiredRequest;
+
+        }
+      );
+
+      if (
+        expiredRequest.status ===
+          ActionRequestStatus.EXPIRED &&
+        expiredRequest.negotiationId
+      ) {
+
+        const negotiation =
+          await NegotiationRepository.findDetails(
+            expiredRequest.negotiationId
           );
 
-        if (!expiredRequest) {
+        if (negotiation) {
 
-          throw new Error(
-            "Failed to load expired action request."
+          await invalidateAfterCommit(
+            "action-request.expire.invalidate",
+            [
+              () =>
+                NegotiationCache
+                  .invalidateNegotiation(
+                    negotiation.id
+                  ),
+              () =>
+                NegotiationCache
+                  .invalidateMilestone(
+                    negotiation.milestoneId
+                  ),
+              () =>
+                MilestoneCache
+                  .invalidateMilestone(
+                    negotiation.milestoneId
+                  ),
+            ]
           );
 
         }
-
-        return expiredRequest;
 
       }
-    );
+
+      return expiredRequest;
+
+    } catch (error) {
+
+      if (isRecordNotFoundError(error)) {
+
+        throw ErrorFactory.conflict(
+          "Action request is no longer pending."
+        );
+
+      }
+
+      throw error;
+
+    }
 
   }
 

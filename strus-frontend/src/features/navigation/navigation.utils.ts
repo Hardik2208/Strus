@@ -16,7 +16,7 @@ export function getNavigation(perspective: DashboardPerspective): SidebarNavigat
 
 export function isRouteActive(currentPath: string, itemRoute: string): boolean {
   // If the route is exactly a dashboard root, do an exact match only.
-  // Otherwise, /dashboard/client/activities would highlight BOTH Dashboard and Activities.
+  // Otherwise, /dashboard/client/activity would highlight BOTH Dashboard and Activities.
   if (itemRoute === '/dashboard/client') {
     return currentPath === '/dashboard/client';
   }

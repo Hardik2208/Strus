@@ -21,8 +21,6 @@ import { AgreementPermissionService } from "./agreement-permission.service.js";
 import { AgreementValidator } from "../validators/agreement.validator.js";
 
 import { AgreementCache } from "../cache/agreement.cache.js";
-import { AgreementParticipantCache } from "../cache/agreement-participant.cache.js";
-import { AgreementAuditCache } from "../cache/agreement-audit.cache.js";
 import { ProjectRepository } from "../../project/repositories/project.repository.js";
 
 import type { CreateAgreementDto } from "../dtos/create-agreement.dto.js";
@@ -56,6 +54,7 @@ export class AgreementService {
 
   const project =
     await ProjectRepository.findProjectForAgreement(
+      tx,
       projectId
     );
 
@@ -100,6 +99,7 @@ export class AgreementService {
 
   const exists =
     await AgreementRepository.existsByProjectId(
+      tx,
       projectId
     );
 
@@ -179,20 +179,6 @@ export class AgreementService {
     ProjectSetupStage.AGREEMENT_COMPLETED
   );
 
-  // ==================================================
-  // Cache
-  // ==================================================
-
-  await Promise.all([
-  AgreementCache.invalidate(projectId),
-  AgreementParticipantCache.invalidate(
-    agreement.id
-  ),
-  AgreementAuditCache.invalidate(
-    agreement.id
-  ),
-]);
-
   return agreement;
 }
 
@@ -210,6 +196,14 @@ static async get(
     );
 
   if (cached) {
+    // The cached agreement already contains the creator and
+    // participant data required for the access decision. Enforce
+    // it before returning the cached value.
+    AgreementPermissionService.ensureAgreementAccess(
+      cached,
+      userId
+    );
+
     return cached;
   }
 
@@ -390,22 +384,6 @@ static async update(
       metadata: dto,
     }
   );
-
-  // ==================================================
-  // Cache
-  // ==================================================
-
-  await Promise.all([
-  AgreementCache.invalidate(
-    projectId
-  ),
-  AgreementParticipantCache.invalidate(
-    agreement.id
-  ),
-  AgreementAuditCache.invalidate(
-    agreement.id
-  ),
-]);
 
   return updatedAgreement;
 }

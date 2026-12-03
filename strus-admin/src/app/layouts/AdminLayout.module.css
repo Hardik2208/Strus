@@ -1,0 +1,42 @@
+.shell {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin-left: var(--admin-sidebar-width);
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-32);
+}
+
+.overlay {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .main {
+    margin-left: 0;
+  }
+
+  .content {
+    padding: var(--space-20) var(--space-16);
+  }
+
+  .overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    background-color: rgba(9, 12, 16, 0.48);
+    border: none;
+  }
+}

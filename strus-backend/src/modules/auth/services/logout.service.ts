@@ -1,5 +1,6 @@
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
+import { disconnectSocketsForUser } from "../../../core/socket/socket-registry.js";
 
 import { SessionRepository } from "../repositories/session.repository.js";
 
@@ -39,8 +40,27 @@ export class LogoutService {
       );
     }
 
-    await SessionRepository.delete(
-      session.id
+    // Preserve the session record for audit while invalidating it.
+    const revoked =
+      await SessionRepository.revoke(
+        session.id,
+        {
+          refreshTokenHash:
+            session.refreshTokenHash,
+        }
+      );
+
+    if (revoked && revoked.count === 0) {
+      throw new AppError(
+        "Invalid refresh token.",
+        401,
+        ErrorCode.INVALID_TOKEN
+      );
+    }
+
+    await disconnectSocketsForUser(
+      payload.userId,
+      { sessionId: session.id }
     );
   }
 
@@ -56,5 +76,8 @@ static async logoutAll(
     userId
   );
 
+  await disconnectSocketsForUser(
+    userId
+  );
 }
 }

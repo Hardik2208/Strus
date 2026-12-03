@@ -1,4 +1,5 @@
 import { redis } from "../../../core/cache/redis.js";
+import { safeJsonGet } from "../../../core/cache/safe-json-get.js";
 import { prisma } from "../../../core/database/prisma.js";
 import type { Milestone } from "../../../generated/prisma/client.js";
 import { ClientDashboardOverviewCache } from "../../dashboard/client-dashboard-cache/overview.cache.js";
@@ -29,15 +30,9 @@ export class MilestoneCache {
   static async getExecutionPlan(
     projectId: string
   ): Promise<Milestone[] | null> {
-    const cached = await redis.get(
+    return safeJsonGet<Milestone[]>(
       this.byProjectKey(projectId)
     );
-
-    if (!cached) {
-      return null;
-    }
-
-    return JSON.parse(cached);
   }
 
   static async setExecutionPlan(
@@ -66,15 +61,9 @@ export class MilestoneCache {
   static async getMilestone(
     milestoneId: string
   ): Promise<Milestone | null> {
-    const cached = await redis.get(
+    return safeJsonGet<Milestone>(
       this.byMilestoneKey(milestoneId)
     );
-
-    if (!cached) {
-      return null;
-    }
-
-    return JSON.parse(cached);
   }
 
   static async setMilestone(

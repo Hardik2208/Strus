@@ -6,12 +6,12 @@ import type {
   UpdateMemberRoleRequest,
   InviteMemberRequest
 } from '../types/workspace.types';
+import { EVENT_QUERY_KEYS } from '../../events/utils/eventQueryKeys';
 
 import {
   useQuery,
   useMutation,
   useQueryClient,
-  useInfiniteQuery,
 } from '@tanstack/react-query';
 
 export const workspaceKeys = {
@@ -24,7 +24,21 @@ export const workspaceKeys = {
   invitations: (id: string) => [...workspaceKeys.detail(id), 'invitations'] as const,
   pendingInvitations: () => [...workspaceKeys.all, 'pending-invitations'] as const,
   audit: (id: string) => [...workspaceKeys.detail(id), 'audit'] as const,
-  infiniteList: (limit: number) => [...workspaceKeys.lists(), 'infinite', { limit }] as const,
+};
+
+/**
+ * Workspace changes affect the workspace switcher, both dashboards, and the
+ * event feed. Keep these invalidations together so mutations stay consistent.
+ */
+const invalidateWorkspaceViews = async (
+  queryClient: ReturnType<typeof useQueryClient>
+) => {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: workspaceKeys.lists() }),
+    queryClient.invalidateQueries({ queryKey: ['dashboard', 'client'] }),
+    queryClient.invalidateQueries({ queryKey: ['dashboard', 'professional'] }),
+    queryClient.invalidateQueries({ queryKey: EVENT_QUERY_KEYS.all }),
+  ]);
 };
 
 export const useWorkspacesList = (page = 1, limit = 10) => {
@@ -54,8 +68,8 @@ export const useCreateWorkspace = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: CreateWorkspaceRequest) => workspaceService.createWorkspace(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: workspaceKeys.lists() });
+    onSuccess: async () => {
+      await invalidateWorkspaceViews(queryClient);
     }
   });
 };
@@ -64,9 +78,11 @@ export const useUpdateWorkspace = (workspaceId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: UpdateWorkspaceRequest) => workspaceService.updateWorkspace(workspaceId, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: workspaceKeys.detail(workspaceId) });
-      queryClient.invalidateQueries({ queryKey: workspaceKeys.lists() });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: workspaceKeys.detail(workspaceId) }),
+        invalidateWorkspaceViews(queryClient),
+      ]);
     }
   });
 };
@@ -75,9 +91,11 @@ export const useDeleteWorkspace = (workspaceId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => workspaceService.deleteWorkspace(workspaceId),
-    onSuccess: () => {
-      queryClient.removeQueries({ queryKey: workspaceKeys.detail(workspaceId) });
-      queryClient.invalidateQueries({ queryKey: workspaceKeys.lists() });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.removeQueries({ queryKey: workspaceKeys.detail(workspaceId) }),
+        invalidateWorkspaceViews(queryClient),
+      ]);
     }
   });
 };
@@ -86,9 +104,11 @@ export const useLeaveWorkspace = (workspaceId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => workspaceService.leaveWorkspace(workspaceId),
-    onSuccess: () => {
-      queryClient.removeQueries({ queryKey: workspaceKeys.detail(workspaceId) });
-      queryClient.invalidateQueries({ queryKey: workspaceKeys.lists() });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.removeQueries({ queryKey: workspaceKeys.detail(workspaceId) }),
+        invalidateWorkspaceViews(queryClient),
+      ]);
     }
   });
 };
@@ -97,10 +117,12 @@ export const useTransferOwnership = (workspaceId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: TransferOwnershipRequest) => workspaceService.transferOwnership(workspaceId, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: workspaceKeys.detail(workspaceId) });
-      queryClient.invalidateQueries({ queryKey: workspaceKeys.members(workspaceId) });
-      queryClient.invalidateQueries({ queryKey: workspaceKeys.lists() });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: workspaceKeys.detail(workspaceId) }),
+        queryClient.invalidateQueries({ queryKey: workspaceKeys.members(workspaceId) }),
+        invalidateWorkspaceViews(queryClient),
+      ]);
     }
   });
 };
@@ -122,8 +144,11 @@ export const useUpdateMemberRole = (workspaceId: string) => {
   return useMutation({
     mutationFn: ({ memberId, data }: { memberId: string, data: UpdateMemberRoleRequest }) => 
       workspaceService.updateMemberRole(workspaceId, memberId, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: workspaceKeys.members(workspaceId) });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: workspaceKeys.members(workspaceId) }),
+        invalidateWorkspaceViews(queryClient),
+      ]);
     }
   });
 };
@@ -132,8 +157,11 @@ export const useRemoveMember = (workspaceId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (memberId: string) => workspaceService.removeMember(workspaceId, memberId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: workspaceKeys.members(workspaceId) });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: workspaceKeys.members(workspaceId) }),
+        invalidateWorkspaceViews(queryClient),
+      ]);
     }
   });
 };
@@ -154,8 +182,11 @@ export const useInviteMember = (workspaceId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: InviteMemberRequest) => workspaceService.createInvitation(workspaceId, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: workspaceKeys.invitations(workspaceId) });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: workspaceKeys.invitations(workspaceId) }),
+        invalidateWorkspaceViews(queryClient),
+      ]);
     }
   });
 };
@@ -164,8 +195,11 @@ export const useCancelInvitation = (workspaceId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (invitationId: string) => workspaceService.cancelInvitation(workspaceId, invitationId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: workspaceKeys.invitations(workspaceId) });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: workspaceKeys.invitations(workspaceId) }),
+        invalidateWorkspaceViews(queryClient),
+      ]);
     }
   });
 };
@@ -186,10 +220,8 @@ export const useAcceptWorkspaceInvitation = () => {
           queryKey: workspaceKeys.pendingInvitations(),
         }),
 
-        // Refresh workspace membership and workspace switcher data.
-        queryClient.invalidateQueries({
-          queryKey: workspaceKeys.lists(),
-        }),
+        // Refresh workspace membership, switcher, dashboards, and events.
+        invalidateWorkspaceViews(queryClient),
       ]);
     },
   });
@@ -230,21 +262,19 @@ export const useWorkspaceAudit = (workspaceId: string, page = 1, limit = 20) => 
   });
 };
 
-export const useInfiniteWorkspacesList = (limit = 10) => {
-  return useInfiniteQuery({
-    queryKey: workspaceKeys.infiniteList(limit),
-
-    queryFn: ({ pageParam }) =>
-      workspaceService.listWorkspaces(pageParam, limit),
-
-    initialPageParam: 1,
-
-    getNextPageParam: (lastPage) =>
-      lastPage.pagination.hasNext
-        ? lastPage.pagination.page + 1
-        : undefined,
+/**
+ * GET /workspaces is not paginated, so there is no next page to fetch.
+ */
+export const useWorkspaces = (limit = 10) => {
+  return useQuery({
+    queryKey: workspaceKeys.list(1, limit),
+    queryFn: () => workspaceService.listWorkspaces(1, limit),
   });
 };
+
+/** Compatibility alias for callers that still use the old hook name. */
+export const useInfiniteWorkspacesList = (limit = 10) =>
+  useWorkspaces(limit);
 
 export const useAllWorkspaceMembers = (
   workspaceId: string,

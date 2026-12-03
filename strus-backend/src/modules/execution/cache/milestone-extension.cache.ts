@@ -1,4 +1,5 @@
 import { redis } from "../../../core/cache/redis.js";
+import { safeJsonGet } from "../../../core/cache/safe-json-get.js";
 import { prisma } from "../../../core/database/prisma.js";
 
 import {
@@ -29,13 +30,9 @@ export class MilestoneExtensionCache {
   static async get<T>(
     extensionId: string
   ): Promise<T | null> {
-    const value = await redis.get(
+    return safeJsonGet<T>(
       this.extensionKey(extensionId)
     );
-
-    return value
-      ? JSON.parse(value)
-      : null;
   }
 
   // ==================================================

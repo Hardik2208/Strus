@@ -1,4 +1,6 @@
 import { prisma } from "../../../core/database/prisma.js";
+import { AppError } from "../../../core/errors/AppError.js";
+import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 
 import type { Prisma } from "../../../generated/prisma/client.js";
 
@@ -16,12 +18,14 @@ export class NegotiationHelperRepository {
   // ==================================================
 
   static async findMilestoneForNegotiation(
-    milestoneId: string
+    milestoneId: string,
+    db: Prisma.TransactionClient | typeof prisma = prisma
   ) {
-    return prisma.milestone.findUnique({
+    return db.milestone.findFirst({
 
       where: {
         id: milestoneId,
+        deletedAt: null,
       },
 
       include: {
@@ -51,6 +55,8 @@ export class NegotiationHelperRepository {
               select: {
 
                 id: true,
+
+                projectId: true,
 
               },
 
@@ -83,19 +89,55 @@ export class NegotiationHelperRepository {
   static async updateMilestoneStatus(
     tx: Prisma.TransactionClient,
     milestoneId: string,
-    status: MilestoneStatus
+    status: MilestoneStatus,
+    expectedStatuses?: MilestoneStatus[]
   ) {
 
-    return tx.milestone.update({
+    if (!expectedStatuses) {
+      return tx.milestone.update({
 
+        where: {
+          id: milestoneId,
+          deletedAt: null,
+        },
+
+        data: {
+          status,
+        },
+
+      });
+    }
+
+    const result =
+      await tx.milestone.updateMany({
+
+        where: {
+          id: milestoneId,
+          deletedAt: null,
+          status: {
+            in: expectedStatuses,
+          },
+        },
+
+        data: {
+          status,
+        },
+
+      });
+
+    if (result.count !== 1) {
+      throw new AppError(
+        "Milestone is no longer in the expected state.",
+        409,
+        ErrorCode.CONFLICT
+      );
+    }
+
+    return tx.milestone.findFirstOrThrow({
       where: {
         id: milestoneId,
+        deletedAt: null,
       },
-
-      data: {
-        status,
-      },
-
     });
 
   }
@@ -105,11 +147,13 @@ export class NegotiationHelperRepository {
   // ==================================================
 
   static async findLatestSubmission(
-    milestoneId: string
+    milestoneId: string,
+    db: Prisma.TransactionClient | typeof prisma = prisma
   ) {
 
     return SubmissionRepository.findLatestSubmission(
-      milestoneId
+      milestoneId,
+      db
     );
 
   }
@@ -187,10 +231,11 @@ export class NegotiationHelperRepository {
   ) {
 
     const milestone =
-      await prisma.milestone.findUnique({
+      await prisma.milestone.findFirst({
 
         where: {
           id: milestoneId,
+          deletedAt: null,
         },
 
         select: {
@@ -221,13 +266,52 @@ export class NegotiationHelperRepository {
 // ==================================================
 
 static async findMilestone(
-  milestoneId: string
+  milestoneId: string,
+  db: Prisma.TransactionClient | typeof prisma = prisma
 ) {
 
-  return prisma.milestone.findUnique({
+  return db.milestone.findFirst({
 
     where: {
       id: milestoneId,
+      deletedAt: null,
+    },
+
+  });
+
+}
+
+// ==================================================
+// Find Milestone For Party Authorization
+// ==================================================
+
+static async findMilestoneForPartyCheck(
+  milestoneId: string,
+  db: Prisma.TransactionClient | typeof prisma = prisma
+) {
+
+  return db.milestone.findFirst({
+
+    where: {
+      id: milestoneId,
+      deletedAt: null,
+    },
+
+    include: {
+
+      project: {
+        select: {
+          id: true,
+          createdById: true,
+        },
+      },
+
+      agreementParticipant: {
+        select: {
+          userId: true,
+        },
+      },
+
     },
 
   });
@@ -239,10 +323,11 @@ static async findMilestone(
 // ==================================================
 
 static async findNegotiationForResponse(
-  negotiationId: string
+  negotiationId: string,
+  db: Prisma.TransactionClient | typeof prisma = prisma
 ) {
 
-  return prisma.negotiation.findUnique({
+  return db.negotiation.findUnique({
 
     where: {
       id: negotiationId,
@@ -273,6 +358,16 @@ static async findNegotiationForResponse(
               id: true,
 
               userId: true,
+
+              agreement: {
+
+                select: {
+
+                  projectId: true,
+
+                },
+
+              },
 
             },
 

@@ -1,4 +1,5 @@
 import { redis } from "../../../core/cache/redis.js";
+import { safeJsonGet } from "../../../core/cache/safe-json-get.js";
 
 const TTL = 60 * 10;
 
@@ -14,13 +15,9 @@ export class ProjectAuditCache {
     projectId: string,
     queryHash: string
   ) {
-    const cached = await redis.get(
+    return safeJsonGet<any>(
       this.key(projectId, queryHash)
     );
-
-    return cached
-      ? JSON.parse(cached)
-      : null;
   }
 
   static async set(

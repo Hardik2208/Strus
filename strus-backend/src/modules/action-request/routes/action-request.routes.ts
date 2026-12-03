@@ -8,10 +8,6 @@ import {
   authenticate,
 } from "../../auth/middleware/auth.middleware.js";
 
-import {
-  respondActionRequestSchema,
-} from "../dtos/respond-action-request.dto.js";
-
 const router =
   Router();
 

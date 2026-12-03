@@ -1,5 +1,7 @@
 import "express";
 
+import type { PlatformAdminContext } from "../modules/admin/types/platform-admin-context.js";
+
 declare global {
   namespace Express {
     interface User {
@@ -12,6 +14,12 @@ declare global {
 
     interface Request {
       user: User;
+
+      /**
+       * Present only after requirePlatformAdmin resolves an active
+       * PlatformAdmin row. Never derived from the JWT or workspace roles.
+       */
+      platformAdmin?: PlatformAdminContext;
     }
   }
 }

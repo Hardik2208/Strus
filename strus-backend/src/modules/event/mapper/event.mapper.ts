@@ -1,34 +1,15 @@
 import type {
-  Prisma,
-} from "../../../generated/prisma/client.js";
-
-import type {
   DashboardActivitiesNextCursor,
   DashboardActivityResponse,
   EventCreatedByResponse,
   EventResponse,
 } from "../interfaces/event.interface.js";
 
-type DashboardActivity =
-  Prisma.EventRecipientGetPayload<{
-    include: {
-      event: {
-        include: {
-          createdBy: {
-            include: {
-              profile: {
-                select: {
-                  firstName: true;
-                  lastName: true;
-                  avatarUrl: true;
-                };
-              };
-            };
-          };
-        };
-      };
-    };
-  }>;
+import type {
+  DashboardActivityRecord,
+} from "../repositories/event.repository.js";
+
+type DashboardActivity = DashboardActivityRecord;
 
 export class EventMapper {
   // ==================================================
@@ -38,17 +19,19 @@ export class EventMapper {
   static toCreatedByResponse(
     createdBy: DashboardActivity["event"]["createdBy"]
   ): EventCreatedByResponse {
+    const profile = createdBy.profile;
+
     return {
       id: createdBy.id,
 
       firstName:
-        createdBy.profile!.firstName,
+        profile?.firstName ?? "",
 
       lastName:
-        createdBy.profile!.lastName,
+        profile?.lastName ?? "",
 
       avatarUrl:
-        createdBy.profile!.avatarUrl,
+        profile?.avatarUrl ?? null,
     };
   }
 
@@ -85,6 +68,9 @@ export class EventMapper {
 
       createdAt:
         activity.event.createdAt,
+
+      readAt:
+        activity.readAt ?? null,
 
       createdBy:
         this.toCreatedByResponse(

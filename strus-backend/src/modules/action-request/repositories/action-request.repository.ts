@@ -27,6 +27,24 @@ export class ActionRequestRepository {
   }
 
   // ==================================================
+  // Lock By Id
+  // ==================================================
+
+  static async lockByIdForUpdate(
+    tx: Prisma.TransactionClient,
+    actionRequestId: string
+  ): Promise<void> {
+
+    await tx.$queryRaw`
+      SELECT id
+      FROM "ActionRequest"
+      WHERE id = ${actionRequestId}
+      FOR UPDATE
+    `;
+
+  }
+
+  // ==================================================
   // Find By Id
   // ==================================================
 
@@ -104,7 +122,9 @@ export class ActionRequestRepository {
   // ==================================================
 
   static async findExpired(
-    tx?: Prisma.TransactionClient
+    tx?: Prisma.TransactionClient,
+    take = 100,
+    cursor?: string
   ) {
 
     const client =
@@ -132,11 +152,23 @@ export class ActionRequestRepository {
 
       },
 
-      orderBy: {
+      orderBy: [
+        {
+          deadline: "asc",
+        },
+        {
+          id: "asc",
+        },
+      ],
 
-        deadline: "asc",
+      take,
 
-      },
+      ...(cursor
+        ? {
+            cursor: { id: cursor },
+            skip: 1,
+          }
+        : {}),
 
     });
 

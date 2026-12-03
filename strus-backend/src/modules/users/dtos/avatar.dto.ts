@@ -1,1 +1,1 @@
-export interface AvatarDto {}
+export type AvatarDto = Record<string, never>;

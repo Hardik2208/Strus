@@ -9,6 +9,7 @@ import {
 
 import { prisma } from "../../../core/database/prisma.js";
 import type { ListPendingAgreementInvitationsDto } from "../dtos/list-pending-agreement-invitations.dto.js";
+import { buildPendingInvitationClaimWhere } from "../utils/pending-invitation-claim.js";
 
 export class AgreementParticipantRepository {
   // ==================================================
@@ -41,6 +42,24 @@ export class AgreementParticipantRepository {
     });
   }
 
+  /**
+   * Compare-and-swap a pending invitation to a terminal status. Only one
+   * concurrent caller can claim the invitation because the write itself is
+   * conditional on `invitationStatus = PENDING`.
+   */
+  static async claimPending(
+    tx: Prisma.TransactionClient,
+    id: string,
+    data: Prisma.AgreementParticipantUpdateInput
+  ): Promise<number> {
+    const result = await tx.agreementParticipant.updateMany({
+      where: buildPendingInvitationClaimWhere(id),
+      data,
+    });
+
+    return result.count;
+  }
+
   // ==================================================
   // Delete
   // ==================================================
@@ -52,6 +71,24 @@ export class AgreementParticipantRepository {
     return tx.agreementParticipant.delete({
       where: {
         id,
+      },
+    });
+  }
+
+  /**
+   * Count every milestone row that references the participant, including
+   * soft-deleted rows. The FK is RESTRICT, so a hard delete must be blocked
+   * before Prisma attempts to cascade anything.
+   */
+  static async countMilestonesByParticipant(
+    agreementParticipantId: string,
+    tx?: Prisma.TransactionClient
+  ) {
+    const db = tx ?? prisma;
+
+    return db.milestone.count({
+      where: {
+        agreementParticipantId,
       },
     });
   }
@@ -115,9 +152,12 @@ export class AgreementParticipantRepository {
 
   static async findLatestInvitation(
     agreementId: string,
-    userId: string
+    userId: string,
+    tx?: Prisma.TransactionClient
   ) {
-    return prisma.agreementParticipant.findFirst({
+    const db = tx ?? prisma;
+
+    return db.agreementParticipant.findFirst({
       where: {
         agreementId,
         userId,
@@ -134,9 +174,12 @@ export class AgreementParticipantRepository {
 
   static async findPendingInvitation(
     agreementId: string,
-    userId: string
+    userId: string,
+    tx?: Prisma.TransactionClient
   ) {
-    return prisma.agreementParticipant.findFirst({
+    const db = tx ?? prisma;
+
+    return db.agreementParticipant.findFirst({
       where: {
         agreementId,
         userId,
@@ -155,9 +198,12 @@ export class AgreementParticipantRepository {
 
   static async findAcceptedProfessional(
     agreementId: string,
-    userId: string
+    userId: string,
+    tx?: Prisma.TransactionClient
   ) {
-    return prisma.agreementParticipant.findFirst({
+    const db = tx ?? prisma;
+
+    return db.agreementParticipant.findFirst({
       where: {
         agreementId,
         userId,

@@ -1,7 +1,6 @@
+import { addEventJob } from "../utils/add-event-job.js";
 import type { JobsOptions } from "bullmq";
 
-import { eventQueue } from "../../../core/queues/queues/event.queue.js";
-import { JOB_NAMES } from "../../../core/queues/queue.constants.js";
 
 import type {
   NotificationJob,
@@ -13,6 +12,7 @@ import type {
   RevisionRequestedPayload,
   ExtensionGrantedPayload,
   MilestoneCompletedPayload,
+  MilestoneRejectedPayload,
 } from "../types/notification.types.js";
 
 import {
@@ -34,11 +34,7 @@ export class ExecutionPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
 
   }
 
@@ -55,11 +51,7 @@ export class ExecutionPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
 
   }
 
@@ -76,11 +68,7 @@ export class ExecutionPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
 
   }
 
@@ -97,11 +85,7 @@ export class ExecutionPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
 
   }
 
@@ -118,11 +102,7 @@ export class ExecutionPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
 
   }
 
@@ -139,11 +119,7 @@ export class ExecutionPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
 
   }
 
@@ -160,11 +136,7 @@ export class ExecutionPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
 
   }
 
@@ -181,11 +153,24 @@ export class ExecutionPublisher {
       payload,
     };
 
-    await eventQueue.add(
-      JOB_NAMES.CREATE_EVENT,
-      job,
-      options
-    );
+    await addEventJob(job, options);
+
+  }
+
+  /**
+   * Publish Milestone Rejected notification.
+   */
+  static async publishMilestoneRejected(
+    payload: MilestoneRejectedPayload,
+    options?: JobsOptions
+  ): Promise<void> {
+
+    const job: NotificationJob = {
+      type: NotificationJobType.MILESTONE_REJECTED,
+      payload,
+    };
+
+    await addEventJob(job, options);
 
   }
 

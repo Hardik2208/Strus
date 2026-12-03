@@ -1,7 +1,6 @@
 import type {
   NegotiationStatus,
   PartyResponseStatus,
-  SettlementProposal,
 } from "../../../generated/prisma/enums.js";
 
 import type {
@@ -27,7 +26,7 @@ export interface CreateNegotiationInput {
 
   proposedPercentage: number;
 
-  proposedAmount?: Prisma.Decimal | null;
+  proposedAmount?: number | Prisma.Decimal | null;
 
   reason: string;
 
@@ -83,7 +82,7 @@ export interface CreateNegotiationRequest {
 
   proposedPercentage: number;
 
-  proposedAmount?: Prisma.Decimal | null;
+  proposedAmount?: number | null;
 
   reason: string;
 

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { COMMUNICATION_CONSTANTS } from "../constants/communication.constants.js";
+
 export const getConversationMessagesSchema = z.object({
   conversationId: z.uuid(),
 
@@ -16,7 +18,7 @@ export const getConversationMessagesSchema = z.object({
     .int()
     .min(1)
     .max(100)
-    .default(50),
+    .default(COMMUNICATION_CONSTANTS.PAGINATION.DEFAULT_LIMIT),
 });
 
 export type GetConversationMessagesDto = z.infer<

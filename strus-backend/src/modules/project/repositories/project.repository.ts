@@ -4,11 +4,14 @@ import type {
 } from "../../../generated/prisma/client.js";
 
 import { prisma } from "../../../core/database/prisma.js";
+import { AppError } from "../../../core/errors/AppError.js";
+import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 
 import { WorkspaceRole } from "../../../generated/prisma/enums.js";
 import { ProjectSetupStage } from "../../../generated/prisma/enums.js";
 import type { ListProjectsDto } from "../dtos/list-projects.dto.js";
 import type { ProjectStatus } from "../../../generated/prisma/enums.js";
+import { buildProjectStatusTransitionWhere } from "../utils/project-status.js";
 
 
 export class ProjectRepository {
@@ -88,12 +91,10 @@ export class ProjectRepository {
     role: WorkspaceRole,
     query: ListProjectsDto
   ) {
-    const where: Prisma.ProjectWhereInput = {
-      workspaceId,
+    const filters: Prisma.ProjectWhereInput[] = [];
 
-      deletedAt: null,
-
-      ...(role === WorkspaceRole.MEMBER && {
+    if (role === WorkspaceRole.MEMBER) {
+      filters.push({
         OR: [
           { createdById: userId },
           {
@@ -106,30 +107,38 @@ export class ProjectRepository {
             },
           },
         ],
-      }),
+      });
+    }
 
-      ...(query.status && {
-        status: query.status,
-      }),
+    if (query.status) {
+      filters.push({ status: query.status });
+    }
 
-      ...(query.search
-        ? {
-            OR: [
-              {
-                title: {
-                  contains: query.search,
-                  mode: "insensitive",
-                },
-              },
-              {
-                description: {
-                  contains: query.search,
-                  mode: "insensitive",
-                },
-              },
-            ],
-          }
-        : {}),
+    if (query.search) {
+      filters.push({
+        OR: [
+          {
+            title: {
+              contains: query.search,
+              mode: "insensitive",
+            },
+          },
+          {
+            description: {
+              contains: query.search,
+              mode: "insensitive",
+            },
+          },
+        ],
+      });
+    }
+
+    const where: Prisma.ProjectWhereInput = {
+      workspaceId,
+
+      deletedAt: null,
+
+      ...(filters.length > 0 && { AND: filters }),
     };
 
     const [projects, total] =
@@ -181,6 +190,7 @@ export class ProjectRepository {
             participants: {
               select: {
                 userId: true,
+                invitationStatus: true,
               },
             },
           },
@@ -234,15 +244,42 @@ export class ProjectRepository {
   static async updateStatus(
   tx: Prisma.TransactionClient,
   projectId: string,
-  status: ProjectStatus
+  status: ProjectStatus,
+  expectedStatuses?: readonly ProjectStatus[]
 ): Promise<Project> {
-  return tx.project.update({
-    where: {
-      id: projectId,
-    },
+  if (!expectedStatuses) {
+    return tx.project.update({
+      where: {
+        id: projectId,
+      },
 
+      data: {
+        status,
+      },
+    });
+  }
+
+  const result = await tx.project.updateMany({
+    where: buildProjectStatusTransitionWhere(
+      projectId,
+      expectedStatuses
+    ),
     data: {
       status,
+    },
+  });
+
+  if (result.count !== 1) {
+    throw new AppError(
+      "Project status changed before the transition could be applied.",
+      409,
+      ErrorCode.CONFLICT
+    );
+  }
+
+  return tx.project.findUniqueOrThrow({
+    where: {
+      id: projectId,
     },
   });
 }
@@ -281,11 +318,13 @@ static async updateSetupStage(
 }
 
 static async findProjectForAgreement(
+  tx: Prisma.TransactionClient,
   projectId: string
 ) {
-  return prisma.project.findUnique({
+  return tx.project.findFirst({
     where: {
       id: projectId,
+      deletedAt: null,
     },
 
     include: {

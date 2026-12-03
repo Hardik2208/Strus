@@ -1,10 +1,8 @@
 import { z } from "zod";
 
+// The milestone is identified by the URL. Keeping it out of the body schema
+// closes the route/body contract mismatch documented for this module.
 export const createDisputeSchema = z.object({
-
-  milestoneId: z
-    .string()
-    .uuid(),
 
   reason: z
     .string()

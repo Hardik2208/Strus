@@ -10,6 +10,35 @@ import { SessionRepository } from "../../modules/auth/repositories/session.repos
 
 import { JwtUtil } from "../../modules/auth/utils/jwt.util.js";
 
+export async function isSocketSessionStillAuthorized(
+  userId: string,
+  sessionId: string
+): Promise<boolean> {
+  const session =
+    await SessionRepository.findActiveById(
+      sessionId
+    );
+
+  if (
+    !session ||
+    session.status !== SessionStatus.ACTIVE ||
+    session.userId !== userId
+  ) {
+    return false;
+  }
+
+  const user =
+    await AuthRepository.findUserById(
+      userId
+    );
+
+  return Boolean(
+    user &&
+      user.status === UserStatus.ACTIVE &&
+      !user.deletedAt
+  );
+}
+
 export async function authenticateSocket(
   socket: Socket,
   next: (error?: Error) => void
@@ -53,7 +82,8 @@ export async function authenticateSocket(
 
     if (
       !user ||
-      user.status !== UserStatus.ACTIVE
+      user.status !== UserStatus.ACTIVE ||
+      user.deletedAt
     ) {
       return next(
         new Error("Unauthorized.")

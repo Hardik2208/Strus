@@ -1,4 +1,5 @@
 import { redis } from "../../../core/cache/redis.js";
+import { safeJsonGet } from "../../../core/cache/safe-json-get.js";
 
 import type { MyProfileResponse } from "../interfaces/my-profile-response.interface.js";
 
@@ -10,15 +11,9 @@ export class ProfileCache {
   static async get(
     userId: string
   ): Promise<MyProfileResponse | null> {
-    const cached = await redis.get(
+    return safeJsonGet<MyProfileResponse>(
       `${CACHE_PREFIX}${userId}`
     );
-
-    if (!cached) {
-      return null;
-    }
-
-    return JSON.parse(cached) as MyProfileResponse;
   }
 
   static async set(

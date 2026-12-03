@@ -10,7 +10,10 @@ export const sendMessageSchema = z.object({
     .max(4000)
     .optional(),
 
-  type: z.nativeEnum(MessageType),
+  type: z
+    .nativeEnum(MessageType)
+    .optional()
+    .default(MessageType.USER),
 
   replyToMessageId: z
     .uuid()

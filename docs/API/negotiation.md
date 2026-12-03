@@ -103,6 +103,29 @@ ActionRequest does not modify milestone, project, negotiation, or dispute state.
 
 ---
 
+# 2.5 Implemented Negotiation REST Routes
+
+The backend mounts these routes at `/api/v1/negotiation`. Every route requires
+an Access Token and returns `{ success, data }` on success. Business rules for
+eligibility, status vocabulary, and continuation semantics are domain-owned
+and are intentionally not restated here.
+
+| Method | Route | Request | `data` |
+|--------|-------|---------|--------|
+| GET | `/milestones/:milestoneId/eligibility` | — | Eligibility response |
+| POST | `/milestones/:milestoneId/negotiations` | Zod-validated `{ proposedPercentage, proposedAmount?, reason }` | Created negotiation |
+| GET | `/milestones/:milestoneId/negotiations` | `page` (default 1), `limit` (default 10) | Paginated negotiations |
+| GET | `/:negotiationId` | — | Negotiation detail |
+| PATCH | `/:negotiationId/accept` | — | Updated negotiation |
+| PATCH | `/:negotiationId/decline` | — | Updated negotiation |
+
+Negotiation detail responses are authorized against the owning project before
+any Redis cache hit. Completing a two-party continuation decision uses the
+Action Request API (`POST /api/v1/action-requests/:actionRequestId/respond`),
+not a negotiation route.
+
+---
+
 # 3. Domain Relationship
 
 ```text

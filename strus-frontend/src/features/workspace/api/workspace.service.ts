@@ -15,46 +15,12 @@ import type {
 } from '../types/workspace.types';
 
 export const workspaceService = {
+  // GET /workspaces returns every workspace for the user as a bare array.
+  // The backend does not implement pagination for this endpoint.
   async listWorkspaces(page = 1, limit = 10): Promise<WorkspaceListResponse> {
     const response = await apiClient.get<any, ApiSuccess<WorkspaceListResponse>>(`/workspaces?page=${page}&limit=${limit}`);
-    
-    if (response.data && 'workspaces' in response.data && 'pagination' in response.data) {
-      const data = response.data as WorkspaceListResponse;
-      return {
-        ...data,
-        workspaces: data.workspaces.map((w: any) => ({
-          ...w,
-          role: w.role || w.myRole
-        }))
-      };
-    }
-    
-    // Fallback if the backend is still returning a raw array (legacy)
-    let rawWorkspaces = [];
-    if (Array.isArray(response.data)) {
-      rawWorkspaces = response.data;
-    } else if (response.data && Array.isArray((response.data as any).workspaces)) {
-      rawWorkspaces = (response.data as any).workspaces;
-    }
 
-    const total = rawWorkspaces.length;
-    
-    // Map myRole from backend to role for frontend compatibility
-    const mappedWorkspaces = rawWorkspaces.map((w: any) => ({
-      ...w,
-      role: w.role || w.myRole
-    }));
-
-    return {
-      workspaces: mappedWorkspaces,
-      pagination: {
-        page: 1,
-        limit: total > 0 ? total : 10,
-        total: total,
-        totalPages: 1,
-        hasNext: false
-      }
-    };
+    return response.data;
   },
 
   async getWorkspace(workspaceId: string) {

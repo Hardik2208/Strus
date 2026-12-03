@@ -18,6 +18,10 @@ import { ExecutionAuditRepository } from "../repositories/execution-audit.reposi
 import { ExecutionPermissionService } from "./execution-permission.service.js";
 
 import { ExecutionValidator } from "../validators/execution.validator.js";
+import {
+  hasAcceptedParticipantCoverage,
+  isAcceptedAgreementParticipant,
+} from "../utils/participant-access.js";
 
 export class MilestoneService {
   // ==================================================
@@ -33,6 +37,13 @@ export class MilestoneService {
   await ExecutionPermissionService.ensureExecutionPlanCreatable(
     projectId,
     userId
+  );
+
+  await ExecutionRepository.claimSetupStage(
+    tx,
+    projectId,
+    ProjectSetupStage.PROFESSIONALS_ASSIGNED,
+    ProjectSetupStage.MILESTONES_CREATED
   );
 
   return this.createExecutionPlanInternal(
@@ -52,14 +63,16 @@ static async getExecutionPlan(
   projectId: string,
   userId: string
 ): Promise<Milestone[]> {
-  await ExecutionPermissionService.ensureExecutionAccess(
-    projectId,
-    userId
-  );
+  const { scope } =
+    await ExecutionPermissionService.getExecutionViewerScope(
+      projectId,
+      userId
+    );
 
   return ExecutionRepository.findProjectMilestones(
     tx,
-    projectId
+    projectId,
+    scope
   );
 }
 
@@ -78,7 +91,16 @@ static async updateExecutionPlan(
     userId
   );
 
-  await ExecutionRepository.softDeleteProjectMilestones(
+  // The stage claim is the serialization point: activation moves the project
+  // to READY_TO_START, so a stale edit must not recreate MILESTONES_CREATED.
+  await ExecutionRepository.claimSetupStage(
+    tx,
+    projectId,
+    ProjectSetupStage.MILESTONES_CREATED,
+    ProjectSetupStage.MILESTONES_CREATED
+  );
+
+  await ExecutionRepository.hardDeleteProjectMilestonesForReplacement(
     tx,
     projectId
   );
@@ -105,14 +127,15 @@ static async deletePlan(
   userId
 );
 
-await ExecutionRepository.softDeleteProjectMilestones(
+await ExecutionRepository.hardDeleteProjectMilestonesForReplacement(
   tx,
   projectId
 );
 
-await ExecutionRepository.updateSetupStage(
+await ExecutionRepository.claimSetupStage(
   tx,
   projectId,
+  ProjectSetupStage.MILESTONES_CREATED,
   ProjectSetupStage.PROFESSIONALS_ASSIGNED
 );
 
@@ -167,10 +190,15 @@ private static async createExecutionPlanInternal(
 
   const participantIds = new Set<string>();
 
+  const acceptedParticipantIds =
+    agreement.participants
+      .filter((participant) =>
+        isAcceptedAgreementParticipant(participant)
+      )
+      .map((participant) => participant.id);
+
   const validParticipants = new Set(
-    agreement.participants.map(
-      (participant) => participant.id
-    )
+    acceptedParticipantIds
   );
 
   const milestonesToCreate: Prisma.MilestoneCreateManyInput[] = [];
@@ -247,6 +275,19 @@ private static async createExecutionPlanInternal(
   }
 
   if (
+    !hasAcceptedParticipantCoverage(
+      acceptedParticipantIds,
+      participantIds
+    )
+  ) {
+    throw new AppError(
+      "Every accepted professional must appear in the execution plan.",
+      400,
+      ErrorCode.INVALID_REQUEST
+    );
+  }
+
+  if (
     Number(totalAllocation) !==
     Number(agreement.budget)
   ) {
@@ -274,11 +315,9 @@ private static async createExecutionPlanInternal(
     milestones
   );
 
-  await ExecutionRepository.updateSetupStage(
-    tx,
-    projectId,
-    ProjectSetupStage.MILESTONES_CREATED
-  );
+  // Setup stage is advanced by claimSetupStage at the start of creation.
+  // Re-writing it here could regress an ACTIVE project that was activated
+  // while this transaction was in flight.
 
   await ExecutionAuditRepository.create(tx, {
     project: {
@@ -307,6 +346,8 @@ private static async createExecutionPlanInternal(
 
   await MilestoneCache.invalidateExecutionPlan(projectId);
 
-  return milestones;
+  // Re-read after specification rows are inserted so create/update responses
+  // contain the same checklist data as GET /execution-plan.
+  return ExecutionRepository.findProjectMilestones(tx, projectId);
 }
 }

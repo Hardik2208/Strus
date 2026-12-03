@@ -1,30 +1,64 @@
 import { apiClient } from '../../../lib/api/api-client';
-import type { EventListResponse } from '../types/event.types';
+import type { ApiSuccess } from '../../../lib/api/api-error';
+import type {
+  BackendDashboardActivitiesResponse,
+  DashboardPerspective,
+  EventCursor,
+  EventListResponse,
+  MarkAllReadResponse,
+  MarkEventReadResponse,
+  UnreadCountResponse,
+} from '../types/event.types';
+import {
+  buildEventListParams,
+  mapBackendEventList,
+} from '../utils/eventMapping';
 
 class EventService {
-  private readonly baseUrl = '/events';
+  async getEvents(
+    perspective: DashboardPerspective,
+    cursor?: EventCursor | null,
+    limit = 20
+  ): Promise<EventListResponse> {
+    const response = await apiClient.get<
+      unknown,
+      ApiSuccess<BackendDashboardActivitiesResponse>
+    >(`/events/dashboard/${perspective}`, {
+      params: buildEventListParams(cursor, limit),
+    });
 
-  async getEvents(cursor?: string | null, limit: number = 20): Promise<EventListResponse> {
-    const params = new URLSearchParams();
-    params.append('limit', limit.toString());
-    if (cursor) {
-      params.append('cursor', cursor);
-    }
-    
-    // We assume the backend wraps the data in standard ApiSuccess response.
-    // The ApiClient extracts response.data for us.
-    const response = await apiClient.get<EventListResponse>(`${this.baseUrl}?${params.toString()}`);
+    return mapBackendEventList(response.data);
+  }
+
+  async getUnreadCount(
+    perspective: DashboardPerspective
+  ): Promise<UnreadCountResponse> {
+    const response = await apiClient.get<
+      unknown,
+      ApiSuccess<UnreadCountResponse>
+    >(`/events/dashboard/${perspective}/unread-count`);
+
     return response.data;
   }
 
-  // getUnreadCount removed as endpoint doesn't exist
+  async markEventRead(eventId: string): Promise<MarkEventReadResponse> {
+    const response = await apiClient.patch<
+      unknown,
+      ApiSuccess<MarkEventReadResponse>
+    >(`/events/${encodeURIComponent(eventId)}/read`);
 
-  async markAsRead(eventId: string): Promise<void> {
-    await apiClient.patch(`${this.baseUrl}/${eventId}/read`, {});
+    return response.data;
   }
 
-  async markAllAsRead(): Promise<void> {
-    await apiClient.post(`${this.baseUrl}/read-all`, {});
+  async markAllRead(
+    perspective: DashboardPerspective
+  ): Promise<MarkAllReadResponse> {
+    const response = await apiClient.patch<
+      unknown,
+      ApiSuccess<MarkAllReadResponse>
+    >(`/events/dashboard/${perspective}/read-all`);
+
+    return response.data;
   }
 }
 

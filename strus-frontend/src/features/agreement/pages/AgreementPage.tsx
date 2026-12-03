@@ -19,7 +19,13 @@ export const AgreementPage: React.FC = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const { data: project, isLoading: isProjectLoading } = useProjectDetail(projectId!);
-  const { data: agreement, isLoading: isAgreementLoading } = useAgreement(projectId!, project?.setupStage);
+  const {
+    data: agreement,
+    isLoading: isAgreementLoading,
+    isError: isAgreementError,
+    error: agreementError,
+    refetch: refetchAgreement,
+  } = useAgreement(projectId!, project?.setupStage);
   
   // Connect to realtime updates
   useAgreementRealtime(projectId!);
@@ -34,6 +40,24 @@ export const AgreementPage: React.FC = () => {
 
   const isCreator = user?.id === project.createdById;
   const isEditable = project.status === 'DRAFT';
+
+  const agreementNotFound =
+    (agreementError as { code?: string } | null)?.code ===
+    'AGREEMENT_NOT_FOUND';
+
+  if (isAgreementError && !agreementNotFound) {
+    return (
+      <div style={{ padding: 'var(--space-32)', textAlign: 'center', backgroundColor: 'var(--color-surface-subtle)', borderRadius: '8px' }}>
+        <h3 style={{ fontSize: 'var(--text-xl)', fontWeight: 600, marginBottom: 'var(--space-8)' }}>
+          Unable to load agreement
+        </h3>
+        <p style={{ color: 'var(--color-text-secondary)', marginBottom: 'var(--space-24)' }}>
+          The agreement could not be loaded right now.
+        </p>
+        <Button onClick={() => void refetchAgreement()}>Retry</Button>
+      </div>
+    );
+  }
 
   // Agreement not created state
   if (!agreement) {

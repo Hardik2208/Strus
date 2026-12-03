@@ -2,7 +2,17 @@ import axios, { AxiosError } from "axios";
 import type { InternalAxiosRequestConfig } from "axios";
 import { env } from "../config/env";
 import { tokenManager } from "../auth/token-manager";
+import { socketManager } from "../../core/realtime/socket-manager";
+import { useAuthStore } from "../../features/auth/store/auth.store";
+import { mapAuthError } from "./api-error";
 import type { ApiFailure } from "./api-error";
+
+export type NormalizedApiError = ApiFailure & {
+  response: {
+    status?: number;
+    data?: unknown;
+  };
+};
 
 export const apiClient = axios.create({
   baseURL: env.API_BASE_URL,
@@ -12,16 +22,73 @@ export const apiClient = axios.create({
 });
 
 let isRefreshing = false;
-let refreshSubscribers: ((token: string) => void)[] = [];
 
-const subscribeTokenRefresh = (cb: (token: string) => void) => {
-  refreshSubscribers.push(cb);
+type RefreshSubscriber = {
+  resolve: (token: string) => void;
+  reject: (error: NormalizedApiError) => void;
+};
+
+let refreshSubscribers: RefreshSubscriber[] = [];
+
+const subscribeTokenRefresh = (
+  resolve: (token: string) => void,
+  reject: (error: NormalizedApiError) => void
+) => {
+  refreshSubscribers.push({ resolve, reject });
 };
 
 const onRefreshed = (token: string) => {
-  refreshSubscribers.map((cb) => cb(token));
+  refreshSubscribers.forEach(({ resolve }) => resolve(token));
   refreshSubscribers = [];
 };
+
+const onRefreshFailed = (
+  error: NormalizedApiError
+) => {
+  const subscribers = refreshSubscribers;
+  refreshSubscribers = [];
+  subscribers.forEach(({ reject }) => reject(error));
+};
+
+const normalizeApiError = (
+  error: unknown
+): NormalizedApiError => {
+  const axiosError =
+    error instanceof AxiosError ? error : null;
+
+  const responseData = axiosError?.response?.data as
+    | ApiFailure
+    | undefined;
+
+  const directFailure =
+    typeof error === "object" && error !== null
+      ? (error as Partial<NormalizedApiError>)
+      : undefined;
+
+  const code =
+    responseData?.code ??
+    directFailure?.code ??
+    (axiosError ? "NETWORK_ERROR" : "INTERNAL_SERVER_ERROR");
+
+  return {
+    success: false,
+    code,
+    message:
+      responseData?.message ??
+      directFailure?.message ??
+      mapAuthError(code),
+    response: {
+      status: axiosError?.response?.status,
+      data: responseData,
+    },
+  };
+};
+
+function clearExpiredSession(): void {
+  tokenManager.clearTokens();
+  socketManager.disconnect();
+  useAuthStore.getState().clearAuth();
+}
 
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
@@ -44,7 +111,6 @@ apiClient.interceptors.request.use(
   },
   (error) => Promise.reject(error)
 );
-
 
 apiClient.interceptors.response.use(
   (response) => response.data,
@@ -97,63 +163,33 @@ apiClient.interceptors.response.use(
       isUnauthorized &&
       errorCode === 'SESSION_REVOKED'
     ) {
-      tokenManager.clearTokens();
-      window.location.href = '/login';
+      clearExpiredSession();
+      window.location.assign('/login');
     }
 
     return Promise.reject(
-      responseData || {
-        success: false,
-        message: 'Unable to connect to the server.',
-        code: 'NETWORK_ERROR',
-      }
+      responseData
+        ? {
+            ...responseData,
+            response: {
+              status: error.response?.status,
+              data: responseData,
+            },
+          }
+        : normalizeApiError(error)
     );
   }
 );
 
-
-
-let refreshTimer: ReturnType<typeof setTimeout> | null = null;
-
-const getTokenExpiry = (token: string): number | null => {
-  try {
-    const payload = token.split('.')[1];
-    const decoded = JSON.parse(atob(payload));
-    return typeof decoded.exp === 'number'
-      ? decoded.exp * 1000
-      : null;
-  } catch {
-    return null;
-  }
-};
-
-const scheduleTokenRefresh = (token: string) => {
-  if (refreshTimer) {
-    clearTimeout(refreshTimer);
-    refreshTimer = null;
-  }
-
-  const expiry = getTokenExpiry(token);
-
-  if (!expiry) return;
-
-  const refreshIn = expiry - Date.now() - 60_000;
-
-  refreshTimer = setTimeout(() => {
-    refreshAccessToken().catch(() => {
-      // Refresh failure is handled by refreshAccessToken.
-    });
-  }, Math.max(refreshIn, 0));
-};
-
-
-
-const refreshAccessToken = async (): Promise<string> => {
+/**
+ * Single-flight refresh shared by the 401 interceptor and the proactive
+ * refresh hook. Two independent refresh requests would rotate the same token
+ * concurrently and the backend replay guard would revoke the session.
+ */
+export const refreshAccessToken = async (): Promise<string> => {
   if (isRefreshing) {
-    return new Promise((resolve) => {
-      subscribeTokenRefresh(resolve);
-      // Existing refresh subscribers are success-only.
-      // Failed refreshes are handled by the initiating request.
+    return new Promise((resolve, reject) => {
+      subscribeTokenRefresh(resolve, reject);
     });
   }
 
@@ -163,7 +199,10 @@ const refreshAccessToken = async (): Promise<string> => {
     const refreshToken = tokenManager.getRefreshToken();
 
     if (!refreshToken) {
-      throw new Error('No refresh token available');
+      throw normalizeApiError({
+        code: "SESSION_REVOKED",
+        message: "No refresh token available.",
+      });
     }
 
     const response = await axios.post(
@@ -176,23 +215,17 @@ const refreshAccessToken = async (): Promise<string> => {
 
     tokenManager.setTokens(accessToken, newRefreshToken);
 
-    scheduleTokenRefresh(accessToken);
-
     onRefreshed(accessToken);
 
     return accessToken;
   } catch (error) {
-    refreshSubscribers = [];
-    tokenManager.clearTokens();
+    const failure = normalizeApiError(error);
 
-    if (refreshTimer) {
-      clearTimeout(refreshTimer);
-      refreshTimer = null;
-    }
+    onRefreshFailed(failure);
+    clearExpiredSession();
+    window.location.assign('/login');
 
-    window.location.href = '/login';
-
-    throw error;
+    throw failure;
   } finally {
     isRefreshing = false;
   }

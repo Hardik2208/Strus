@@ -47,6 +47,13 @@ router.post(
   authenticate,
   MilestoneExtensionController.create
 );
+
+router.get(
+  "/projects/:projectId/milestones/:milestoneId/extensions",
+  authenticate,
+  MilestoneExtensionController.listByMilestone
+);
+
 // ==================================================
 // Project Assets
 // ==================================================
@@ -62,6 +69,12 @@ router.get(
   "/projects/:projectId/assets",
   authenticate,
   ProjectAssetController.list
+);
+
+router.get(
+  "/projects/:projectId/assets/:assetId/files/:fileId/access-url",
+  authenticate,
+  ProjectAssetController.getFileAccessUrl
 );
 
 router.get(

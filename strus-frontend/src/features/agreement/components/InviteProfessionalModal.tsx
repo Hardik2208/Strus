@@ -5,6 +5,7 @@ import { useAgreementParticipants } from '../hooks/useAgreementQueries';
 import { userSearchService } from '../../user/services/user-search.service';
 import type { PublicUserIdentity } from '../../user/types/user.types';
 import { Modal } from '../../../components/ui/Modal';
+import { logDevError } from '../../../lib/logging/dev-logger';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import toast from 'react-hot-toast';
@@ -87,10 +88,10 @@ export const InviteProfessionalModal: React.FC<
         });
 
         setResults(filteredUsers);
-      } catch (err) {
+      } catch {
         if (requestId !== requestIdRef.current) return;
 
-        console.error('Professional search failed:', err);
+        logDevError('Professional search failed.');
         setError('Unable to search professionals. Please try again.');
         setResults([]);
       } finally {

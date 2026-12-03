@@ -1963,6 +1963,58 @@ Authorization: Bearer <access_token>
 
 ---
 
+# Authoritative Part 5 Route Contract
+
+All paths below are relative to `/api/v1/execution`. Every route requires a
+valid JWT. Runtime authorization is enforced in backend services; frontend role
+checks are UX-only. Responses use `{ success, message?, data }`; `data` is an
+array or object as listed. There is no cursor/pagination parameter on any
+execution endpoint.
+
+| Route | Method | Payload | Authorization | `data` |
+|---|---|---|---|---|
+| `/projects/:projectId/execution-plan` | POST | `{ professionals: [{ agreementParticipantId, milestones: [...] }] }` (Zod-validated) | Execution access; DRAFT + `PROFESSIONALS_ASSIGNED` stage | `Milestone[]` |
+| `/projects/:projectId/execution-plan` | GET | — | Creator, workspace OWNER/ADMIN, or accepted participant (participants are scoped to their own milestones) | `Milestone[]` |
+| `/projects/:projectId/execution-plan` | PATCH | Same as POST (Zod-validated) | Execution access; DRAFT + `MILESTONES_CREATED`/`READY_TO_START` stage | `Milestone[]` |
+| `/projects/:projectId/execution-plan` | DELETE | — | Same as PATCH | none |
+| `/projects/:projectId/milestone-extensions` | POST | `{ milestoneId, daysAdded, reason }` | Project creator (client-only guard) | `MilestoneExtension` |
+| `/projects/:projectId/milestones/:milestoneId/extensions` | GET | — | Viewer scope | `MilestoneExtension[]` |
+| `/projects/:projectId/assets` | POST | multipart `files` + repeated `visibleToParticipants` | Project creator | `ProjectAsset` |
+| `/projects/:projectId/assets` | GET | — | Creator or accepted participant with matching visibility | `ProjectAsset[]` |
+| `/projects/:projectId/assets/:assetId` | GET | — | Same as asset list | `ProjectAsset` |
+| `/projects/:projectId/assets/:assetId/files/:fileId/access-url` | GET | — | Same as asset detail | `{ url, expiresInSeconds: 300 }` |
+| `/projects/:projectId/assets/:assetId/files` | POST | multipart `files` | Project creator | `ProjectAsset` |
+| `/projects/:projectId/assets/:assetId` | DELETE | — | Project creator | none |
+| `/projects/:projectId/audits` | GET | — | Execution access | `ExecutionAudit[]` (newest first, unpaginated) |
+| `/milestones/:milestoneId/submissions` | POST | multipart `attachments` + optional `content` | Assigned professional | `Submission` |
+| `/milestones/:milestoneId/submissions` | GET | — | Viewer scope | `Submission[]` (newest first, unpaginated) |
+| `/submissions/:submissionId` | GET | — | Viewer scope | `Submission` |
+| `/submissions/:submissionId/attachments/:attachmentId` | GET | — | Viewer scope + attachment ownership | `{ url, expiresInSeconds: 300 }` |
+| `/milestones/:milestoneId/revisions` | GET | — | Viewer scope | `RevisionRequest[]` (unpaginated) |
+| `/submissions/:submissionId/approve` | PATCH | `{ content? }` | Project creator | `Submission` |
+| `/submissions/:submissionId/request-revision` | PATCH | `{ content }` | Project creator | `RevisionRequest` |
+| `/workspaces/:workspaceId/pending-reviews` | GET | — | Workspace member; backend filters to project client's submissions | pending-review projection (unpaginated) |
+
+Both `access-url` endpoints return Cloudinary auth-token URLs that expire after
+`expiresInSeconds`. Signed delivery uses `CLOUDINARY_AUTH_TOKEN_KEY` when set
+(exactly 32 hexadecimal characters; all-zero keys are rejected) and fails
+closed if it is missing or invalid.
+
+New submission attachments are uploaded as authenticated Cloudinary resources
+and are reachable only through the authorized attachment `access-url` endpoint;
+legacy public resources remain a separate migration risk. The submission upload
+middleware enforces at most 10 files, 100 MB per file, and 300 MB total per
+request before service validation. Plan creation and submission state changes
+claim their expected source state atomically; a losing concurrent request
+receives `409 CONFLICT`.
+
+`Milestone` responses include `effectiveTotalDays` and `effectiveDeadline`
+computed by the backend. `Submission` responses include the persisted `timing`
+field and omit permanent Cloudinary URLs. Pending reviews are projected so
+attachment `size` is a number and `url`/`publicId` are never returned.
+
+---
+
 # Execution Plan APIs
 
 ---
@@ -1983,24 +2035,34 @@ POST /projects/:projectId/execution-plan
 
 ## Permissions
 
-Only the project creator may perform this operation.
+The backend requires execution access plus `DRAFT` status and the
+`PROFESSIONALS_ASSIGNED` setup stage. The stage is claimed atomically, so a
+second concurrent create receives `409 CONFLICT`. The UI exposes this action
+only to the project creator.
 
 ---
 
 ## Request Body
 
+The body is Zod-validated at the controller boundary. The request must group
+milestones by accepted agreement participant; milestone `order` is derived
+from array position and must not be sent.
+
 ```json
 {
-  "milestones": [
+  "professionals": [
     {
       "agreementParticipantId": "...",
-      "order": 1,
-      "allocatedDays": 10,
-      "paymentAllocation": 25000,
-      "revisionLimit": 2,
-      "deliverables": [],
-      "requirements": [],
-      "acceptanceCriteria": []
+      "milestones": [
+        {
+          "allocatedDays": 10,
+          "paymentAllocation": 25000,
+          "revisionLimit": 2,
+          "requirements": [{ "content": "Review the brief" }],
+          "deliverables": [{ "content": "Source files", "isMandatory": true }],
+          "acceptanceCriteria": [{ "content": "All checks pass" }]
+        }
+      ]
     }
   ]
 }
@@ -2013,7 +2075,22 @@ Only the project creator may perform this operation.
 ```json
 {
   "success": true,
-  "message": "Execution plan created successfully."
+  "message": "Execution plan created successfully.",
+  "data": [
+    {
+      "id": "...",
+      "agreementParticipantId": "...",
+      "order": 1,
+      "allocatedDays": 10,
+      "extensionDays": 0,
+      "effectiveTotalDays": 10,
+      "effectiveDeadline": null,
+      "paymentAllocation": "25000",
+      "requirements": [],
+      "deliverables": [],
+      "acceptanceCriteria": []
+    }
+  ]
 }
 ```
 
@@ -2024,6 +2101,8 @@ Only the project creator may perform this operation.
 - Project must exist.
 - Professionals must already be assigned.
 - Project must be editable.
+- Every listed participant must have `ACCEPTED` invitation status.
+- Every accepted participant must appear at least once in the plan.
 - Every milestone requires an assigned participant.
 - Milestone order must be valid.
 - Entire operation executes inside one transaction.
@@ -2050,7 +2129,7 @@ Updates an existing execution plan.
 ## Endpoint
 
 ```http
-PUT /projects/:projectId/execution-plan
+PATCH /projects/:projectId/execution-plan
 ```
 
 ---
@@ -2072,7 +2151,22 @@ Same as creation.
 ```json
 {
   "success": true,
-  "message": "Execution plan updated successfully."
+  "message": "Execution plan updated successfully.",
+  "data": [
+    {
+      "id": "...",
+      "agreementParticipantId": "...",
+      "order": 1,
+      "allocatedDays": 10,
+      "extensionDays": 0,
+      "effectiveTotalDays": 10,
+      "effectiveDeadline": null,
+      "paymentAllocation": "25000",
+      "requirements": [],
+      "deliverables": [],
+      "acceptanceCriteria": []
+    }
+  ]
 }
 ```
 
@@ -2080,7 +2174,9 @@ Same as creation.
 
 ## Business Rules
 
-- Existing milestones are replaced.
+- Existing active milestones are soft-deleted and replaced transactionally.
+- The request body is the same validated `professionals[].milestones[]` shape used by creation.
+- Only accepted participants may be assigned, and every accepted participant must appear in the replacement plan.
 - Validation occurs before persistence.
 - Operation is transactional.
 
@@ -2099,7 +2195,10 @@ execution:milestones:{projectId}
 
 # Get Execution Plan
 
-Returns every milestone belonging to a project.
+Returns active milestones for the caller's viewer scope: creator and workspace
+OWNER/ADMIN see the whole plan; accepted professionals see only their own
+milestones. Responses include ordered requirements, deliverables, acceptance
+criteria, and backend-computed effective deadline fields.
 
 ---
 
@@ -2430,7 +2529,7 @@ execution:assets:{projectId}
 |400|INVALID_PROJECT_ASSET|Invalid asset request|
 |400|DUPLICATE_PROJECT_ASSET_FILE|Duplicate uploaded file|
 |400|DUPLICATE_PROJECT_ASSET_PARTICIPANT|Duplicate participant supplied|
-|400|INVALID_MILESTONE|Invalid milestone|
+|400|VALIDATION_ERROR|Invalid milestone payload|
 |401|UNAUTHORIZED|Authentication required|
 |403|INSUFFICIENT_PERMISSIONS|Permission denied|
 |404|PROJECT_NOT_FOUND|Project not found|
@@ -2484,16 +2583,13 @@ The Execution API enforces:
 
 # Current API Coverage
 
-The current Execution Module exposes APIs for:
-
-- Execution plan creation
-- Execution plan updates
-- Execution plan retrieval
-- Project asset creation
-- Project asset listing
-- Project asset retrieval
-- Additional file uploads
-- Project asset deletion
+The current Execution Module exposes the complete route set listed in the
+Authoritative Part 5 Route Contract: execution-plan create/read/update/delete;
+milestone-extension grant and history; project-asset create/list/detail/
+authorized access/add-files/delete; execution audit history; submission create,
+list, detail, and authorized attachment access; revision history; manual
+approval/revision; and workspace pending reviews. Submission and extension APIs
+are implemented, not future scope.
 
 
 # Grant Milestone Extension
@@ -2524,7 +2620,14 @@ Project creator only.
 
 {
     "success": true,
-    "message": "Milestone extension granted successfully."
+    "message": "Milestone extension granted successfully.",
+    "data": {
+      "id": "...",
+      "milestoneId": "...",
+      "daysAdded": 3,
+      "reason": "Additional implementation required.",
+      "createdAt": "..."
+    }
 }
 
 ---
@@ -2539,7 +2642,7 @@ Project creator only.
 - Execution cache is invalidated.
 
 
-Future phases will introduce APIs for milestone deadline extensions and advanced execution scheduling.
+Extension grants, extension history, and backend-owned effective deadlines are already implemented; advanced scheduling remains outside the current module scope.
 
 ####################################################################################################################
 

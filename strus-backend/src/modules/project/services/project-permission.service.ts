@@ -7,6 +7,7 @@ import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 import { WorkspaceType } from "../../../generated/prisma/enums.js";
 import { WorkspaceRepository } from "../../workspace/repositories/workspace.repository.js";
+import { isAcceptedAgreementParticipant } from "../../execution/utils/participant-access.js";
 import { ProjectRepository } from "../repositories/project.repository.js";
 
 export class ProjectPermissionService {
@@ -61,9 +62,11 @@ export class ProjectPermissionService {
       return project;
     }
 
-    // 2. Agreement participant has access
-    const isParticipant = (project as any).agreement?.participants?.some(
-      (p: any) => p.userId === userId
+    // 2. Accepted agreement participant has access
+    const isParticipant = project.agreement?.participants.some(
+      (participant) =>
+        participant.userId === userId &&
+        isAcceptedAgreementParticipant(participant)
     );
     if (isParticipant) {
       return project;

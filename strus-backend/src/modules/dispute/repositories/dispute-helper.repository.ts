@@ -1,10 +1,12 @@
 import { prisma } from "../../../core/database/prisma.js";
+import { AppError } from "../../../core/errors/AppError.js";
+import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 
 import type {
   Prisma,
 } from "../../../generated/prisma/client.js";
 
-import type {
+import {
   MilestoneStatus,
 } from "../../../generated/prisma/enums.js";
 
@@ -15,10 +17,11 @@ export class DisputeHelperRepository {
   // ==================================================
 
   static async findMilestoneForDispute(
-    milestoneId: string
+    milestoneId: string,
+    db: Prisma.TransactionClient | typeof prisma = prisma
   ) {
 
-    return prisma.milestone.findUnique({
+    return db.milestone.findUnique({
 
       where: {
         id: milestoneId,
@@ -77,10 +80,11 @@ export class DisputeHelperRepository {
   // ==================================================
 
   static async findExistingDispute(
-    milestoneId: string
+    milestoneId: string,
+    db: Prisma.TransactionClient | typeof prisma = prisma
   ) {
 
-    return prisma.dispute.findUnique({
+    return db.dispute.findUnique({
 
       where: {
 
@@ -125,23 +129,61 @@ export class DisputeHelperRepository {
   static async updateMilestoneStatus(
     tx: Prisma.TransactionClient,
     milestoneId: string,
-    status: MilestoneStatus
+    status: MilestoneStatus,
+    expectedStatuses?: MilestoneStatus[]
   ) {
 
-    return tx.milestone.update({
+    if (!expectedStatuses) {
+      return tx.milestone.update({
 
+        where: {
+
+          id: milestoneId,
+
+        },
+
+        data: {
+
+          status,
+
+        },
+
+      });
+    }
+
+    const result =
+      await tx.milestone.updateMany({
+
+        where: {
+
+          id: milestoneId,
+
+          status: {
+            in: expectedStatuses,
+          },
+
+        },
+
+        data: {
+
+          status,
+
+        },
+
+      });
+
+    if (result.count !== 1) {
+      throw new AppError(
+        "Milestone is no longer in the expected state.",
+        409,
+        ErrorCode.CONFLICT
+      );
+    }
+
+    return tx.milestone.findUniqueOrThrow({
       where: {
-
         id: milestoneId,
-
       },
-
-      data: {
-
-        status,
-
-      },
-
     });
 
   }

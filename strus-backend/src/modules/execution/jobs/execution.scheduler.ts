@@ -1,10 +1,7 @@
 import { logger } from "../../../core/logger/index.js";
-import { prisma } from "../../../core/database/prisma.js";
 
 import { SubmissionAutoApprovalJob } from "./submission-auto-approval.job.js";
-
-import { NegotiationService } from "../../negotiation/services/negotiation.service.js";
-import { NegotiationRepository } from "../../negotiation/repositories/negotiation.repository.js";
+import { NegotiationExpiryJob } from "./negotiation-expiration.job.js";
 
 import { ActionRequestService } from "../../action-request/services/action-request.service.js";
 import { ActionRequestRepository } from "../../action-request/repositories/action-request.repository.js";
@@ -144,38 +141,7 @@ export class EventScheduler {
 
     try {
 
-      const negotiations =
-        await NegotiationRepository.findExpiredNegotiations();
-
-      for (const negotiation of negotiations) {
-
-        try {
-
-          await prisma.$transaction(
-            async (tx) => {
-
-              await NegotiationService.expireNegotiation(
-                tx,
-                negotiation.id
-              );
-
-            }
-          );
-
-        } catch (error) {
-
-          logger.error(
-            {
-              error,
-              negotiationId:
-                negotiation.id,
-            },
-            "Failed to expire negotiation."
-          );
-
-        }
-
-      }
+      await NegotiationExpiryJob.execute();
 
     } catch (error) {
 
@@ -196,31 +162,62 @@ export class EventScheduler {
 
   private static async runActionRequestExpiry(): Promise<void> {
 
+    const batchSize = 100;
+    const maxBatches = 100;
+    let cursor: string | undefined;
+
     try {
 
-      const actionRequests =
-        await ActionRequestRepository.findExpired();
+      for (
+        let batch = 0;
+        batch < maxBatches;
+        batch += 1
+      ) {
 
-      for (const actionRequest of actionRequests) {
-
-        try {
-
-          await ActionRequestService.expire(
-            actionRequest.id
+        const actionRequests =
+          await ActionRequestRepository.findExpired(
+            undefined,
+            batchSize,
+            cursor
           );
 
-        } catch (error) {
+        if (
+          actionRequests.length === 0
+        ) {
+          break;
+        }
 
-          logger.error(
-            {
-              error,
-              actionRequestId:
-                actionRequest.id,
-            },
-            "Failed to expire ActionRequest."
-          );
+        for (const actionRequest of actionRequests) {
+
+          try {
+
+            await ActionRequestService.expire(
+              actionRequest.id
+            );
+
+          } catch (error) {
+
+            logger.error(
+              {
+                error,
+                actionRequestId:
+                  actionRequest.id,
+              },
+              "Failed to expire ActionRequest."
+            );
+
+          }
 
         }
+
+        const lastActionRequest =
+          actionRequests.at(-1);
+
+        if (!lastActionRequest) {
+          break;
+        }
+
+        cursor = lastActionRequest.id;
 
       }
 

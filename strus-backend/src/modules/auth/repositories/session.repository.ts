@@ -11,9 +11,10 @@ export class SessionRepository {
   // ==================================================
 
   static create(
-    data: Prisma.SessionCreateInput
+    data: Prisma.SessionCreateInput,
+    client: Prisma.TransactionClient | typeof prisma = prisma
   ) {
-    return prisma.session.create({
+    return client.session.create({
       data,
     });
   }
@@ -29,6 +30,9 @@ export class SessionRepository {
       where: {
         refreshTokenHash,
         status: SessionStatus.ACTIVE,
+        expiresAt: {
+          gt: new Date(),
+        },
       },
     });
   }
@@ -44,6 +48,9 @@ export class SessionRepository {
       where: {
         id: sessionId,
         status: SessionStatus.ACTIVE,
+        expiresAt: {
+          gt: new Date(),
+        },
       },
     });
   }
@@ -72,11 +79,22 @@ export class SessionRepository {
   static updateRefreshToken(
     sessionId: string,
     refreshTokenHash: string,
-    expiresAt: Date
+    expiresAt: Date,
+    expectedRefreshTokenHash?: string
   ) {
-    return prisma.session.update({
+    return prisma.session.updateMany({
       where: {
         id: sessionId,
+        status: SessionStatus.ACTIVE,
+        expiresAt: {
+          gt: new Date(),
+        },
+        ...(expectedRefreshTokenHash
+          ? {
+              refreshTokenHash:
+                expectedRefreshTokenHash,
+            }
+          : {}),
       },
       data: {
         refreshTokenHash,
@@ -104,11 +122,44 @@ export class SessionRepository {
   // Revoke Session
   // ==================================================
 
-  static revoke(sessionId: string) {
-    return prisma.session.update({
-      where: {
-        id: sessionId,
-      },
+  static revoke(
+    sessionId: string,
+    expected?: {
+      refreshTokenHash?: string;
+      refreshTokenHashNot?: string;
+      userId?: string;
+      deviceId?: string;
+      requireActive?: boolean;
+    }
+  ) {
+    const where: Prisma.SessionWhereInput = {
+      id: sessionId,
+    };
+
+    if (expected?.requireActive) {
+      where.status = SessionStatus.ACTIVE;
+    }
+
+    if (expected?.userId) {
+      where.userId = expected.userId;
+    }
+
+    if (expected?.deviceId) {
+      where.deviceId = expected.deviceId;
+    }
+
+    if (expected?.refreshTokenHash !== undefined) {
+      where.refreshTokenHash = expected.refreshTokenHash;
+    }
+
+    if (expected?.refreshTokenHashNot !== undefined) {
+      where.refreshTokenHash = {
+        not: expected.refreshTokenHashNot,
+      };
+    }
+
+    return prisma.session.updateMany({
+      where,
       data: {
         status: SessionStatus.REVOKED,
         revokedAt: new Date(),
@@ -220,9 +271,10 @@ static revokeOtherSessions(
 // ==================================================
 
 static revokeAllSessions(
-  userId: string
+  userId: string,
+  client: Prisma.TransactionClient | typeof prisma = prisma
 ) {
-  return prisma.session.updateMany({
+  return client.session.updateMany({
     where: {
       userId,
 

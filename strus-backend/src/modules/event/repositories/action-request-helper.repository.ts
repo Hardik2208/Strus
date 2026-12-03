@@ -1,9 +1,5 @@
 import { prisma } from "../../../core/database/prisma.js";
 
-import type {
-  Prisma,
-} from "../../../generated/prisma/client.js";
-
 export class ActionRequestHelperRepository {
 
   // ======================================================

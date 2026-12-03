@@ -1,11 +1,11 @@
 import path from "path";
 import sanitize from "sanitize-filename";
-import { fileTypeFromBuffer } from "file-type";
 
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
-
-const MAX_TOTAL_SIZE = 40 * 1024 * 1024; // 40MB
+import { validateUploadedFileContent } from "../../../core/upload/validate-upload-content.js";
+import { COMMUNICATION_CONSTANTS } from "../constants/communication.constants.js";
+import { getMessageAttachmentSizeViolation } from "../utils/message-attachment-policy.js";
 
 const ALLOWED_EXTENSIONS = new Set([
   ".jpg",
@@ -60,48 +60,35 @@ const RESERVED_NAMES = new Set([
   "LPT3",
 ]);
 
-const MAGIC_MIME = new Map([
-  ["jpg", "image/jpeg"],
-  ["jpeg", "image/jpeg"],
-  ["png", "image/png"],
-  ["webp", "image/webp"],
-  ["gif", "image/gif"],
-
-  ["pdf", "application/pdf"],
-
-  [
-    "docx",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  ],
-
-  [
-    "xlsx",
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  ],
-
-  [
-    "pptx",
-    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-  ],
-]);
-
 export async function validateMessageAttachments(
   files: Express.Multer.File[]
 ) {
   if (!files.length) return;
 
   // ------------------------------------------------
-  // Total Payload Size
+  // Payload Size (5 MB/file, 25 MB total)
   // ------------------------------------------------
 
-  const totalSize = files.reduce(
-    (sum, file) => sum + file.size,
-    0
-  );
+  const sizeViolation =
+    getMessageAttachmentSizeViolation(files);
 
-  if (totalSize > MAX_TOTAL_SIZE) {
+  if (sizeViolation === "FILE_TOO_LARGE") {
     throw new AppError(
-      "Maximum upload size is 40 MB.",
+      `Each attachment must be ${
+        COMMUNICATION_CONSTANTS.LIMITS.MAX_ATTACHMENT_SIZE /
+        (1024 * 1024)
+      } MB or smaller.`,
+      400,
+      ErrorCode.INVALID_MESSAGE_ATTACHMENT
+    );
+  }
+
+  if (sizeViolation === "TOTAL_TOO_LARGE") {
+    throw new AppError(
+      `Total upload size must be ${
+        COMMUNICATION_CONSTANTS.LIMITS.MAX_TOTAL_ATTACHMENT_SIZE /
+        (1024 * 1024)
+      } MB or smaller.`,
       400,
       ErrorCode.INVALID_MESSAGE_ATTACHMENT
     );
@@ -178,33 +165,13 @@ export async function validateMessageAttachments(
       );
     }
 
-    // Magic Byte Validation
+    // Content validation: magic bytes are authoritative for binary formats.
 
-    const detected =
-      await fileTypeFromBuffer(file.buffer);
-
-    if (!detected) {
-      continue;
-    }
-
-    const expectedMime =
-      MAGIC_MIME.get(detected.ext);
-
-    if (!expectedMime) {
-      throw new AppError(
-        "Unknown file type.",
-        400,
-        ErrorCode.INVALID_MESSAGE_ATTACHMENT
-      );
-    }
-
-    if (expectedMime !== file.mimetype) {
-      throw new AppError(
-        "File content does not match MIME type.",
-        400,
-        ErrorCode.INVALID_MESSAGE_ATTACHMENT
-      );
-    }
+    await validateUploadedFileContent(file, {
+      errorCode: ErrorCode.INVALID_MESSAGE_ATTACHMENT,
+      message:
+        "Attachment content does not match its MIME type.",
+    });
 
     // Replace with sanitized filename
 

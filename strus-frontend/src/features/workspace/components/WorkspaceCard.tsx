@@ -66,7 +66,7 @@ export const WorkspaceCard: React.FC<{ workspace: WorkspaceSummary }> = ({ works
           color: 'var(--color-text-muted)',
           border: '1px solid transparent'
         }}>
-          {workspace.role}
+          {workspace.myRole}
         </span>
       </div>
 

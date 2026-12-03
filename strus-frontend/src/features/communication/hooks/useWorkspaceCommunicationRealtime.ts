@@ -1,31 +1,38 @@
+import { useEffect } from 'react';
 
-import { useEffect } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import {
+  useQueryClient,
+  type InfiniteData,
+} from '@tanstack/react-query';
 
-import { socketManager } from "../../../core/realtime/socket-manager";
-import { SOCKET_EVENTS } from "../../../core/realtime/socket-events";
+import { socketManager } from '../../../core/realtime/socket-manager';
+import { SOCKET_EVENTS } from '../../../core/realtime/socket-events';
+
+import { useAuthStore } from '../../auth/store/auth.store';
 
 import type {
+  Conversation,
   Message,
   MessagePage,
-} from "../types/communication.types";
+} from '../types/communication.types';
 
-const workspaceMessagesKey = (
-  workspaceId: string,
-  conversationId: string
-) => [
-  "communication",
-  "workspace",
-  workspaceId,
-  "messages",
-  conversationId,
-] as const;
+import {
+  appendMessageToFirstPage,
+  markMessageDeletedInPages,
+  patchMessageInPages,
+} from '../utils/communication';
 
-const workspaceConversationKey = (workspaceId: string) => [
-  "communication",
-  "workspace",
-  workspaceId,
-] as const;
+import {
+  applyOwnReadEventToConversation,
+  applySentMessageToConversation,
+  type CommunicationReadEvent,
+} from '../utils/communication-cache';
+
+import {
+  readReceiptsRootKey,
+  workspaceConversationKey,
+  workspaceMessagesKey,
+} from '../utils/communication-keys';
 
 interface MessageEventPayload {
   message: Message;
@@ -37,28 +44,24 @@ interface DeletedMessageEventPayload {
   deletedAt: string;
 }
 
-interface ReadEventPayload {
-  conversationId: string;
-  userId: string;
-  lastReadSequence: number;
-  readAt: string;
-}
-
 export const useWorkspaceCommunicationRealtime = (
   workspaceId: string,
   conversationId?: string
 ) => {
   const queryClient = useQueryClient();
+  const currentUserId = useAuthStore(
+    (state) => state.user?.id
+  );
 
   useEffect(() => {
-    if (!workspaceId || !conversationId) {
-      return;
-    }
+    if (!workspaceId || !conversationId) return;
 
     const messagesKey = workspaceMessagesKey(
       workspaceId,
       conversationId
     );
+    const conversationKey =
+      workspaceConversationKey(workspaceId);
 
     const joinConversation = () => {
       socketManager.emit(
@@ -67,34 +70,24 @@ export const useWorkspaceCommunicationRealtime = (
       );
 
       // Socket.IO does not replay events missed while disconnected.
+      queryClient.invalidateQueries({ queryKey: messagesKey });
       queryClient.invalidateQueries({
-        queryKey: messagesKey,
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: workspaceConversationKey(workspaceId),
+        queryKey: conversationKey,
       });
     };
 
-    // Connect is idempotent in the existing singleton.
     socketManager.connect();
 
-    // Join immediately if already connected.
     const unsubscribeStatus = socketManager.onStatusChange(
       (status) => {
-        if (status === "connected") {
-          joinConversation();
-        }
+        if (status === 'connected') joinConversation();
       }
     );
 
     const unsubscribeMessageSent = socketManager.subscribe(
       SOCKET_EVENTS.MESSAGE_SENT,
       (event) => {
-        const payload =
-          event.data as MessageEventPayload;
-
-        const message = payload?.message;
+        const { message } = event.data as MessageEventPayload;
 
         if (
           !message ||
@@ -103,58 +96,36 @@ export const useWorkspaceCommunicationRealtime = (
           return;
         }
 
-        queryClient.setQueryData(
+        queryClient.setQueryData<InfiniteData<MessagePage>>(
           messagesKey,
-          (oldData: any) => {
-            if (!oldData?.pages?.length) {
-              queryClient.invalidateQueries({
-                queryKey: messagesKey,
-              });
-
-              return oldData;
-            }
-
-            const alreadyExists = oldData.pages.some(
-              (page: MessagePage) =>
-                page.messages.some(
-                  (item) => item.id === message.id
-                )
-            );
-
-            if (alreadyExists) {
-              return oldData;
-            }
-
-            const pages = [...oldData.pages];
-
-            pages[0] = {
-              ...pages[0],
-              messages: [
-                ...pages[0].messages,
-                message,
-              ],
-            };
-
-            return {
-              ...oldData,
-              pages,
-            };
-          }
+          (oldData) =>
+            oldData
+              ? {
+                  ...oldData,
+                  pages: appendMessageToFirstPage(
+                    oldData.pages,
+                    message
+                  ),
+                }
+              : oldData
         );
 
-        queryClient.invalidateQueries({
-          queryKey: workspaceConversationKey(workspaceId),
-        });
+        queryClient.setQueryData<Conversation>(
+          conversationKey,
+          (oldData) =>
+            applySentMessageToConversation(
+              oldData,
+              message,
+              currentUserId
+            )
+        );
       }
     );
 
     const unsubscribeMessageUpdated = socketManager.subscribe(
       SOCKET_EVENTS.MESSAGE_UPDATED,
       (event) => {
-        const payload =
-          event.data as MessageEventPayload;
-
-        const message = payload?.message;
+        const { message } = event.data as MessageEventPayload;
 
         if (
           !message ||
@@ -163,26 +134,18 @@ export const useWorkspaceCommunicationRealtime = (
           return;
         }
 
-        queryClient.setQueryData(
+        queryClient.setQueryData<InfiniteData<MessagePage>>(
           messagesKey,
-          (oldData: any) => {
-            if (!oldData?.pages) return oldData;
-
-            return {
-              ...oldData,
-              pages: oldData.pages.map(
-                (page: MessagePage) => ({
-                  ...page,
-                  messages: page.messages.map(
-                    (item) =>
-                      item.id === message.id
-                        ? message
-                        : item
+          (oldData) =>
+            oldData
+              ? {
+                  ...oldData,
+                  pages: patchMessageInPages(
+                    oldData.pages,
+                    message
                   ),
-                })
-              ),
-            };
-          }
+                }
+              : oldData
         );
       }
     );
@@ -200,40 +163,31 @@ export const useWorkspaceCommunicationRealtime = (
           return;
         }
 
-        queryClient.setQueryData(
+        queryClient.setQueryData<InfiniteData<MessagePage>>(
           messagesKey,
-          (oldData: any) => {
-            if (!oldData?.pages) return oldData;
-
-            return {
-              ...oldData,
-              pages: oldData.pages.map(
-                (page: MessagePage) => ({
-                  ...page,
-                  messages: page.messages.map(
-                    (message) =>
-                      message.id === payload.messageId
-                        ? {
-                            ...message,
-                            status: "DELETED",
-                            content: "[Message deleted]",
-                            attachments: [],
-                          }
-                        : message
+          (oldData) =>
+            oldData
+              ? {
+                  ...oldData,
+                  pages: markMessageDeletedInPages(
+                    oldData.pages,
+                    payload.messageId,
+                    payload.deletedAt
                   ),
-                })
-              ),
-            };
-          }
+                }
+              : oldData
         );
+
+        queryClient.invalidateQueries({
+          queryKey: conversationKey,
+        });
       }
     );
 
     const unsubscribeMessageRead = socketManager.subscribe(
       SOCKET_EVENTS.MESSAGE_READ,
       (event) => {
-        const payload =
-          event.data as ReadEventPayload;
+        const payload = event.data as CommunicationReadEvent;
 
         if (
           !payload ||
@@ -242,9 +196,21 @@ export const useWorkspaceCommunicationRealtime = (
           return;
         }
 
-        queryClient.invalidateQueries({
-          queryKey: workspaceConversationKey(workspaceId),
-        });
+        queryClient.setQueryData<Conversation>(
+          conversationKey,
+          (oldData) =>
+            applyOwnReadEventToConversation(
+              oldData,
+              payload,
+              currentUserId
+            )
+        );
+
+        if (payload.userId !== currentUserId) {
+          queryClient.invalidateQueries({
+            queryKey: readReceiptsRootKey,
+          });
+        }
       }
     );
 
@@ -260,5 +226,5 @@ export const useWorkspaceCommunicationRealtime = (
         conversationId
       );
     };
-  }, [workspaceId, conversationId, queryClient]);
+  }, [workspaceId, conversationId, currentUserId, queryClient]);
 };

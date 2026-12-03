@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -103,6 +104,49 @@ enum ProjectAuditAction {
   MUTUALLY_TERMINATED
 
   DELETED
+}
+
+//
+// ======================================================
+// PLATFORM ADMINISTRATION
+// ======================================================
+//
+
+enum PlatformAdminRole {
+  PLATFORM_SUPER_ADMIN
+  PLATFORM_ADMIN
+  PLATFORM_REVIEWER
+}
+
+enum PlatformAdminStatus {
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum PlatformAuditActorType {
+  PLATFORM_ADMIN
+  CLI_OPERATOR
+  SYSTEM
+}
+
+enum PlatformAuditSource {
+  ADMIN_API
+  PROVISIONING_CLI
+  SYSTEM_JOB
+}
+
+enum PlatformAuditAction {
+  ADMIN_BOOTSTRAPPED
+  ADMIN_PROVISIONED
+  ADMIN_OWNER_DESIGNATED
+  ADMIN_ROLE_CHANGED
+  ADMIN_SUSPENDED
+  ADMIN_RESTORED
+  ADMIN_REVOKED
+  ADMIN_REGRANTED
+  USER_SUSPENDED
+  USER_REACTIVATED
 }
 
 enum ProjectSetupStage {
@@ -525,11 +569,21 @@ model User {
 
   receivedEvents EventRecipient[]
 
+  notificationDeliveries NotificationDelivery[]
+
   createdDisputes Dispute[]
 
   initiatedNegotiations Negotiation[] @relation("NegotiationInitiatedBy")
 
   actionRequestParticipants ActionRequestParticipant[]
+
+  //
+  // Platform Administration
+  //
+
+  // Privilege is stored in PlatformAdmin, never on User. This relation is
+  // nullable so ordinary users have no platform administration record.
+  platformAdmin PlatformAdmin? @relation("PlatformAdminUser")
 
   @@index([status])
   @@index([verificationLevel])
@@ -764,6 +818,7 @@ model WorkspaceMember {
 
   @@id([workspaceId, userId])
   @@index([userId])
+  @@index([userId, joinedAt])
   @@index([workspaceId])
   @@map("workspace_members")
 }
@@ -788,9 +843,12 @@ model WorkspaceInvitation {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  @@unique([workspaceId, invitedUserId], map: "workspace_invitation_pending_unique", where: { status: "PENDING" })
   @@index([workspaceId])
   @@index([invitedUserId])
   @@index([status])
+  @@index([workspaceId, invitedUserId, status])
+  @@index([invitedUserId, status, expiresAt])
   @@map("workspace_invitations")
 }
 
@@ -814,6 +872,95 @@ model WorkspaceAuditLog {
   @@index([workspaceId, createdAt(sort: Desc)])
   @@index([actorId])
   @@map("workspace_audit_logs")
+}
+
+//
+// ======================================================
+// Platform Administration
+// ======================================================
+//
+
+model PlatformAdmin {
+  id String @id @default(uuid()) @db.Uuid
+
+  // Exactly one platform administration record per existing user. Ordinary
+  // users have no row here. The FK is RESTRICT: platform administration
+  // history is retained and a user cannot be hard-deleted while this record
+  // exists, including after revocation.
+  userId String @unique @map("user_id") @db.Uuid
+
+  role   PlatformAdminRole
+  status PlatformAdminStatus @default(ACTIVE)
+
+  // Exactly one platform administrator may be the designated primary owner.
+  // The partial unique index and protection triggers are created in the
+  // migration because Prisma does not model them fully. This flag can only
+  // be set by the explicit provisioning CLI designation path; ordinary
+  // administrator-management APIs never write it.
+  isPrimaryOwner Boolean @default(false) @map("is_primary_owner")
+
+  // Provenance of the row itself. Set only when an authenticated
+  // PlatformAdmin provisions this record through the admin API. Always NULL
+  // for bootstrap and for every CLI-originated provisioning, because a CLI
+  // operator handle is attribution, not a verified PlatformAdmin identity.
+  // CLI provenance is recorded in PlatformAuditLog instead.
+  createdById String? @map("created_by_id") @db.Uuid
+
+  suspendedAt       DateTime? @map("suspended_at")
+  revokedAt         DateTime? @map("revoked_at")
+  lastRoleChangedAt DateTime? @map("last_role_changed_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user      User           @relation("PlatformAdminUser", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdBy PlatformAdmin? @relation("PlatformAdminCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdAdmins PlatformAdmin[] @relation("PlatformAdminCreator")
+
+  auditEvents  PlatformAuditLog[] @relation("PlatformAuditActor")
+  auditTargets PlatformAuditLog[] @relation("PlatformAuditTarget")
+
+  @@index([role, status])
+  @@index([status])
+  @@map("platform_admins")
+}
+
+model PlatformAuditLog {
+  id String @id @default(uuid()) @db.Uuid
+
+  // Only PLATFORM_ADMIN actors are authenticated. CLI_OPERATOR is explicitly
+  // unverified and carries a pseudonymous declaredOperator handle. SYSTEM is
+  // reserved for automated jobs.
+  actorType        PlatformAuditActorType @map("actor_type")
+  actorAdminId     String?                @map("actor_admin_id") @db.Uuid
+  declaredOperator String?                @map("declared_operator") @db.VarChar(128)
+  source           PlatformAuditSource
+
+  targetAdminId String? @map("target_admin_id") @db.Uuid
+  // Deliberately denormalized (no FK) so audit remains resolvable if the
+  // target user's lifecycle changes. Never contains email or profile data.
+  targetUserId  String? @map("target_user_id") @db.Uuid
+
+  action   PlatformAuditAction
+  metadata Json?
+
+  requestId String? @map("request_id") @db.Uuid
+  ipAddress String? @map("ip_address") @db.VarChar(45)
+  userAgent String? @map("user_agent") @db.VarChar(512)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  actorAdmin  PlatformAdmin? @relation("PlatformAuditActor", fields: [actorAdminId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  targetAdmin PlatformAdmin? @relation("PlatformAuditTarget", fields: [targetAdminId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([actorType, createdAt(sort: Desc)])
+  @@index([source, createdAt(sort: Desc)])
+  @@index([actorAdminId, createdAt(sort: Desc)])
+  @@index([targetAdminId, createdAt(sort: Desc)])
+  @@index([targetUserId])
+  @@index([action])
+  @@map("platform_audit_logs")
 }
 
 //
@@ -850,12 +997,13 @@ model Project {
   projectAssets            ProjectAsset[]
   projectAssetVisibilities ProjectAssetVisibility[]
   conversation             Conversation?
-  negotiations Negotiation[]
+  negotiations             Negotiation[]
 
   @@index([workspaceId])
   @@index([createdById])
   @@index([status])
   @@index([deletedAt])
+  @@index([workspaceId, deletedAt])
   @@index([workspaceId, status])
   @@index([workspaceId, createdAt(sort: Desc)])
   @@map("projects")
@@ -932,12 +1080,15 @@ model AgreementParticipant {
   milestones           Milestone[]
   visibleProjectAssets ProjectAssetVisibility[]
 
+  @@unique([agreementId, userId], map: "agreement_participant_pending_invitation_unique", where: { invitationStatus: "PENDING" })
   @@index([agreementId, createdAt(sort: Desc)])
   @@index([agreementId, userId, respondedAt])
+  @@index([agreementId, userId, invitationStatus])
   @@index([userId])
   @@index([agreementId, invitationStatus])
   @@index([agreementId, role])
   @@index([userId, invitationStatus])
+  @@index([userId, invitationStatus, invitedAt(sort: Desc)])
   @@map("agreement_participants")
 }
 
@@ -1020,7 +1171,7 @@ model Milestone {
   submissions      MilestoneSubmission[]
   revisionRequests RevisionRequest[]
 
-  dispute Dispute?
+  dispute      Dispute?
   negotiations Negotiation[]
 
   @@unique([agreementParticipantId, order])
@@ -1260,6 +1411,7 @@ model MilestoneSubmission {
   @@index([milestoneId])
   @@index([submittedById])
   @@index([status])
+  @@index([status, submittedAt])
   @@index([deletedAt])
   @@map("milestone_submissions")
 }
@@ -1508,6 +1660,9 @@ model Event {
 
   metadata Json?
 
+  /// Stable business key used to make event creation replay-safe.
+  sourceKey String? @unique @map("source_key") @db.VarChar(255)
+
   //
   // Audit
   //
@@ -1519,6 +1674,8 @@ model Event {
   //
 
   recipientMappings EventRecipient[]
+
+  deliveries NotificationDelivery[]
 
   //
   // Indexes
@@ -1568,7 +1725,6 @@ model EventRecipient {
 }
 
 model Dispute {
-
   id String @id @default(uuid()) @db.Uuid
 
   milestoneId String @unique @db.Uuid
@@ -1597,15 +1753,14 @@ model Dispute {
 
   holdDurationSeconds Int @default(0)
 
-  milestone Milestone @relation(fields:[milestoneId],references:[id],onDelete:Cascade)
+  milestone Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
 
-  createdBy User @relation(fields:[createdById],references:[id],onDelete:Restrict)
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
 
   result DisputeResult?
 }
 
 model Negotiation {
-
   id String @id @default(uuid()) @db.Uuid
 
   projectId String @db.Uuid
@@ -1616,13 +1771,13 @@ model Negotiation {
 
   initiatedById String @db.Uuid
 
-  initiatedBy User @relation( "NegotiationInitiatedBy", fields: [initiatedById], references: [id], onDelete: Restrict )
+  initiatedBy User @relation("NegotiationInitiatedBy", fields: [initiatedById], references: [id], onDelete: Restrict)
 
   proposedSettlement SettlementProposal
 
   proposedPercentage Int
 
-  proposedAmount Decimal? @db.Decimal(18,2)
+  proposedAmount Decimal? @db.Decimal(18, 2)
 
   reason String @db.Text
 
@@ -1640,25 +1795,20 @@ model Negotiation {
 
   updatedAt DateTime @updatedAt
 
-  project Project @relation( fields: [projectId], references: [id], onDelete: Cascade )
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-  milestone Milestone @relation( fields: [milestoneId], references: [id], onDelete: Cascade )
+  milestone Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
 
-  @@unique([ milestoneId, negotiationNumber ])
-
+  @@unique([milestoneId, negotiationNumber])
   @@index([projectId])
-
   @@index([milestoneId])
-
   @@index([status])
-
   @@index([responseDeadline])
-
+  @@index([status, responseDeadline])
   @@map("negotiations")
 }
 
 model DisputeResult {
-
   id String @id @default(uuid()) @db.Uuid
 
   disputeId String @unique @db.Uuid
@@ -1681,7 +1831,6 @@ model DisputeResult {
 }
 
 model ActionRequest {
-
   id String @id @default(uuid()) @db.Uuid
 
   type ActionRequestType
@@ -1694,7 +1843,7 @@ model ActionRequest {
 
   disputeResultId String? @unique @db.Uuid
 
-  disputeResult DisputeResult? @relation( fields:[disputeResultId], references:[id], onDelete:Cascade )
+  disputeResult DisputeResult? @relation(fields: [disputeResultId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
 
@@ -1707,12 +1856,11 @@ model ActionRequest {
   participants ActionRequestParticipant[]
 
   @@index([status])
-
   @@index([deadline])
+  @@index([status, deadline])
 }
 
 model ActionRequestParticipant {
-
   id String @id @default(uuid()) @db.Uuid
 
   actionRequestId String @db.Uuid
@@ -1732,8 +1880,112 @@ model ActionRequestParticipant {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([actionRequestId, userId])
-
   @@index([userId])
-
   @@index([status])
+}
+
+enum OutboxMessageKind {
+  EVENT_NOTIFICATION
+  ACTION_REQUEST_DOMAIN_OUTCOME
+}
+
+enum OutboxMessageStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  DEAD
+}
+
+model OutboxMessage {
+  id String @id @default(uuid()) @db.Uuid
+
+  kind OutboxMessageKind
+
+  /// Stable identity used to make enqueueing and processing retry-safe.
+  dedupeKey String @unique @db.VarChar(255)
+
+  aggregateType String @db.VarChar(100)
+
+  aggregateId String @db.VarChar(255)
+
+  payload Json
+
+  status OutboxMessageStatus @default(PENDING)
+
+  attempts Int @default(0)
+
+  maxAttempts Int @default(8)
+
+  nextAttemptAt DateTime @default(now()) @map("next_attempt_at")
+
+  lockedAt DateTime? @map("locked_at")
+
+  lockedBy String? @db.VarChar(100)
+
+  lastError String? @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  processedAt DateTime? @map("processed_at")
+
+  @@index([status, nextAttemptAt])
+  @@index([lockedAt])
+  @@index([aggregateType, aggregateId])
+  @@map("outbox_messages")
+}
+
+enum NotificationDeliveryChannel {
+  EMAIL
+  SOCKET
+}
+
+enum NotificationDeliveryStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+  DEAD
+}
+
+model NotificationDelivery {
+  id String @id @default(uuid()) @db.Uuid
+
+  eventId String @db.Uuid
+
+  recipientId String @db.Uuid
+
+  channel NotificationDeliveryChannel
+
+  /// Stable key for exactly-once delivery-row creation and retry identity.
+  dedupeKey String @unique @db.VarChar(255)
+
+  status NotificationDeliveryStatus @default(PENDING)
+
+  attempts Int @default(0)
+
+  maxAttempts Int @default(8)
+
+  availableAt DateTime @default(now()) @map("available_at")
+
+  lockedAt DateTime? @map("locked_at")
+
+  sentAt DateTime? @map("sent_at")
+
+  lastError String? @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  recipient User @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([status, availableAt])
+  @@index([eventId])
+  @@index([recipientId])
+  @@map("notification_deliveries")
 }

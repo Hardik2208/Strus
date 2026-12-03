@@ -13,6 +13,9 @@ export type ProjectConversationMetadata = Pick<
   | "lastMessage"
 >;
 
+export type WorkspaceConversationMetadata =
+  ProjectConversationMetadata;
+
 export class CommunicationCache {
   private static readonly TTL = 60 * 15;
 
@@ -86,7 +89,7 @@ export class CommunicationCache {
 
   static async getWorkspaceConversation(
     workspaceId: string
-  ): Promise<ConversationResponse | null> {
+  ): Promise<WorkspaceConversationMetadata | null> {
     const cached = await redis.get(
       this.workspaceKey(workspaceId)
     );
@@ -95,18 +98,26 @@ export class CommunicationCache {
       return null;
     }
 
-    return JSON.parse(
-      cached
-    ) as ConversationResponse;
+    try {
+      return JSON.parse(
+        cached
+      ) as WorkspaceConversationMetadata;
+    } catch {
+      await this.invalidateWorkspaceConversation(
+        workspaceId
+      );
+
+      return null;
+    }
   }
 
   static async setWorkspaceConversation(
     workspaceId: string,
-    conversation: ConversationResponse
+    metadata: WorkspaceConversationMetadata
   ): Promise<void> {
     await redis.set(
       this.workspaceKey(workspaceId),
-      JSON.stringify(conversation),
+      JSON.stringify(metadata),
       {
         expiration: {
           type: "EX",

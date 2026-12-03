@@ -24,7 +24,7 @@ if (error instanceof multer.MulterError) {
     case "LIMIT_FILE_SIZE":
       res.status(400).json({
         success: false,
-        message: "Avatar size must not exceed 2 MB.",
+        message: "Uploaded file is too large.",
         code: ErrorCode.FILE_TOO_LARGE,
       });
       return;
@@ -32,7 +32,7 @@ if (error instanceof multer.MulterError) {
     case "LIMIT_FILE_COUNT":
       res.status(400).json({
         success: false,
-        message: "Only one avatar can be uploaded.",
+        message: "Too many files were uploaded.",
         code: ErrorCode.INVALID_FILE_TYPE,
       });
       return;
@@ -40,7 +40,7 @@ if (error instanceof multer.MulterError) {
     default:
       res.status(400).json({
         success: false,
-        message: "Invalid avatar upload.",
+        message: "Invalid file upload.",
         code: ErrorCode.INVALID_FILE_TYPE,
       });
       return;
@@ -55,6 +55,7 @@ if (error instanceof multer.MulterError) {
       message: error.message,
       code: error.code,
       statusCode: error.statusCode,
+      details: error.details,
       stack: error.stack,
     });
 
@@ -62,6 +63,7 @@ if (error instanceof multer.MulterError) {
       success: false,
       message: error.message,
       code: error.code,
+      ...(error.details ? { details: error.details } : {}),
     });
 
     return;
@@ -72,13 +74,37 @@ if (error instanceof multer.MulterError) {
   // --------------------------------------------------
 
   if (error instanceof ZodError) {
-    logger.error(error);
+    logger.error({
+      message: "Validation failed",
+      code: ErrorCode.VALIDATION_ERROR,
+      issues: error.flatten(),
+      stack: error.stack,
+    });
 
     res.status(400).json({
       success: false,
       message: "Validation failed",
       code: ErrorCode.VALIDATION_ERROR,
       errors: error.flatten(),
+    });
+
+    return;
+  }
+
+  // --------------------------------------------------
+  // Body Parser Size Errors
+  // --------------------------------------------------
+
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "type" in error &&
+    error.type === "entity.too.large"
+  ) {
+    res.status(413).json({
+      success: false,
+      message: "Request body is too large.",
+      code: ErrorCode.VALIDATION_ERROR,
     });
 
     return;

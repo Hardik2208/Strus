@@ -1,16 +1,18 @@
 import { NegotiationRepository } from "../repositories/negotiation.repository.js";
 import { NegotiationHelperRepository } from "../repositories/negotiation-helper.repository.js";
-import type { Prisma } from "../../../generated/prisma/client.js";
+import { Prisma } from "../../../generated/prisma/client.js";
 import { NegotiationMapper } from "../mappers/negotiation.mapper.js";
 
 import { NegotiationCache } from "../cache/negotiation.cache.js";
+
+import { AppError } from "../../../core/errors/AppError.js";
+import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 
 import {
   MilestoneStatus,
   NegotiationStatus,
   PartyResponseStatus,
   ExecutionAuditAction,
-  SubmissionStatus,
 } from "../../../generated/prisma/enums.js";
 
 import { ExecutionAuditRepository } from "../../execution/repositories/execution-audit.repository.js";
@@ -30,6 +32,17 @@ import {
 import {
   ActionRequestType,
 } from "../../../generated/prisma/enums.js";
+
+import {
+  NEGOTIATION_CONTINUATION_DAYS,
+  NEGOTIATION_RESPONSE_DAYS,
+  addCalendarDays,
+} from "../constants.js";
+
+import {
+  evaluateNegotiationEligibility,
+  type NegotiationEligibility,
+} from "../utils/negotiation-eligibility.js";
 
 export class NegotiationService {
 
@@ -199,6 +212,59 @@ export class NegotiationService {
   }
 
   // ==================================================
+// Negotiation Eligibility
+// ==================================================
+
+static async getNegotiationEligibility(
+  milestoneId: string,
+  userId: string
+): Promise<NegotiationEligibility> {
+
+  const milestone =
+    await NegotiationHelperRepository.findMilestoneForNegotiation(
+      milestoneId
+    );
+
+  if (!milestone) {
+    throw new AppError(
+      "Milestone not found.",
+      404,
+      ErrorCode.MILESTONE_NOT_FOUND
+    );
+  }
+
+  const [
+    latestSubmission,
+    pendingNegotiation,
+    latestNegotiation,
+  ] = await Promise.all([
+    NegotiationHelperRepository.findLatestSubmission(
+      milestoneId
+    ),
+    NegotiationRepository.findPendingByMilestone(
+      milestoneId
+    ),
+    NegotiationRepository.findLatestByMilestone(
+      milestoneId
+    ),
+  ]);
+
+  return evaluateNegotiationEligibility({
+    isClient:
+      milestone.project.createdById === userId,
+    milestoneStatus:
+      milestone.status,
+    latestSubmissionStatus:
+      latestSubmission?.status ?? null,
+    hasPendingNegotiation:
+      Boolean(pendingNegotiation),
+    latestNegotiationNumber:
+      latestNegotiation?.negotiationNumber ?? null,
+  });
+
+}
+
+  // ==================================================
 // Create Negotiation
 // ==================================================
 
@@ -215,8 +281,10 @@ static async createNegotiation(
     request.proposedPercentage < 0 ||
     request.proposedPercentage > 100
   ) {
-    throw new Error(
-      "Payment percentage must be between 0 and 100."
+    throw new AppError(
+      "Payment percentage must be between 0 and 100.",
+      400,
+      ErrorCode.VALIDATION_ERROR
     );
   }
 
@@ -227,8 +295,10 @@ if (
   request.proposedPercentage === 0 &&
   request.proposedAmount != null
 ) {
-    throw new Error(
-        "No payment negotiation cannot contain amount."
+    throw new AppError(
+        "No-payment negotiations cannot contain an amount.",
+        400,
+        ErrorCode.VALIDATION_ERROR
     );
 }
 
@@ -236,107 +306,100 @@ if (
     request.proposedPercentage > 0 &&
     request.proposedAmount == null
 ) {
-    throw new Error(
-        "Payment amount is required."
+    throw new AppError(
+        "Payment amount is required.",
+        400,
+        ErrorCode.VALIDATION_ERROR
     );
 }
 
 
   // ================================================
-  // Load Milestone
+  // Load Milestone Inside The Creation Transaction
   // ================================================
 
   const milestone =
     await NegotiationHelperRepository.findMilestoneForNegotiation(
-      request.milestoneId
+      request.milestoneId,
+      tx
     );
 
   if (!milestone) {
-    throw new Error(
-      "Milestone not found."
+    throw new AppError(
+      "Milestone not found.",
+      404,
+      ErrorCode.MILESTONE_NOT_FOUND
     );
   }
 
   // ================================================
-  // Validate Client
+  // Validate Authenticated Client And Participant
   // ================================================
 
   if (
     milestone.project.createdById !==
     request.userId
   ) {
-    throw new Error(
-      "Only the project client can create a negotiation."
-    );
-  }
-
-  // ================================================
-  // Validate Milestone Status
-  // ================================================
-
-  if (
-  milestone.status !==
-  MilestoneStatus.REVISION_LIMIT_REACHED
-) {
-  throw new Error(
-    "Negotiation can only be created after the revision limit has been reached."
-  );
-}
-
-  // ================================================
-  // Latest Submission
-  // ================================================
-
-  const latestSubmission =
-    await NegotiationHelperRepository.findLatestSubmission(
-      request.milestoneId
-    );
-
-  if (!latestSubmission) {
-    throw new Error(
-      "No submission exists for this milestone."
+    throw new AppError(
+      "Only the project client can create a negotiation.",
+      403,
+      ErrorCode.INSUFFICIENT_PERMISSIONS
     );
   }
 
   if (
-  latestSubmission.status !==
-  SubmissionStatus.REJECTED
-) {
-  throw new Error(
-    "Negotiation cannot be created for this submission."
-  );
-}
-
-  // ================================================
-// Pending Negotiation
-// ================================================
-
-const pendingNegotiation =
-  await NegotiationRepository.findPendingByMilestone(
-    request.milestoneId
-  );
-
-if (pendingNegotiation) {
-  throw new Error(
-    "A negotiation is already pending for this milestone."
-  );
-}
-
-  // ================================================
-  // Previous Negotiation
-  // ================================================
-
-  const latestNegotiation =
-    await NegotiationRepository.findLatestByMilestone(
-      request.milestoneId
-    );
-
-  if (
-    latestNegotiation &&
-    latestNegotiation.negotiationNumber >= 2
+    milestone.agreementParticipant.agreement
+      .projectId !== milestone.project.id
   ) {
-    throw new Error(
-      "Maximum negotiation limit reached."
+    throw new AppError(
+      "The assigned professional does not belong to this project.",
+      409,
+      ErrorCode.CONFLICT
+    );
+  }
+
+  // ================================================
+  // Eligibility Re-Checked Inside The Transaction
+  // ================================================
+
+  const [
+    latestSubmission,
+    pendingNegotiation,
+    latestNegotiation,
+  ] = await Promise.all([
+    NegotiationHelperRepository.findLatestSubmission(
+      request.milestoneId,
+      tx
+    ),
+    NegotiationRepository.findPendingByMilestone(
+      request.milestoneId,
+      tx
+    ),
+    NegotiationRepository.findLatestByMilestone(
+      request.milestoneId,
+      tx
+    ),
+  ]);
+
+  const eligibility =
+    evaluateNegotiationEligibility({
+      isClient: true,
+      milestoneStatus:
+        milestone.status,
+      latestSubmissionStatus:
+        latestSubmission?.status ?? null,
+      hasPendingNegotiation:
+        Boolean(pendingNegotiation),
+      latestNegotiationNumber:
+        latestNegotiation?.negotiationNumber ?? null,
+    });
+
+  if (!eligibility.eligible) {
+    throw new AppError(
+      eligibility.reason ??
+        "Negotiation is not available for this milestone.",
+      409,
+      ErrorCode.CONFLICT
     );
   }
 
@@ -345,20 +408,17 @@ if (pendingNegotiation) {
   // ================================================
 
   const negotiationNumber =
-    latestNegotiation
-      ? latestNegotiation.negotiationNumber + 1
-      : 1;
+    eligibility.negotiationNumber!;
 
   // ================================================
   // Response Deadline
   // ================================================
 
   const responseDeadline =
-    new Date();
-
-  responseDeadline.setDate(
-    responseDeadline.getDate() + 7
-  );
+    addCalendarDays(
+      new Date(),
+      NEGOTIATION_RESPONSE_DAYS
+    );
 
   // ================================================
 // Repository Input
@@ -403,11 +463,29 @@ const negotiation =
     // Create Negotiation
     // ============================================
 
-    const createdNegotiation =
-      await NegotiationRepository.create(
-        tx,
-        input
-      );
+    let createdNegotiation;
+
+    try {
+      createdNegotiation =
+        await NegotiationRepository.create(
+          tx,
+          input
+        );
+    } catch (error) {
+      if (
+        error instanceof
+          Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new AppError(
+          "A negotiation was already created for this proposal number.",
+          409,
+          ErrorCode.CONFLICT
+        );
+      }
+
+      throw error;
+    }
 
     // ============================================
     // Update Milestone
@@ -416,7 +494,8 @@ const negotiation =
     await NegotiationHelperRepository.updateMilestoneStatus(
       tx,
       request.milestoneId,
-      MilestoneStatus.NEGOTIATION
+      MilestoneStatus.NEGOTIATION,
+      [MilestoneStatus.REVISION_LIMIT_REACHED]
     );
 
     // ============================================
@@ -521,13 +600,16 @@ static async acceptNegotiation(
 
   const negotiation =
     await NegotiationHelperRepository.findNegotiationForResponse(
-      negotiationId
+      negotiationId,
+      tx
     );
 
   if (!negotiation) {
 
-    throw new Error(
-      "Negotiation not found."
+    throw new AppError(
+      "Negotiation not found.",
+      404,
+      ErrorCode.NOT_FOUND
     );
 
   }
@@ -541,10 +623,21 @@ static async acceptNegotiation(
     NegotiationStatus.PENDING
   ) {
 
-    throw new Error(
-      "Negotiation is no longer pending."
+    throw new AppError(
+      "Negotiation is no longer pending.",
+      409,
+      ErrorCode.CONFLICT
     );
 
+  }
+
+  // A soft-deleted milestone must never re-enter a negotiation transition.
+  if (negotiation.milestone.deletedAt) {
+    throw new AppError(
+      "Milestone not found.",
+      404,
+      ErrorCode.MILESTONE_NOT_FOUND
+    );
   }
 
   // ================================================
@@ -554,11 +647,18 @@ static async acceptNegotiation(
   if (
     negotiation.milestone
       .agreementParticipant.userId !==
-    userId
+      userId ||
+    negotiation.milestone.projectId !==
+      negotiation.projectId ||
+    negotiation.milestone.agreementParticipant
+      .agreement.projectId !==
+      negotiation.projectId
   ) {
 
-    throw new Error(
-      "Only the assigned professional can accept the negotiation."
+    throw new AppError(
+      "Only the assigned professional can accept the negotiation.",
+      403,
+      ErrorCode.INSUFFICIENT_PERMISSIONS
     );
 
   }
@@ -572,8 +672,10 @@ static async acceptNegotiation(
     negotiation.responseDeadline
   ) {
 
-    throw new Error(
-      "Negotiation has expired."
+    throw new AppError(
+      "Negotiation has expired.",
+      409,
+      ErrorCode.CONFLICT
     );
 
   }
@@ -600,11 +702,10 @@ static async acceptNegotiation(
       // ============================================
 
       const deadline =
-        new Date();
-
-      deadline.setDate(
-        deadline.getDate() + 7
-      );
+        addCalendarDays(
+          new Date(),
+          NEGOTIATION_CONTINUATION_DAYS
+        );
 
       // ============================================
       // Create Generic Action Request
@@ -724,12 +825,15 @@ static async declineNegotiation(
 
   const negotiation =
     await NegotiationHelperRepository.findNegotiationForResponse(
-      negotiationId
+      negotiationId,
+      tx
     );
 
   if (!negotiation) {
-    throw new Error(
-      "Negotiation not found."
+    throw new AppError(
+      "Negotiation not found.",
+      404,
+      ErrorCode.NOT_FOUND
     );
   }
 
@@ -741,8 +845,19 @@ static async declineNegotiation(
     negotiation.status !==
     NegotiationStatus.PENDING
   ) {
-    throw new Error(
-      "Negotiation is no longer pending."
+    throw new AppError(
+      "Negotiation is no longer pending.",
+      409,
+      ErrorCode.CONFLICT
+    );
+  }
+
+  // A soft-deleted milestone must never re-enter a negotiation transition.
+  if (negotiation.milestone.deletedAt) {
+    throw new AppError(
+      "Milestone not found.",
+      404,
+      ErrorCode.MILESTONE_NOT_FOUND
     );
   }
 
@@ -753,10 +868,17 @@ static async declineNegotiation(
   if (
     negotiation.milestone
       .agreementParticipant.userId !==
-    userId
+      userId ||
+    negotiation.milestone.projectId !==
+      negotiation.projectId ||
+    negotiation.milestone.agreementParticipant
+      .agreement.projectId !==
+      negotiation.projectId
   ) {
-    throw new Error(
-      "Only the assigned professional can decline the negotiation."
+    throw new AppError(
+      "Only the assigned professional can decline the negotiation.",
+      403,
+      ErrorCode.INSUFFICIENT_PERMISSIONS
     );
   }
 
@@ -768,8 +890,10 @@ static async declineNegotiation(
     new Date() >
     negotiation.responseDeadline
   ) {
-    throw new Error(
-      "Negotiation has expired."
+    throw new AppError(
+      "Negotiation has expired.",
+      409,
+      ErrorCode.CONFLICT
     );
   }
 
@@ -790,7 +914,8 @@ const declinedNegotiation =
 await NegotiationHelperRepository.updateMilestoneStatus(
   tx,
   negotiation.milestone.id,
-  MilestoneStatus.UNDER_DISPUTE
+  MilestoneStatus.UNDER_DISPUTE,
+  [MilestoneStatus.NEGOTIATION]
 );
 
 // ================================================
@@ -869,7 +994,8 @@ static async expireNegotiation(
 
   const negotiation =
     await NegotiationHelperRepository.findNegotiationForResponse(
-      negotiationId
+      negotiationId,
+      tx
     );
 
   if (!negotiation) {
@@ -884,6 +1010,10 @@ static async expireNegotiation(
     negotiation.status !==
     NegotiationStatus.PENDING
   ) {
+    return null;
+  }
+
+  if (negotiation.milestone.deletedAt) {
     return null;
   }
 
@@ -915,7 +1045,8 @@ static async expireNegotiation(
   await NegotiationHelperRepository.updateMilestoneStatus(
     tx,
     negotiation.milestone.id,
-    MilestoneStatus.UNDER_DISPUTE
+    MilestoneStatus.UNDER_DISPUTE,
+    [MilestoneStatus.NEGOTIATION]
   );
 
   // ================================================

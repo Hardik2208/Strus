@@ -1,15 +1,11 @@
+import { randomUUID } from "node:crypto";
+
 import { prisma } from "../../../core/database/prisma.js";
-
-import type {
-  MilestoneSubmission,
-} from "../../../generated/prisma/client.js";
-
-import {
-  SubmissionTiming,
-} from "../../../generated/prisma/enums.js";
+import { Prisma } from "../../../generated/prisma/client.js";
 
 import {
   ExecutionAuditAction,
+  ProjectStatus,
   SubmissionAttachmentType,
   SubmissionStatus,
 } from "../../../generated/prisma/enums.js";
@@ -28,13 +24,30 @@ import type { CreateMilestoneSubmissionDto } from "../dtos/create-milestone-subm
 import { SubmissionRepository } from "../repositories/submission.repository.js";
 import { ExecutionRepository } from "../repositories/execution.repository.js";
 import { ExecutionAuditRepository } from "../repositories/execution-audit.repository.js";
-import { MilestoneDeadlineUtil } from "../utils/milestone-deadline.util.js";
+import { determineSubmissionTiming } from "../utils/milestone-extension-workflow.js";
+import { canReadMilestone } from "../utils/milestone-progression.js";
+import {
+  getSubmissionAttachmentDeliveryMode,
+  isAssignedSubmissionProfessional,
+  isBlockingSubmissionStatus,
+  isMilestoneAcceptingSubmissions,
+  isSubmissionNumberConstraintTarget,
+  nextSubmissionNumber,
+  normalizeUploadExtension,
+  SUBMISSION_AUTHENTICATED_FOLDER,
+} from "../utils/submission-workflow.js";
+import { sanitizeAssetFileName } from "../utils/asset-workflow.js";
 import { ExecutionPermissionService } from "./execution-permission.service.js";
+import { RevisionRequestRepository } from "../repositories/revision-request.repository.js";
 
+import { ProjectRepository } from "../../project/repositories/project.repository.js";
 import { SubmissionValidator } from "../validators/submission.validator.js";
 
 import { SubmissionCache } from "../cache/submission.cache.js";
+import { SubmissionReviewCache } from "../cache/submission-review.cache.js";
 import { MilestoneCache } from "../cache/milestone.cache.js";
+import { ProjectCache } from "../../project/cache/project.cache.js";
+import { invalidateAfterCommit } from "../../../core/cache/invalidate-after-commit.js";
 
 export class SubmissionService {
   // ==================================================
@@ -57,22 +70,31 @@ export class SubmissionService {
     file: Express.Multer.File;
   }> = [];
 
-  for (const file of attachments) {
-    const upload =
-      await CloudinaryService.upload(file.buffer, {
-        folder: "strus/submissions",
-        resourceType: this.determineResourceType(
-          file.mimetype
-        ),
+  try {
+    for (const file of attachments) {
+      const upload =
+        await CloudinaryService.upload(file.buffer, {
+          folder: SUBMISSION_AUTHENTICATED_FOLDER,
+          // Server-generated public ID; never trust a client filename.
+          publicId: randomUUID(),
+          resourceType: this.determineResourceType(
+            file.mimetype
+          ),
+          // Authenticated resources cannot be fetched by permanent URL.
+          type: "authenticated",
+        });
+
+      uploaded.push({
+        upload,
+        file,
       });
+    }
 
-    uploaded.push({
-      upload,
-      file,
-    });
+    return uploaded;
+  } catch (error) {
+    await this.cleanupUploads(uploaded);
+    throw error;
   }
-
-  return uploaded;
 }
 
   // ==================================================
@@ -94,9 +116,10 @@ export class SubmissionService {
 
       await CloudinaryService.delete(
         upload.publicId,
-        this.determineResourceTypeFromExtension(
-          upload.format
-        )
+        this.normalizeCloudinaryResourceType(
+          upload.resourceType
+        ),
+        "authenticated"
       );
     })
   );
@@ -123,6 +146,19 @@ export class SubmissionService {
       )
     ) {
       return "video";
+    }
+
+    return "raw";
+  }
+
+  private static normalizeCloudinaryResourceType(
+    resourceType: string
+  ): "image" | "video" | "raw" {
+    if (
+      resourceType === "image" ||
+      resourceType === "video"
+    ) {
+      return resourceType;
     }
 
     return "raw";
@@ -188,47 +224,6 @@ export class SubmissionService {
     return SubmissionAttachmentType.OTHER;
   }
 
-  // ==================================================
-  // Cloudinary Delete Resource Type
-  // ==================================================
-
-  private static determineResourceTypeFromExtension(
-  extension?: string
-): "image" | "video" | "raw" {
-  if (!extension) {
-    return "raw";
-  }
-
-  const ext = extension.toLowerCase();
-
-  if (
-    [
-      "jpg",
-      "jpeg",
-      "png",
-      "gif",
-      "webp",
-      "svg",
-    ].includes(ext)
-  ) {
-    return "image";
-  }
-
-  if (
-    [
-      "mp4",
-      "mov",
-      "avi",
-      "mkv",
-      "webm",
-    ].includes(ext)
-  ) {
-    return "video";
-  }
-
-  return "raw";
-}
-
     // ==================================================
   // Create Submission
   // ==================================================
@@ -238,11 +233,7 @@ export class SubmissionService {
   userId: string,
   dto: CreateMilestoneSubmissionDto,
   files: Express.Multer.File[]
-): Promise<{
-  submission: MilestoneSubmission;
-  projectId: string;
-  agreementParticipantId: string;
-}> {
+) {
   const milestone =
     await SubmissionRepository.findMilestone(
       milestoneId
@@ -267,8 +258,10 @@ export class SubmissionService {
   );
 
   if (
-    milestone.agreementParticipant.userId !==
-    userId
+    !isAssignedSubmissionProfessional(
+      milestone.agreementParticipant.userId,
+      userId
+    )
   ) {
     throw new AppError(
       "Only the assigned professional can submit work.",
@@ -278,8 +271,10 @@ export class SubmissionService {
   }
 
   if (
-    milestone.status !==
-    MilestoneStatus.IN_PROGRESS
+    !isMilestoneAcceptingSubmissions(
+      milestone.status,
+      milestone.startedAt
+    )
   ) {
     throw new AppError(
       "Milestone is not accepting submissions.",
@@ -288,7 +283,9 @@ export class SubmissionService {
     );
   }
 
-  if (!milestone.startedAt) {
+  const startedAt = milestone.startedAt;
+
+  if (!startedAt) {
     throw new AppError(
       "Milestone has not started.",
       400,
@@ -303,11 +300,8 @@ export class SubmissionService {
 
   if (
     latestSubmission &&
-    (
-      latestSubmission.status ===
-        SubmissionStatus.SUBMITTED ||
-      latestSubmission.status ===
-        SubmissionStatus.UNDER_REVIEW
+    isBlockingSubmissionStatus(
+      latestSubmission.status
     )
   ) {
     throw new AppError(
@@ -323,21 +317,67 @@ export class SubmissionService {
     );
   const submittedAt = new Date();
 
-const deadline =
-  MilestoneDeadlineUtil.calculateDeadline(
-    milestone.startedAt,
-    milestone.allocatedDays,
-    milestone.extensionDays
-  );
-
-const timing =
-  submittedAt <= deadline
-    ? SubmissionTiming.ON_TIME
-    : SubmissionTiming.LATE;
+  let submissionCommitted = false;
 
   try {
-    return await prisma.$transaction(
+    const result = await prisma.$transaction(
       async (tx) => {
+        // No-op status claim: only an ACTIVE project may accept a submission.
+        // A terminal status change wins the same conditional update.
+        await ProjectRepository.updateStatus(
+          tx,
+          milestone.projectId,
+          ProjectStatus.ACTIVE,
+          [ProjectStatus.ACTIVE]
+        );
+
+        const claimedMilestone =
+          await ExecutionRepository.updateMilestone(
+            tx,
+            milestoneId,
+            {
+              status:
+                MilestoneStatus.SUBMITTED,
+              submittedAt,
+              updatedById: userId,
+            },
+            [MilestoneStatus.IN_PROGRESS]
+          );
+
+        if (!claimedMilestone.startedAt) {
+          throw new AppError(
+            "Milestone has not started.",
+            400,
+            ErrorCode.INVALID_SUBMISSION
+          );
+        }
+
+        const latestSubmissionInTransaction =
+          await SubmissionRepository.findLatestSubmission(
+            milestoneId,
+            tx
+          );
+
+        if (
+          isBlockingSubmissionStatus(
+            latestSubmissionInTransaction?.status
+          )
+        ) {
+          throw new AppError(
+            "The previous submission is still under review.",
+            409,
+            ErrorCode.SUBMISSION_UNDER_REVIEW
+          );
+        }
+
+        const timing =
+          determineSubmissionTiming(
+            submittedAt,
+            claimedMilestone.startedAt,
+            claimedMilestone.allocatedDays,
+            claimedMilestone.extensionDays
+          );
+
         const submission =
           await SubmissionRepository.create(
             tx,
@@ -355,11 +395,9 @@ const timing =
               },
 
               submissionNumber:
-                (
-                  latestSubmission
-                    ?.submissionNumber ??
-                  0
-                ) + 1,
+                nextSubmissionNumber(
+                  latestSubmissionInTransaction?.submissionNumber
+                ),
 
               content:
                 dto.content?.trim(),
@@ -394,17 +432,17 @@ const timing =
                   upload.url,
 
                 originalName:
-                  file.originalname,
+                  sanitizeAssetFileName(
+                    file.originalname
+                  ),
 
                 mimeType:
                   file.mimetype,
 
                 extension:
-                  file.originalname
-                    .split(".")
-                    .pop()
-                    ?.toLowerCase() ??
-                  "",
+                  normalizeUploadExtension(
+                    upload.format
+                  ),
 
                 attachmentType:
                   this.determineAttachmentType(
@@ -418,23 +456,6 @@ const timing =
             )
           );
         }
-
-        await ExecutionRepository.updateMilestone(
-          tx,
-          milestoneId,
-          {
-            status:
-              MilestoneStatus.SUBMITTED,
-
-            submittedAt,
-
-            updatedBy: {
-              connect: {
-                id: userId,
-              },
-            },
-          }
-        );
 
         await ExecutionAuditRepository.create(
           tx,
@@ -473,41 +494,95 @@ const timing =
               timing,
 
               extensionDays:
-                milestone.extensionDays,
+                claimedMilestone.extensionDays,
             },
           }
         );
 
-        await SubmissionCache.invalidate(
-          submission.id,
-          milestoneId
-        );
-
-        await MilestoneCache.invalidateMilestone(
-          milestoneId
-        );
-
-        await MilestoneCache.invalidateExecutionPlan(
-          milestone.projectId
-        );
-
         return {
-
-  submission,
-
-  projectId:
-    milestone.projectId,
-
-  agreementParticipantId:
-    milestone.agreementParticipantId,
-
-};
+          submission,
+          projectId: milestone.projectId,
+          agreementParticipantId:
+            milestone.agreementParticipantId,
+          workspaceId: milestone.project.workspaceId,
+        };
       }
     );
-  } catch (error) {
-    await this.cleanupUploads(
-      uploadedAttachments
+
+    submissionCommitted = true;
+
+    const hydratedSubmission =
+      await SubmissionRepository.findById(
+        result.submission.id
+      );
+
+    if (!hydratedSubmission) {
+      throw new AppError(
+        "Submission could not be retrieved.",
+        500,
+        ErrorCode.SUBMISSION_NOT_FOUND
+      );
+    }
+
+    const response = {
+      ...result,
+      submission: hydratedSubmission,
+    };
+
+    await invalidateAfterCommit(
+      "submission.invalidate",
+      [
+        () =>
+          SubmissionCache.invalidate(
+            response.submission.id,
+            milestoneId
+          ),
+        () =>
+          SubmissionReviewCache.invalidate(
+            response.submission.id,
+            response.workspaceId
+          ),
+        () =>
+          MilestoneCache.invalidateMilestone(
+            milestoneId
+          ),
+        () =>
+          MilestoneCache.invalidateExecutionPlan(
+            response.projectId
+          ),
+        () =>
+          ProjectCache.invalidate(
+            response.projectId
+          ),
+        () =>
+          ProjectCache.invalidateRelatedDashboards(
+            response.projectId
+          ),
+      ]
     );
+
+    return response;
+  } catch (error) {
+    if (!submissionCommitted) {
+      await this.cleanupUploads(
+        uploadedAttachments
+      );
+    }
+
+    if (
+      error instanceof
+        Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002" &&
+      isSubmissionNumberConstraintTarget(
+        error.meta?.target
+      )
+    ) {
+      throw new AppError(
+        "The previous submission is still under review.",
+        409,
+        ErrorCode.SUBMISSION_UNDER_REVIEW
+      );
+    }
 
     throw error;
   }
@@ -534,10 +609,24 @@ const timing =
       );
     }
 
-    await ExecutionPermissionService.ensureExecutionAccess(
-      submission.milestone.projectId,
-      userId
-    );
+    const { scope } =
+      await ExecutionPermissionService.getExecutionViewerScope(
+        submission.milestone.projectId,
+        userId
+      );
+
+    if (
+      !canReadMilestone(
+        scope,
+        submission.milestone.agreementParticipantId
+      )
+    ) {
+      throw new AppError(
+        "Access denied.",
+        403,
+        ErrorCode.INSUFFICIENT_PERMISSIONS
+      );
+    }
 
     return submission;
   }
@@ -563,13 +652,110 @@ const timing =
       );
     }
 
-    await ExecutionPermissionService.ensureExecutionAccess(
-      milestone.projectId,
-      userId
-    );
+    const { scope } =
+      await ExecutionPermissionService.getExecutionViewerScope(
+        milestone.projectId,
+        userId
+      );
+
+    if (
+      !canReadMilestone(
+        scope,
+        milestone.agreementParticipantId
+      )
+    ) {
+      throw new AppError(
+        "Access denied.",
+        403,
+        ErrorCode.INSUFFICIENT_PERMISSIONS
+      );
+    }
 
     return SubmissionRepository.findMilestoneSubmissions(
       milestoneId
+    );
+  }
+
+  // ==================================================
+  // List Milestone Revision Requests
+  // ==================================================
+
+  static async listMilestoneRevisions(
+    milestoneId: string,
+    userId: string
+  ) {
+    const milestone =
+      await SubmissionRepository.findMilestone(
+        milestoneId
+      );
+
+    if (!milestone) {
+      throw new AppError(
+        "Milestone not found.",
+        404,
+        ErrorCode.MILESTONE_NOT_FOUND
+      );
+    }
+
+    const { scope } =
+      await ExecutionPermissionService.getExecutionViewerScope(
+        milestone.projectId,
+        userId
+      );
+
+    if (
+      !canReadMilestone(
+        scope,
+        milestone.agreementParticipantId
+      )
+    ) {
+      throw new AppError(
+        "Access denied.",
+        403,
+        ErrorCode.INSUFFICIENT_PERMISSIONS
+      );
+    }
+
+    return RevisionRequestRepository.findMilestoneRevisions(
+      milestoneId
+    );
+  }
+
+  // ==================================================
+  // Authorized Attachment URL
+  // ==================================================
+
+  static async getAttachmentAccessUrl(
+    submissionId: string,
+    attachmentId: string,
+    userId: string
+  ) {
+    const submission =
+      await this.getSubmission(
+        submissionId,
+        userId
+      );
+
+    const attachment =
+      submission.attachments.find(
+        (item) => item.id === attachmentId
+      );
+
+    if (!attachment) {
+      throw new AppError(
+        "Submission attachment not found.",
+        404,
+        ErrorCode.INVALID_SUBMISSION
+      );
+    }
+
+    return CloudinaryService.createSignedAccessUrl(
+      attachment.publicId,
+      normalizeUploadExtension(attachment.extension),
+      attachment.mimeType,
+      getSubmissionAttachmentDeliveryMode(
+        attachment.publicId
+      )
     );
   }
 }

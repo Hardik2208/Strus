@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { authService } from '../../features/auth/services/auth.service';
+import { logDevError } from '../../lib/logging/dev-logger';
 import { LogOut, User, Key, MonitorSmartphone, Sun, Moon } from 'lucide-react';
 import { useProfile } from '../../features/user/hooks/useProfile';
 import { UserAvatar } from '../../features/user/components/UserAvatar';
@@ -21,8 +22,8 @@ export const UserMenu: React.FC = () => {
   const handleLogout = async () => {
     try {
       await authService.logout();
-    } catch (error) {
-      console.error('Logout failed:', error);
+    } catch {
+      logDevError('Logout failed.');
     }
   };
 
@@ -30,8 +31,8 @@ export const UserMenu: React.FC = () => {
     if (!window.confirm('Log out from all devices? You will be signed out everywhere.')) return;
     try {
       await authService.logoutAll();
-    } catch (error) {
-      console.error('Logout all failed:', error);
+    } catch {
+      logDevError('Logout all failed.');
     }
   };
 
@@ -70,7 +71,11 @@ export const UserMenu: React.FC = () => {
           borderTop: '1px solid var(--color-border)'
         }}
       >
-        <div 
+        <button
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={isOpen}
+          aria-label="Account menu"
           style={{ 
             display: 'flex', 
             alignItems: 'center', 
@@ -79,30 +84,35 @@ export const UserMenu: React.FC = () => {
             padding: '4px',
             borderRadius: 'var(--radius-md)',
             backgroundColor: isOpen ? 'var(--color-surface-hover)' : 'transparent',
+            border: 'none',
+            color: 'inherit',
+            font: 'inherit',
+            width: '100%',
           }}
           onClick={() => setIsOpen(!isOpen)}
-          title="Account Menu"
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-12)' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-12)' }}>
             <UserAvatar 
               src={profile?.avatarUrl} 
               firstName={profile?.firstName} 
               lastName={profile?.lastName}
               size="sm"
             />
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
               <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-text-primary)' }}>
                 {profile?.firstName} {profile?.lastName}
               </span>
               <span style={{ fontSize: '11px', color: 'var(--color-text-secondary)' }}>
                 @{profile?.username}
               </span>
-            </div>
-          </div>
-        </div>
+            </span>
+          </span>
+        </button>
 
         {isOpen && (
-          <div style={{ 
+          <div
+            role="menu"
+            style={{
             position: 'absolute',
             bottom: '100%',
             left: 'var(--space-8)',

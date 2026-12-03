@@ -8,9 +8,10 @@ import { MilestoneCache } from "../cache/milestone.cache.js";
 import type { AuthenticatedRequest } from "../../auth/interfaces/auth.interface.js";
 import { ExecutionPublisher } from "../../event/publishers/execution.publisher.js";
 import type { CreateExecutionPlanDto } from "../dtos/create-execution-plan.dto.js";
+import { createExecutionPlanSchema } from "../dtos/create-execution-plan.dto.js";
 import { ProjectCache } from "../../project/cache/project.cache.js";
 import { MilestoneService } from "../services/execution-plan.service.js";
-import { ExecutionMapper } from "../mappers/execution.mapper.js";
+import { MilestoneMapper } from "../mappers/milestone.mapper.js";
 
 export class MilestoneController {
   // ==================================================
@@ -32,7 +33,9 @@ export class MilestoneController {
       const userId = req.user.id;
 
       const dto =
-        req.body as CreateExecutionPlanDto;
+        createExecutionPlanSchema.parse(
+          req.body
+        );
 
       const milestones =
         await prisma.$transaction(
@@ -74,7 +77,7 @@ await ProjectCache.syncProject(projectId);
           "Execution plan created successfully.",
 
         data:
-          ExecutionMapper.toExecutionPlanResponse(
+          MilestoneMapper.toResponseList(
             milestones
           ),
       });
@@ -115,7 +118,7 @@ await ProjectCache.syncProject(projectId);
         success: true,
 
         data:
-          ExecutionMapper.toExecutionPlanResponse(
+          MilestoneMapper.toResponseList(
             milestones
           ),
       });
@@ -145,7 +148,9 @@ await ProjectCache.syncProject(projectId);
         req.user.id;
 
       const dto =
-        req.body as CreateExecutionPlanDto;
+        createExecutionPlanSchema.parse(
+          req.body
+        );
 
       const milestones =
         await prisma.$transaction(
@@ -187,7 +192,7 @@ await Promise.all(
           "Execution plan updated successfully.",
 
         data:
-          ExecutionMapper.toExecutionPlanResponse(
+          MilestoneMapper.toResponseList(
             milestones
           ),
       });

@@ -10,9 +10,9 @@ import type { CreateProjectDto } from "../dtos/create-project.dto.js";
 import type { UpdateProjectDto } from "../dtos/update-project.dto.js";
 import { ProjectValidator } from "../validators/project.validator.js";
 import { ProjectPermissionService } from "./project-permission.service.js";
-import { ProjectAuditCache } from "../cache/project-audit.cache.js";
 import { AgreementService } from "../../agreement/services/agreement.service.js";
 import { ExecutionService } from "../../execution/services/execution.service.js";
+import { ExecutionRepository } from "../../execution/repositories/execution.repository.js";
 import { ProjectConversationService } from "../../communication/services/project-conversation.service.js"
 import { AgreementRepository } from "../../agreement/repositories/agreement.repository.js";
 
@@ -78,10 +78,6 @@ export class ProjectService {
         status: project.status,
       },
     });
-
-    await ProjectAuditCache.invalidate(
-      project.id
-    );
 
     return project;
   }
@@ -174,10 +170,6 @@ export class ProjectService {
 
       action: ProjectAuditAction.UPDATED,
     });
-
-    await ProjectAuditCache.invalidate(
-      projectId
-    );
 
     return project;
   }
@@ -314,10 +306,6 @@ static async updateSetupStage(
     action: ProjectAuditAction.DELETED,
   });
 
-  await ProjectAuditCache.invalidate(
-    projectId
-  );
-
   await ProjectRepository.softDelete(
     tx,
     projectId
@@ -408,6 +396,21 @@ break;
         );
       }
 
+      if (
+        status ===
+          ProjectStatus.COMPLETED &&
+        (await ExecutionRepository.hasIncompleteMilestones(
+          tx,
+          projectId
+        ))
+      ) {
+        throw new AppError(
+          "All milestones must be completed before completing the project.",
+          400,
+          ErrorCode.INVALID_PROJECT_STATUS_TRANSITION
+        );
+      }
+
       break;
 
     case ProjectStatus.COMPLETED:
@@ -431,14 +434,16 @@ break;
     await ProjectRepository.updateStatus(
       tx,
       projectId,
-      status
+      status,
+      [project.status]
     );
   
   switch (status) {
-  case ProjectStatus.ACTIVE:
+  case ProjectStatus.ACTIVE: {
   await ExecutionService.startExecution(
     tx,
-    projectId
+    projectId,
+    userId
   );
 
   const agreement =
@@ -460,6 +465,7 @@ break;
 );
 
   break;
+  }
   case ProjectStatus.COMPLETED:
     await ProjectConversationService.complete(
       tx,
@@ -490,10 +496,6 @@ break;
       to: status,
     },
   });
-
-  await ProjectAuditCache.invalidate(
-    projectId
-  );
 
   return updatedProject;
 }

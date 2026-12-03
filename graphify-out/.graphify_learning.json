@@ -1,0 +1,102 @@
+{
+  "generated_at": "2026-11-28T08:02:31.024298+00:00",
+  "nodes": {
+    "strus_frontend_package": {
+      "code_fingerprint": "f880606bddbe8176cec7859de1264515c2e728e130d8cce5853a0b8c72180030",
+      "label": "strus-frontend/package.json",
+      "last": "2026-11-27T17:59:49.293572+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-27T17:59:49.293572+00:00",
+          "outcome": "useful",
+          "q": "Analyse frontend dependencies and architecture before building remaining modules"
+        }
+      ],
+      "score": 0.986569888,
+      "source_file": "strus-frontend/package.json",
+      "status": "tentative",
+      "uses": 1
+    },
+    "strus_frontend_src_app": {
+      "code_fingerprint": "22bb78a395e9dc49acf274e415935ea007187c3b044ba4d9a7e2e5f5af4af781",
+      "label": "App.tsx",
+      "last": "2026-11-27T17:59:49.293572+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-27T17:59:49.293572+00:00",
+          "outcome": "useful",
+          "q": "Analyse frontend dependencies and architecture before building remaining modules"
+        }
+      ],
+      "score": 0.986569888,
+      "source_file": "strus-frontend/src/App.tsx",
+      "status": "tentative",
+      "uses": 1
+    },
+    "strus_frontend_src_core_realtime_socket_manager": {
+      "code_fingerprint": "9c6ea80d5df87bc3419435b54a6c86b7bf855529ea62aea3dace3ebaf8a47e73",
+      "label": "socket-manager.ts",
+      "last": "2026-11-27T17:59:49.293572+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-27T17:59:49.293572+00:00",
+          "outcome": "useful",
+          "q": "Analyse frontend dependencies and architecture before building remaining modules"
+        }
+      ],
+      "score": 0.986569888,
+      "source_file": "strus-frontend/src/core/realtime/socket-manager.ts",
+      "status": "tentative",
+      "uses": 1
+    },
+    "strus_frontend_src_lib_api_api_client": {
+      "code_fingerprint": "2bced1ed5c82606b67f7a7e71426be46dbc8791a44cbbb2df49934104cd0250f",
+      "label": "api-client.ts",
+      "last": "2026-11-27T17:59:49.293572+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-27T17:59:49.293572+00:00",
+          "outcome": "useful",
+          "q": "Analyse frontend dependencies and architecture before building remaining modules"
+        }
+      ],
+      "score": 0.986569888,
+      "source_file": "strus-frontend/src/lib/api/api-client.ts",
+      "status": "tentative",
+      "uses": 1
+    },
+    "strus_frontend_src_lib_api_query_client": {
+      "code_fingerprint": "b44965bc4d2a2dcfb1e4219f88be0989895a4f24e0e537bf152b5a95d2dae798",
+      "label": "query-client.ts",
+      "last": "2026-11-27T17:59:49.293572+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-27T17:59:49.293572+00:00",
+          "outcome": "useful",
+          "q": "Analyse frontend dependencies and architecture before building remaining modules"
+        }
+      ],
+      "score": 0.986569888,
+      "source_file": "strus-frontend/src/lib/api/query-client.ts",
+      "status": "tentative",
+      "uses": 1
+    },
+    "strus_frontend_src_main": {
+      "code_fingerprint": "61a3ca50e82717434a5607ffba472ac5ebe8857df0a92e442db085f1630dfb50",
+      "label": "main.tsx",
+      "last": "2026-11-27T17:59:49.293572+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-27T17:59:49.293572+00:00",
+          "outcome": "useful",
+          "q": "Analyse frontend dependencies and architecture before building remaining modules"
+        }
+      ],
+      "score": 0.986569888,
+      "source_file": "strus-frontend/src/main.tsx",
+      "status": "tentative",
+      "uses": 1
+    }
+  },
+  "version": 1
+}

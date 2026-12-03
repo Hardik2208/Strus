@@ -13,7 +13,7 @@ import { mapAuthError } from "../../../lib/api/api-error";
 import styles from "./RegisterPage.module.css";
 
 const schema = z.object({
-  otp: z.string().length(6, "Verification code must be 6 digits"),
+  otp: z.string().regex(/^\d{6}$/, "Verification code must be 6 digits"),
 });
 
 export const VerifyForgotPasswordPage: React.FC = () => {

@@ -1,8 +1,5 @@
-import "./workers/event.worker.js";
-
-export function initializeQueues(): void {
-  // Workers are initialized when their modules are imported.
-}
+// Queue producers are created on import. Workers are started only by the
+// standalone worker process entrypoint.
 
 export * from "./bull.js";
 

@@ -22,4 +22,22 @@ router.get(
   EventController.getProfessionalDashboardActivities
 );
 
+router.get(
+  "/dashboard/:perspective/unread-count",
+  authenticate,
+  EventController.getUnreadCount
+);
+
+router.patch(
+  "/dashboard/:perspective/read-all",
+  authenticate,
+  EventController.markAllRead
+);
+
+router.patch(
+  "/:eventId/read",
+  authenticate,
+  EventController.markEventRead
+);
+
 export default router;

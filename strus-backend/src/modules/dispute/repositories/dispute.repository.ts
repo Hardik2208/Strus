@@ -12,6 +12,77 @@ import type {
 export class DisputeRepository {
 
   // ==================================================
+  // Access Context
+  // ==================================================
+
+  static async findProjectIdByDispute(
+    disputeId: string
+  ): Promise<string | null> {
+    const dispute =
+      await prisma.dispute.findUnique({
+        where: {
+          id: disputeId,
+        },
+        select: {
+          milestone: {
+            select: {
+              projectId: true,
+            },
+          },
+        },
+      });
+
+    return dispute?.milestone.projectId ?? null;
+  }
+
+  static async findProjectIdByMilestone(
+    milestoneId: string
+  ): Promise<string | null> {
+    const milestone =
+      await prisma.milestone.findUnique({
+        where: {
+          id: milestoneId,
+        },
+        select: {
+          projectId: true,
+        },
+      });
+
+    return milestone?.projectId ?? null;
+  }
+
+  static async findCreateContext(
+    milestoneId: string
+  ) {
+    return prisma.milestone.findUnique({
+      where: {
+        id: milestoneId,
+      },
+      select: {
+        id: true,
+        projectId: true,
+        project: {
+          select: {
+            id: true,
+            createdById: true,
+          },
+        },
+        agreementParticipant: {
+          select: {
+            userId: true,
+            invitationStatus: true,
+            agreement: {
+              select: {
+                projectId: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  // ==================================================
   // Create
   // ==================================================
 

@@ -35,6 +35,7 @@ export const WorkspaceDetailPage: React.FC = () => {
     data: workspace,
     isLoading,
     isError,
+    refetch,
   } = useWorkspaceDetail(workspaceId || '');
 
   useWorkspaceRealtime(workspaceId);
@@ -95,7 +96,44 @@ export const WorkspaceDetailPage: React.FC = () => {
     );
   }
 
-  if (isError || !workspace) {
+  if (isError) {
+    return (
+      <div
+        style={{
+          maxWidth: '1200px',
+          margin: '0 auto',
+          padding: 'var(--space-24) 0',
+          textAlign: 'center',
+        }}
+      >
+        <h3
+          style={{
+            fontSize: 'var(--text-lg)',
+            fontWeight: 600,
+            marginBottom: 'var(--space-8)',
+          }}
+        >
+          Unable to load this workspace.
+        </h3>
+
+        <div style={{ display: 'flex', gap: 'var(--space-8)', justifyContent: 'center' }}>
+          <Button variant="outline" onClick={() => void refetch()}>
+            Retry
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              window.location.href = '/workspaces';
+            }}
+          >
+            Return to Workspaces
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!workspace) {
     return (
       <div
         style={{
@@ -135,7 +173,12 @@ export const WorkspaceDetailPage: React.FC = () => {
           textAlign: 'center',
         }}
       >
-        Unable to determine your workspace permissions. Please refresh.
+        <p style={{ marginBottom: 'var(--space-8)' }}>
+          Unable to determine your workspace permissions.
+        </p>
+        <Button variant="outline" onClick={() => void refetch()}>
+          Refresh permissions
+        </Button>
       </div>
     );
   }

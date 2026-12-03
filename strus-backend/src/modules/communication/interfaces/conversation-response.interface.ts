@@ -1,8 +1,6 @@
 import type {
   ConversationStatus,
   ConversationType,
-  MessageStatus,
-  MessageType,
   ProjectStatus,
   ProjectSetupStage,
   WorkspaceType,

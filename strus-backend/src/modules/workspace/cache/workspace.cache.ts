@@ -1,4 +1,5 @@
 import { redis } from "../../../core/cache/redis.js";
+import { safeJsonGet } from "../../../core/cache/safe-json-get.js";
 import { ClientDashboardWorkspacesCache } from "../../dashboard/client-dashboard-cache/workspaces.cache.js"
 import type { WorkspaceResponse } from "../interfaces/workspace-response.interface.js";
 
@@ -12,15 +13,9 @@ export class WorkspaceCache {
   static async get(
     userId: string
   ): Promise<WorkspaceResponse[] | null> {
-    const cached = await redis.get(
+    return safeJsonGet<WorkspaceResponse[]>(
       this.key(userId)
     );
-
-    if (!cached) {
-      return null;
-    }
-
-    return JSON.parse(cached) as WorkspaceResponse[];
   }
 
   static async set(
@@ -54,15 +49,9 @@ export class WorkspaceCache {
 static async getWorkspace(
   workspaceId: string
 ): Promise<WorkspaceResponse | null> {
-  const cached = await redis.get(
+  return safeJsonGet<WorkspaceResponse>(
     this.workspaceKey(workspaceId)
   );
-
-  if (!cached) {
-    return null;
-  }
-
-  return JSON.parse(cached) as WorkspaceResponse;
 }
 
 static async setWorkspace(

@@ -14,7 +14,7 @@ import { useAuthStore } from "../store/auth.store";
 import styles from "./RegisterPage.module.css"; 
 
 const verifySchema = z.object({
-  otp: z.string().length(6, "Verification code must be 6 digits"),
+  otp: z.string().regex(/^\d{6}$/, "Verification code must be 6 digits"),
 });
 
 type VerifyFormValues = z.infer<typeof verifySchema>;

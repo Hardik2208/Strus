@@ -13,6 +13,7 @@ import type {
 
 import { agreementKeys } from './useAgreementQueries';
 import { projectQueryKeys } from '../../project/hooks/useProjectQueries';
+import { invalidateDashboardEventQueries } from '../../events/hooks/useEvents';
 
 export const useCreateAgreement = (projectId: string) => {
   const queryClient = useQueryClient();
@@ -42,6 +43,8 @@ export const useCreateAgreement = (projectId: string) => {
           queryKey: agreementKeys.audits(projectId),
         }),
       ]);
+
+      invalidateDashboardEventQueries(queryClient);
     },
   });
 };
@@ -62,6 +65,8 @@ export const useUpdateAgreement = (projectId: string) => {
       queryClient.invalidateQueries({
         queryKey: agreementKeys.audits(projectId),
       });
+
+      invalidateDashboardEventQueries(queryClient);
     },
   });
 };

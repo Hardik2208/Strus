@@ -10,6 +10,7 @@ import type {
 } from "../types/create-workspace.types.js";
 
 import { prisma } from "../../../core/database/prisma.js";
+import { buildWorkspaceInvitationsWhere } from "../utils/invitation-access.js";
 
 export class WorkspaceRepository {
   static async createWorkspace(
@@ -41,10 +42,13 @@ export class WorkspaceRepository {
   }
 
   static async slugExists(
-  slug: string
+  slug: string,
+  tx?: Prisma.TransactionClient
 ): Promise<boolean> {
+  const client = tx ?? prisma;
+
   const workspace =
-    await prisma.workspace.findUnique({
+    await client.workspace.findUnique({
       where: {
         slug,
       },
@@ -145,6 +149,49 @@ static async deleteWorkspace(
   });
 }
 
+/**
+ * Preflight for the RESTRICT FK from projects to workspaces. This is a
+ * read-only check performed on the delete transaction so callers get a
+ * controlled conflict instead of a raw database FK error.
+ */
+static async findDeletionDependencies(
+  workspaceId: string,
+  tx: Prisma.TransactionClient,
+  limit = 20
+) {
+  const [count, projects] = await Promise.all([
+    tx.project.count({
+      where: {
+        workspaceId,
+      },
+    }),
+
+    tx.project.findMany({
+      where: {
+        workspaceId,
+      },
+      select: {
+        id: true,
+        title: true,
+      },
+      orderBy: [
+        {
+          createdAt: "desc",
+        },
+        {
+          id: "asc",
+        },
+      ],
+      take: limit,
+    }),
+  ]);
+
+  return {
+    count,
+    projects,
+  };
+}
+
 
 static async findWorkspaceMembers(
   workspaceId: string
@@ -199,9 +246,12 @@ static async findWorkspaceMembers(
 
 static async findMember(
   workspaceId: string,
-  memberId: string
+  memberId: string,
+  tx?: Prisma.TransactionClient
 ) {
-  return prisma.workspaceMember.findUnique({
+  const db = tx ?? prisma;
+
+  return db.workspaceMember.findUnique({
     where: {
       workspaceId_userId: {
         workspaceId,
@@ -261,9 +311,12 @@ static async createInvitation(
 
 static async findPendingInvitation(
   workspaceId: string,
-  invitedUserId: string
+  invitedUserId: string,
+  tx?: Prisma.TransactionClient
 ) {
-  return prisma.workspaceInvitation.findFirst({
+  const db = tx ?? prisma;
+
+  return db.workspaceInvitation.findFirst({
     where: {
       workspaceId,
 
@@ -280,9 +333,7 @@ static async findWorkspaceInvitations(
   page: number,
   limit: number
 ) {
-  const where = {
-    workspaceId,
-  };
+  const where = buildWorkspaceInvitationsWhere(workspaceId);
 
   const [invitations, total] =
     await prisma.$transaction([
@@ -324,8 +375,13 @@ static async findWorkspaceInvitations(
   };
 }
 
-static async findInvitationById(invitationId: string) {
-  return prisma.workspaceInvitation.findUnique({
+static async findInvitationById(
+  invitationId: string,
+  tx?: Prisma.TransactionClient
+) {
+  const db = tx ?? prisma;
+
+  return db.workspaceInvitation.findUnique({
     where: {
       id: invitationId,
     },
@@ -458,9 +514,12 @@ static async findInvitationsForUser(
 
 static async findAcceptedMember(
   workspaceId: string,
-  userId: string
+  userId: string,
+  tx?: Prisma.TransactionClient
 ) {
-  return prisma.workspaceMember.findUnique({
+  const db = tx ?? prisma;
+
+  return db.workspaceMember.findUnique({
     where: {
       workspaceId_userId: {
         workspaceId,
@@ -468,6 +527,28 @@ static async findAcceptedMember(
       },
     },
   });
+}
+
+/**
+ * Atomically move a pending invitation to a terminal status. The conditional
+ * write means only one concurrent accept/decline can claim the invitation.
+ */
+static async claimPendingInvitation(
+  tx: Prisma.TransactionClient,
+  invitationId: string,
+  status: WorkspaceInvitationStatus
+): Promise<number> {
+  const result = await tx.workspaceInvitation.updateMany({
+    where: {
+      id: invitationId,
+      status: WorkspaceInvitationStatus.PENDING,
+    },
+    data: {
+      status,
+    },
+  });
+
+  return result.count;
 }
 
 static async removeMember(

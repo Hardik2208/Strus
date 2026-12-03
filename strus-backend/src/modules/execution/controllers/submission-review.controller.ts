@@ -5,9 +5,11 @@ import type {
 
 import type { AuthenticatedRequest } from "../../auth/interfaces/auth.interface.js";
 import { RevisionRequestMapper } from "../mappers/revision-request.mapper.js";
-import type {
-  ApproveSubmissionDto,
-  RequestRevisionDto,
+import {
+  approveSubmissionSchema,
+  requestRevisionSchema,
+  type ApproveSubmissionDto,
+  type RequestRevisionDto,
 } from "../dtos/review-submission.dto.js";
 import { SubmissionReviewService } from "../services/submission-review.service.js";
 import { SubmissionMapper } from "../mappers/submission.mapper.js";
@@ -35,7 +37,9 @@ export class SubmissionReviewController {
       req.user.id;
 
     const dto =
-      req.body as ApproveSubmissionDto;
+      approveSubmissionSchema.parse(
+        req.body
+      );
 
     const result =
       await SubmissionReviewService.approve(
@@ -43,42 +47,6 @@ export class SubmissionReviewController {
         userId,
         dto
       );
-
-    await ExecutionPublisher.publishMilestoneCompleted({
-
-      createdById: userId,
-
-      projectId:
-        result.completedMilestone.projectId,
-
-      milestoneId:
-        result.completedMilestone.id,
-
-      agreementParticipantId:
-        result.completedMilestone
-          .agreementParticipantId,
-
-    });
-
-    if (result.startedMilestone) {
-
-      await ExecutionPublisher.publishMilestoneStarted({
-
-        createdById: userId,
-
-        projectId:
-          result.startedMilestone.projectId,
-
-        milestoneId:
-          result.startedMilestone.id,
-
-        agreementParticipantId:
-          result.startedMilestone
-            .agreementParticipantId,
-
-      });
-
-    }
 
     res.status(200).json({
       success: true,
@@ -119,7 +87,9 @@ static async requestRevision(
       req.user.id;
 
     const dto =
-      req.body as RequestRevisionDto;
+      requestRevisionSchema.parse(
+        req.body
+      );
 
     const revision =
       await SubmissionReviewService.requestRevision(
@@ -186,7 +156,10 @@ static async requestRevision(
       res.status(200).json({
         success: true,
 
-        data: reviews,
+        data:
+          SubmissionMapper.toPendingReviewResponseList(
+            reviews
+          ),
       });
     } catch (error) {
       next(error);

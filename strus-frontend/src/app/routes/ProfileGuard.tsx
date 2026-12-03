@@ -3,6 +3,7 @@ import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 
 import { useAuthStore } from '../../features/auth/store/auth.store';
+import { RouteLoading } from '../../components/ui/RouteLoading';
 
 export const ProfileGuard: React.FC = () => {
   const profileCompleted = useAuthStore(
@@ -10,7 +11,7 @@ export const ProfileGuard: React.FC = () => {
   );
 
   if (profileCompleted === null) {
-    return null;
+    return <RouteLoading />;
   }
 
   if (!profileCompleted) {

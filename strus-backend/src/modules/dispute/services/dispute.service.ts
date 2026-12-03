@@ -42,6 +42,9 @@ import {
   DisputeClassificationMiddleware,
 } from "../middleware/dispute-classification.middleware.js";
 
+import { AppError } from "../../../core/errors/AppError.js";
+import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
+
 
 export class DisputeService {
 
@@ -60,8 +63,10 @@ export class DisputeService {
 
     if (!dispute) {
 
-      throw new Error(
-        "Dispute not found."
+      throw new AppError(
+        "Dispute not found.",
+        404,
+        ErrorCode.NOT_FOUND
       );
 
     }
@@ -139,7 +144,8 @@ export class DisputeService {
     const disputeType =
       await DisputeClassificationMiddleware
         .determineDisputeType(
-          request.milestoneId
+          request.milestoneId,
+          tx
         );
 
     switch (
@@ -162,8 +168,10 @@ export class DisputeService {
 
       default:
 
-        throw new Error(
-          "Unsupported dispute type."
+        throw new AppError(
+          "Unsupported dispute type.",
+          400,
+          ErrorCode.INVALID_REQUEST
         );
 
     }
@@ -185,13 +193,16 @@ export class DisputeService {
 
     const milestone =
       await DisputeHelperRepository.findMilestoneForDispute(
-        request.milestoneId
+        request.milestoneId,
+        tx
       );
 
     if (!milestone) {
 
-      throw new Error(
-        "Milestone not found."
+      throw new AppError(
+        "Milestone not found.",
+        404,
+        ErrorCode.MILESTONE_NOT_FOUND
       );
 
     }
@@ -236,7 +247,8 @@ export class DisputeService {
     await DisputeHelperRepository.updateMilestoneStatus(
       tx,
       milestone.id,
-      MilestoneStatus.UNDER_DISPUTE
+      MilestoneStatus.UNDER_DISPUTE,
+      [MilestoneStatus.IN_PROGRESS]
     );
 
     // ================================================
@@ -345,13 +357,16 @@ export class DisputeService {
 
     const milestone =
       await DisputeHelperRepository.findMilestoneForDispute(
-        request.milestoneId
+        request.milestoneId,
+        tx
       );
 
     if (!milestone) {
 
-      throw new Error(
-        "Milestone not found."
+      throw new AppError(
+        "Milestone not found.",
+        404,
+        ErrorCode.MILESTONE_NOT_FOUND
       );
 
     }
@@ -396,7 +411,8 @@ export class DisputeService {
     await DisputeHelperRepository.updateMilestoneStatus(
       tx,
       milestone.id,
-      MilestoneStatus.NEGOTIATION
+      MilestoneStatus.NEGOTIATION,
+      [MilestoneStatus.REVISION_LIMIT_REACHED]
     );
 
     // ================================================

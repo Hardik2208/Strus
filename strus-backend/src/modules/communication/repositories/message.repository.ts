@@ -9,6 +9,7 @@ import type {
 import { MessageStatus } from "../../../generated/prisma/enums.js";
 import { ConversationStatus } from "../../../generated/prisma/enums.js";
 import { messageInclude } from "../types/message.include.js";
+import { COMMUNICATION_CONSTANTS } from "../constants/communication.constants.js";
 
 export class MessageRepository {
   static async create(
@@ -268,6 +269,11 @@ static async findDeletableMessage(
           id: true,
           workspaceId: true,
           projectId: true,
+          project: {
+            select: {
+              createdById: true,
+            },
+          },
         },
       },
     },
@@ -278,7 +284,7 @@ static async findDeletableMessage(
 static async findConversationMessages(
   conversationId: string,
   cursor?: number,
-  limit: number = 30
+  limit: number = COMMUNICATION_CONSTANTS.PAGINATION.DEFAULT_LIMIT
 ): Promise<{
   messages: MessageWithRelations[];
   hasMore: boolean;
@@ -359,6 +365,43 @@ static async findAttachments(
     },
     select: {
       publicId: true,
+      mimeType: true,
+      url: true,
+    },
+  });
+}
+
+/**
+ * Authorized signed-delivery lookup. The participant filter keeps Redis and
+ * Cloudinary out of the authorization path: PostgreSQL remains authoritative.
+ */
+static async findAttachmentForDelivery(
+  messageId: string,
+  attachmentId: string,
+  userId: string
+) {
+  return prisma.messageAttachment.findFirst({
+    where: {
+      id: attachmentId,
+      messageId,
+      message: {
+        deletedAt: null,
+        conversation: {
+          participants: {
+            some: {
+              userId,
+            },
+          },
+        },
+      },
+    },
+
+    select: {
+      id: true,
+      messageId: true,
+      publicId: true,
+      url: true,
+      extension: true,
       mimeType: true,
     },
   });

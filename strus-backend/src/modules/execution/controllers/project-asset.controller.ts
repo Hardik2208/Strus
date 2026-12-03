@@ -4,7 +4,10 @@ import type {
 } from "express";
 
 import type { AuthenticatedRequest } from "../../auth/interfaces/auth.interface.js";
-import type { CreateProjectAssetDto } from "../dtos/create-project-asset.dto.js";
+import {
+  createProjectAssetSchema,
+  type CreateProjectAssetDto,
+} from "../dtos/create-project-asset.dto.js";
 import { ExecutionPublisher } from "../../event/publishers/execution.publisher.js";
 import { ProjectAssetService } from "../services/project-asset.service.js";
 
@@ -23,10 +26,15 @@ export class ProjectAssetController {
     next: NextFunction
   ): Promise<void> {
     try {
+      const dto =
+        createProjectAssetSchema.parse(
+          req.body
+        );
+
       const asset = await ProjectAssetService.create(
         req.params.projectId,
         req.user.id,
-        req.body,
+        dto,
         (req.files ?? []) as Express.Multer.File[]
       );
 
@@ -58,10 +66,11 @@ export class ProjectAssetController {
     next: NextFunction
   ): Promise<void> {
     try {
-      const assets = await ProjectAssetService.getProjectAssets(
-        req.params.projectId,
-        req.user.id
-      );
+      const assets =
+        await ProjectAssetService.getProjectAssets(
+          req.params.projectId,
+          req.user.id
+        );
 
       res.status(200).json({
         success: true,
@@ -101,6 +110,37 @@ export class ProjectAssetController {
   }
 
   // ==================================================
+  // Authorized File Access URL
+  // ==================================================
+
+  static async getFileAccessUrl(
+    req: AuthenticatedRequest<{
+      projectId: string;
+      assetId: string;
+      fileId: string;
+    }>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const access =
+        await ProjectAssetService.getFileAccessUrl(
+          req.params.projectId,
+          req.params.assetId,
+          req.params.fileId,
+          req.user.id
+        );
+
+      res.status(200).json({
+        success: true,
+        data: access,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  // ==================================================
   // Add Files
   // ==================================================
 
@@ -113,7 +153,7 @@ export class ProjectAssetController {
     next: NextFunction
   ): Promise<void> {
     try {
-      await ProjectAssetService.addFiles(
+      const asset = await ProjectAssetService.addFiles(
         req.params.projectId,
         req.params.assetId,
         req.user.id,
@@ -123,6 +163,7 @@ export class ProjectAssetController {
       res.status(200).json({
         success: true,
         message: "Files added successfully.",
+        data: asset,
       });
     } catch (error) {
       next(error);

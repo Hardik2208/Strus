@@ -2,8 +2,8 @@ import { DevicePlatform } from "../../../generated/prisma/enums.js";
 
 import { AuthRepository } from "../repositories/auth.repository.js";
 
-import { RegistrationCacheService } from "./registration-cache.service.js";
 import { OtpService } from "./otp.service.js";
+import { RegistrationCacheService } from "./registration-cache.service.js";
 import { SessionService } from "./session.service.js";
 
 import type { AuthResponse } from "../types/auth-response.js";
@@ -76,16 +76,25 @@ export class VerificationService {
             data.operatingSystem,
         });
 
-      // ------------------------------------------
-      // Registration Completed
-      // ------------------------------------------
-
       await RegistrationCacheService.delete(
         registration.email
       );
 
       return auth;
     } catch (error) {
+      // ------------------------------------------
+      // Restore Consumed OTP For Retry
+      // ------------------------------------------
+
+      try {
+        await RegistrationCacheService.restoreOtp(
+          registration.email,
+          registration.otpHash
+        );
+      } catch {
+        // Keep the original downstream failure as the response.
+      }
+
       // ------------------------------------------
       // Rollback User
       // ------------------------------------------

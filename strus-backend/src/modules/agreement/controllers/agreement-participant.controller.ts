@@ -20,6 +20,14 @@ import {
   updateInvitationStatusSchema,
 } from "../dtos/update-invitation-status.dto.js";
 import { ProjectCache } from "../../project/cache/project.cache.js";
+import { ProjectAuditCache } from "../../project/cache/project-audit.cache.js";
+import { AgreementCache } from "../cache/agreement.cache.js";
+import { AgreementParticipantCache } from "../cache/agreement-participant.cache.js";
+import { AgreementAuditCache } from "../cache/agreement-audit.cache.js";
+import { invalidateAfterCommit } from "../../../core/cache/invalidate-after-commit.js";
+import { ConversationRepository } from "../../communication/repositories/conversation.repository.js";
+import { leaveConversationRooms } from "../../../core/socket/leave-conversation-rooms.js";
+import { AgreementParticipantRepository } from "../repositories/agreement-participant.repository.js";
 
 export class AgreementParticipantController {
   // ==================================================
@@ -72,7 +80,23 @@ export class AgreementParticipantController {
             dto
           )
       );
-    
+
+    await invalidateAfterCommit(
+      "agreement-participant.invite",
+      [
+        () =>
+          ProjectAuditCache.invalidate(projectId),
+        () =>
+          AgreementParticipantCache.invalidate(
+            participant.agreementId
+          ),
+        () =>
+          AgreementAuditCache.invalidate(
+            participant.agreementId
+          ),
+      ]
+    );
+
       getIO()
   .to(`user:${participant.userId}`)
   .emit(
@@ -136,10 +160,28 @@ export class AgreementParticipantController {
           )
       );
 
-      await ProjectCache.syncProject(
-  projectId,
-  [participant.userId]
-);
+      await invalidateAfterCommit(
+        "agreement-participant.updateInvitationStatus",
+        [
+          () =>
+            ProjectCache.syncProject(
+              projectId,
+              [participant.userId]
+            ),
+          () =>
+            AgreementCache.invalidate(projectId),
+          () =>
+            ProjectAuditCache.invalidate(projectId),
+          () =>
+            AgreementParticipantCache.invalidate(
+              participant.agreementId
+            ),
+          () =>
+            AgreementAuditCache.invalidate(
+              participant.agreementId
+            ),
+        ]
+      );
 
     if (
   dto.status ===
@@ -233,6 +275,19 @@ if (
     const participantId =
       req.params.participantId as string;
 
+    const existingParticipant =
+      await AgreementParticipantRepository.findById(
+        participantId
+      );
+
+    const conversation =
+      existingParticipant
+        ? await ConversationRepository.findByProjectId(
+            projectId,
+            existingParticipant.userId
+          )
+        : null;
+
     const participant =
   await prisma.$transaction(
     (tx) =>
@@ -245,10 +300,28 @@ if (
   );
 
 
-  await ProjectCache.syncProject(
-  projectId,
-  [participant.userId]
-);
+  await invalidateAfterCommit(
+    "agreement-participant.remove",
+    [
+      () =>
+        ProjectCache.syncProject(
+          projectId,
+          [participant.userId]
+        ),
+      () =>
+        AgreementCache.invalidate(projectId),
+      () =>
+        ProjectAuditCache.invalidate(projectId),
+      () =>
+        AgreementParticipantCache.invalidate(
+          participant.agreementId
+        ),
+      () =>
+        AgreementAuditCache.invalidate(
+          participant.agreementId
+        ),
+    ]
+  );
 
   await AgreementPublisher.publishProfessionalRemoved({
   createdById: req.user.id,
@@ -267,6 +340,11 @@ for (const socket of sockets) {
     `project:${projectId}`
   );
 }
+
+await leaveConversationRooms(
+  participant.userId,
+  conversation?.id
+);
 
 getIO()
   .to(`user:${participant.userId}`)
@@ -316,6 +394,22 @@ static async withdrawInvitation(
           req.user.id
         )
     );
+
+  await invalidateAfterCommit(
+    "agreement-participant.withdrawInvitation",
+    [
+      () => AgreementCache.invalidate(projectId),
+      () => ProjectAuditCache.invalidate(projectId),
+      () =>
+        AgreementParticipantCache.invalidate(
+          participant.agreementId
+        ),
+      () =>
+        AgreementAuditCache.invalidate(
+          participant.agreementId
+        ),
+    ]
+  );
 
   await AgreementPublisher.publishInvitationWithdrawn({
   createdById: req.user.id,

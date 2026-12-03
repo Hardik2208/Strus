@@ -11,7 +11,7 @@ export const WorkspaceSwitcher: React.FC = () => {
   const location = useLocation();
 
   const { data, isLoading } = useWorkspacesList(1, 50);
-  const workspaces: WorkspaceSummary[] = data?.workspaces || [];
+  const workspaces: WorkspaceSummary[] = data ?? [];
   
   const personalWorkspaces = workspaces.filter(w => w.workspaceType === 'PERSONAL');
   const teamWorkspaces = workspaces.filter(w => w.workspaceType === 'TEAM');
@@ -129,7 +129,7 @@ export const WorkspaceSwitcher: React.FC = () => {
                     >
                       <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
                         <span>{ws.name}</span>
-                        <span style={{ fontSize: '10px', color: 'var(--color-text-secondary)' }}>{ws.role}</span>
+                        <span style={{ fontSize: '10px', color: 'var(--color-text-secondary)' }}>{ws.myRole}</span>
                       </div>
                     </button>
                   ))}

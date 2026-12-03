@@ -8,6 +8,7 @@ import type {
 } from "../../auth/interfaces/auth.interface.js";
 
 import { StatusCodes } from "http-status-codes";
+import { z } from "zod";
 
 import { EventService } from "../services/event.service.js";
 
@@ -18,6 +19,14 @@ import {
 import {
   GetProfessionalDashboardActivitiesSchema,
 } from "../dtos/get-professional-dashboard-activities.dto.js";
+
+import {
+  EventDashboardPerspectiveSchema,
+} from "../utils/event-pagination.js";
+
+const MarkEventReadSchema = z.object({
+  eventId: z.uuid(),
+});
 
 
 export class EventController {
@@ -91,6 +100,92 @@ export class EventController {
         .json({
           success: true,
           data: activities,
+        });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  // ==================================================
+  // Recipient Read State
+  // ==================================================
+
+  static async getUnreadCount(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const perspective =
+        EventDashboardPerspectiveSchema.parse(
+          req.params.perspective
+        );
+
+      const data =
+        await EventService.getUnreadCount(
+          req.user.id,
+          perspective
+        );
+
+      res
+        .status(StatusCodes.OK)
+        .json({
+          success: true,
+          data,
+        });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async markEventRead(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const { eventId } =
+        MarkEventReadSchema.parse(req.params);
+
+      const data =
+        await EventService.markEventRead(
+          req.user.id,
+          eventId
+        );
+
+      res
+        .status(StatusCodes.OK)
+        .json({
+          success: true,
+          data,
+        });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async markAllRead(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const perspective =
+        EventDashboardPerspectiveSchema.parse(
+          req.params.perspective
+        );
+
+      const data =
+        await EventService.markAllRead(
+          req.user.id,
+          perspective
+        );
+
+      res
+        .status(StatusCodes.OK)
+        .json({
+          success: true,
+          data,
         });
     } catch (error) {
       next(error);

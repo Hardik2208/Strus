@@ -24,10 +24,11 @@ export class AgreementRepository {
   // ==================================================
 
   static async existsByProjectId(
+    tx: Prisma.TransactionClient,
     projectId: string
   ): Promise<boolean> {
     const agreement =
-      await prisma.agreement.findUnique({
+      await tx.agreement.findUnique({
         where: {
           projectId,
         },

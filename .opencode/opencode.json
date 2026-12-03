@@ -1,0 +1,10 @@
+{
+  "permission": {
+    "read": {
+      "/Users/hardikraghuvanshi/Desktop/Strus/.opencode/get-shit-done/*": "allow"
+    },
+    "external_directory": {
+      "/Users/hardikraghuvanshi/Desktop/Strus/.opencode/get-shit-done/*": "allow"
+    }
+  }
+}

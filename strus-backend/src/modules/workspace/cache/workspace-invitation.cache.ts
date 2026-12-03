@@ -1,4 +1,5 @@
 import { redis } from "../../../core/cache/redis.js";
+import { safeJsonGet } from "../../../core/cache/safe-json-get.js";
 
 import type { InvitationListResponse } from "../interfaces/invitation-list-response.interface.js";
 
@@ -24,21 +25,9 @@ export class WorkspaceInvitationCache {
     page: number,
     limit: number
   ): Promise<InvitationListResponse | null> {
-    const cached = await redis.get(
-      this.key(
-        workspaceId,
-        page,
-        limit
-      )
+    return safeJsonGet<InvitationListResponse>(
+      this.key(workspaceId, page, limit)
     );
-
-    if (!cached) {
-      return null;
-    }
-
-    return JSON.parse(
-      cached
-    ) as InvitationListResponse;
   }
 
   static async set(

@@ -9,6 +9,14 @@ import { prisma } from "../../../core/database/prisma.js";
 import { ProjectRepository } from "../../project/repositories/project.repository.js";
 import { ExecutionRepository } from "../repositories/execution.repository.js";
 import { ProjectPermissionService } from "../../project/services/project-permission.service.js";
+import {
+  canUseWorkspaceExecutionAccess,
+  isProjectClient,
+} from "../utils/execution-access.js";
+import {
+  buildExecutionViewerScope,
+  type ExecutionViewerScope,
+} from "../utils/milestone-progression.js";
 
 export class ExecutionPermissionService {
 
@@ -91,7 +99,6 @@ export class ExecutionPermissionService {
 
       allowedStages: [
         ProjectSetupStage.MILESTONES_CREATED,
-        ProjectSetupStage.READY_TO_START,
       ],
     }
   );
@@ -101,14 +108,29 @@ export class ExecutionPermissionService {
   // Execution View
   // ==================================================
 
-  static async ensureExecutionAccess(
+  static async getExecutionViewerScope(
   projectId: string,
   userId: string
-) {
+  ): Promise<{
+    project: Awaited<
+      ReturnType<typeof ProjectPermissionService.ensureProjectExists>
+    >;
+    scope: ExecutionViewerScope;
+  }> {
   const project =
     await ProjectPermissionService.ensureProjectExists(
       projectId
     );
+
+  if (isProjectClient(project.createdById, userId)) {
+    return {
+      project,
+      scope: {
+        canViewAll: true,
+        participantId: null,
+      },
+    };
+  }
 
   const workspaceMember =
     await ProjectRepository.findWorkspaceMembership(
@@ -116,28 +138,60 @@ export class ExecutionPermissionService {
       userId
     );
 
-  if (workspaceMember) {
-    return project;
+  if (
+    workspaceMember &&
+    canUseWorkspaceExecutionAccess(
+      workspaceMember.role
+    )
+  ) {
+    return {
+      project,
+      scope: {
+        canViewAll: true,
+        participantId: null,
+      },
+    };
   }
 
-  const isParticipant =
+  const participant =
     await prisma.$transaction((tx) =>
-      ExecutionRepository.isAgreementParticipant(
+      ExecutionRepository.findAgreementParticipantByUser(
         tx,
         projectId,
         userId
       )
     );
 
-  if (isParticipant) {
-    return project;
+  if (!participant) {
+    throw new AppError(
+      "Access denied.",
+      403,
+      ErrorCode.INSUFFICIENT_PERMISSIONS
+    );
   }
 
-  throw new AppError(
-    "Access denied.",
-    403,
-    ErrorCode.INSUFFICIENT_PERMISSIONS
-  );
+  return {
+    project,
+    scope: buildExecutionViewerScope({
+      projectCreatedById: project.createdById,
+      userId,
+      workspaceRole: workspaceMember?.role,
+      participantId: participant.id,
+    }),
+  };
+}
+
+  static async ensureExecutionAccess(
+  projectId: string,
+  userId: string
+  ) {
+  const { project } =
+    await this.getExecutionViewerScope(
+      projectId,
+      userId
+    );
+
+  return project;
 }
 
 // ==================================================

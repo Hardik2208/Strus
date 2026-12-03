@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_strus_backend_scripts_db_bootstrap_platform_admin_roles_sql", "label": "bootstrap-platform-admin-roles.sql", "file_type": "code", "source_file": "strus-backend/scripts/db/bootstrap-platform-admin-roles.sql", "source_location": null}], "edges": []}
