@@ -48,6 +48,10 @@ import { SubmissionReviewCache } from "../cache/submission-review.cache.js";
 import { MilestoneCache } from "../cache/milestone.cache.js";
 import { ProjectCache } from "../../project/cache/project.cache.js";
 import { invalidateAfterCommit } from "../../../core/cache/invalidate-after-commit.js";
+import {
+  DEFAULT_UPLOAD_CONCURRENCY,
+  withConcurrency,
+} from "../../../core/utils/concurrency.js";
 
 export class SubmissionService {
   // ==================================================
@@ -71,23 +75,38 @@ export class SubmissionService {
   }> = [];
 
   try {
-    for (const file of attachments) {
-      const upload =
-        await CloudinaryService.upload(file.buffer, {
-          folder: SUBMISSION_AUTHENTICATED_FOLDER,
-          // Server-generated public ID; never trust a client filename.
-          publicId: randomUUID(),
-          resourceType: this.determineResourceType(
-            file.mimetype
-          ),
-          // Authenticated resources cannot be fetched by permanent URL.
-          type: "authenticated",
-        });
+    const results = await withConcurrency(
+      attachments,
+      async (file) => {
+        const upload =
+          await CloudinaryService.upload(file.buffer, {
+            folder: SUBMISSION_AUTHENTICATED_FOLDER,
+            // Server-generated public ID; never trust a client filename.
+            publicId: randomUUID(),
+            resourceType: this.determineResourceType(
+              file.mimetype
+            ),
+            // Authenticated resources cannot be fetched by permanent URL.
+            type: "authenticated",
+          });
 
-      uploaded.push({
-        upload,
-        file,
-      });
+        return { upload, file };
+      },
+      DEFAULT_UPLOAD_CONCURRENCY
+    );
+
+    // Collect successful uploads in input order for cleanup on failure.
+    for (const result of results) {
+      if (result.error === null && result.value) {
+        uploaded.push(result.value);
+      }
+    }
+
+    const firstError = results.find((r) => r.error !== null);
+
+    if (firstError) {
+      await this.cleanupUploads(uploaded);
+      throw firstError.error;
     }
 
     return uploaded;

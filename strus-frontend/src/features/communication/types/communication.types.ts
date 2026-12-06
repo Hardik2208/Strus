@@ -38,7 +38,11 @@ export interface MessageAttachment {
   fileSize?: number;
   extension?: string;
   attachmentType?: string;
-  /** Legacy public URL. New attachments are delivered through a signed URL endpoint. */
+  /**
+   * @deprecated Never render this. Attachments are delivered exclusively
+   * through the authorized signed-URL endpoint. The field is retained only
+   * so older cached payloads do not break type-checking.
+   */
   url?: string | null;
 }
 

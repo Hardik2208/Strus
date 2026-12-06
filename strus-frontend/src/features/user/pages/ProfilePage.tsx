@@ -81,7 +81,7 @@ export const ProfilePage: React.FC = () => {
         }}
       >
         <UserAvatar
-          src={profile.avatarUrl}
+          userId={profile.id}
           firstName={profile.firstName}
           lastName={profile.lastName}
           size="xl"

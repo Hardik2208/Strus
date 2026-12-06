@@ -90,7 +90,7 @@ export const SettingsProfilePage: React.FC = () => {
       {/* Avatar Management */}
       <div style={{ marginBottom: 'var(--space-32)' }}>
         <AvatarUpload
-          currentAvatarUrl={profile.avatarUrl}
+          userId={profile.id}
           firstName={profile.firstName}
           lastName={profile.lastName}
         />

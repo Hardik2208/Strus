@@ -45,6 +45,7 @@ export const GoogleSignInButton: React.FC = () => {
   const navigate = useNavigate();
   const buttonRef = useRef<HTMLDivElement>(null);
   const processingRef = useRef(false);
+  const initializedRef = useRef(false);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -52,6 +53,12 @@ export const GoogleSignInButton: React.FC = () => {
       toast.error("Google Client ID is not configured.");
       return;
     }
+
+    // Guard against multiple initialization across re-renders
+    if (initializedRef.current) {
+      return;
+    }
+    initializedRef.current = true;
 
     const initializeGoogle = () => {
       const google = window.google;
@@ -124,16 +131,21 @@ export const GoogleSignInButton: React.FC = () => {
       return;
     }
 
-    script.addEventListener("load", initializeGoogle);
+    const onScriptLoad = () => {
+      initializeGoogle();
+    };
 
     if (window.google) {
       initializeGoogle();
+    } else {
+      script.addEventListener("load", onScriptLoad);
     }
 
     return () => {
-      script.removeEventListener("load", initializeGoogle);
+      script.removeEventListener("load", onScriptLoad);
     };
-  }, [navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div

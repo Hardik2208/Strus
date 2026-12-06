@@ -7,6 +7,8 @@ import type {
 export interface EventCreatedByResponse {
   id: string;
 
+  username: string | null;
+
   firstName: string;
 
   lastName: string;

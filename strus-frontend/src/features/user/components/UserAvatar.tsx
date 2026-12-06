@@ -1,8 +1,10 @@
-
 import React, { useEffect, useState } from 'react';
+
+import { useAvatarUrl } from '../hooks/useProfile';
 
 interface UserAvatarProps {
   src?: string | null;
+  userId?: string | null;
   firstName?: string;
   lastName?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -32,7 +34,6 @@ const getInitials = (firstName: string, lastName: string): string => {
   }
 
   const name = first || last;
-
   if (name) {
     const parts = name.split(/\s+/).filter(Boolean);
 
@@ -48,6 +49,7 @@ const getInitials = (firstName: string, lastName: string): string => {
 
 export const UserAvatar: React.FC<UserAvatarProps> = ({
   src,
+  userId,
   firstName = '',
   lastName = '',
   size = 'md',
@@ -55,10 +57,15 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
 }) => {
   const [imageError, setImageError] = useState(false);
 
+  // Fetch signed avatar URL when userId is provided and no direct src is given.
+  const { data: avatarUrlFromApi } = useAvatarUrl(userId);
+
+  const effectiveSrc = src ?? (userId ? avatarUrlFromApi : null);
+
   // Reset the failed-image state when the avatar URL changes.
   useEffect(() => {
     setImageError(false);
-  }, [src]);
+  }, [effectiveSrc]);
 
   const dimension = sizeMap[size];
   const initials = getInitials(firstName, lastName);
@@ -83,7 +90,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
     overflow: 'hidden',
   };
 
-  const shouldShowImage = Boolean(src?.trim()) && !imageError;
+  const shouldShowImage = Boolean(effectiveSrc?.trim()) && !imageError;
 
   return (
     <div
@@ -94,7 +101,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
     >
       {shouldShowImage ? (
         <img
-          src={src!}
+          src={effectiveSrc!}
           alt={imageAlt}
           onError={() => setImageError(true)}
           style={{

@@ -485,6 +485,39 @@ static async findUserByIdentifier(
   });
 }
 
+/**
+ * Batch-loads minimal identity for a set of user IDs. Used by the audit
+ * mapper to resolve historical records that stored only a target user ID.
+ * One query per page, never per activity item.
+ */
+static async findUsersByIds(
+  userIds: string[]
+) {
+  if (userIds.length === 0) {
+    return [];
+  }
+
+  return prisma.user.findMany({
+    where: {
+      id: {
+        in: userIds,
+      },
+    },
+
+    select: {
+      id: true,
+
+      profile: {
+        select: {
+          username: true,
+          firstName: true,
+          lastName: true,
+        },
+      },
+    },
+  });
+}
+
 static async findInvitationsForUser(
   userId: string
 ) {

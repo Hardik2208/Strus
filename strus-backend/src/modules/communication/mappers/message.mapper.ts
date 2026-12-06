@@ -52,8 +52,9 @@ export class MessageMapper {
         lastName:
           message.sender.profile?.lastName,
 
-        avatarUrl:
-          message.sender.profile?.avatarUrl,
+        // Never expose the permanent Cloudinary URL; clients use the signed
+        // avatar access-url endpoint.
+        avatarUrl: null,
       },
 
       sequence: message.sequence,
@@ -86,8 +87,7 @@ export class MessageMapper {
         lastName:
           message.replyTo.sender.profile?.lastName,
 
-        avatarUrl:
-          message.replyTo.sender.profile?.avatarUrl,
+        avatarUrl: null,
       },
 
       createdAt: message.replyTo.createdAt,

@@ -18,6 +18,7 @@ test("every required console section is present exactly once", () => {
     ADMIN_NAVIGATION.map((item) => item.key),
     [
       "dashboard",
+      "statistics",
       "users",
       "disputes",
       "administrators",
@@ -29,34 +30,31 @@ test("every required console section is present exactly once", () => {
   assert.equal(new Set(paths).size, paths.length);
 });
 
-test("dashboard, user management and administrators are functional", () => {
+test("all console sections are functional", () => {
   const available = ADMIN_NAVIGATION.filter(
     (item) => item.available
   ).map((item) => item.key);
 
-  assert.deepEqual(available, ["dashboard", "users", "administrators"]);
+  assert.deepEqual(available, [
+    "dashboard",
+    "statistics",
+    "users",
+    "disputes",
+    "administrators",
+    "audit-logs",
+  ]);
 });
 
-test("future sections are clearly marked as unavailable", () => {
+test("every console section has a description", () => {
   for (const item of ADMIN_NAVIGATION) {
-    if (
-      item.key === "dashboard" ||
-      item.key === "users" ||
-      item.key === "administrators"
-    ) {
-      continue;
-    }
-
-    assert.equal(
-      item.available,
-      false,
-      `${item.key} must stay disabled until its backend phase`
+    assert.ok(
+      item.description.length > 0,
+      `${item.key} must describe its purpose`
     );
-    assert.ok(item.description.length > 0);
   }
 });
 
-test("user management and administrators have backend-enforced role rules", () => {
+test("sections expose backend-enforced role rules", () => {
   for (const item of ADMIN_NAVIGATION) {
     if (item.key === "users") {
       assert.deepEqual(item.requiredRoles, [
@@ -66,9 +64,26 @@ test("user management and administrators have backend-enforced role rules", () =
       continue;
     }
 
+    if (item.key === "disputes") {
+      assert.deepEqual(item.requiredRoles, [
+        "PLATFORM_SUPER_ADMIN",
+        "PLATFORM_ADMIN",
+        "PLATFORM_REVIEWER",
+      ]);
+      continue;
+    }
+
     if (item.key === "administrators") {
       assert.deepEqual(item.requiredRoles, ["PLATFORM_SUPER_ADMIN"]);
       assert.equal(item.requirePrimaryOwner, true);
+      continue;
+    }
+
+    if (item.key === "audit-logs") {
+      assert.deepEqual(item.requiredRoles, [
+        "PLATFORM_SUPER_ADMIN",
+        "PLATFORM_ADMIN",
+      ]);
       continue;
     }
 
@@ -80,13 +95,17 @@ test("user management and administrators have backend-enforced role rules", () =
   }
 });
 
-test("reviewers do not see administrators", () => {
+test("reviewers do not see administrators or audit history", () => {
   const reviewerItems = getVisibleNavigationItems(
     "PLATFORM_REVIEWER",
     false
   ).map((item) => item.key);
 
-  assert.deepEqual(reviewerItems, ["dashboard", "disputes", "audit-logs"]);
+  assert.deepEqual(reviewerItems, [
+    "dashboard",
+    "statistics",
+    "disputes",
+  ]);
 });
 
 test("super administrators who are not the primary owner do not see administrators", () => {

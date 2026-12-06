@@ -59,6 +59,6 @@ export interface Session {
   platform: string;
   browser: string;
   operatingSystem: string;
-  lastActive: string;
+  lastActivityAt: string;
   isCurrent: boolean;
 }

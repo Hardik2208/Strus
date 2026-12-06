@@ -77,21 +77,16 @@ export const MessageAttachmentItem: React.FC<Props> = ({
     }
   }, [attachment.id, messageId]);
 
-  const directUrl = isSafeHttpsUrl(attachment.url)
-    ? attachment.url
-    : null;
-
+  // Always resolve through the authorized signed-URL endpoint. The legacy
+  // stored URL field is intentionally ignored: it may contain a permanent
+  // public Cloudinary URL that bypasses authorization.
   useEffect(() => {
-    if (directUrl) return;
-
     void loadSecureUrl();
-  }, [attachment.url, directUrl, loadSecureUrl]);
+  }, [loadSecureUrl]);
 
-  const resolvedUrl =
-    directUrl ??
-    (isSafeHttpsUrl(signedUrl)
-      ? signedUrl
-      : null);
+  const resolvedUrl = isSafeHttpsUrl(signedUrl)
+    ? signedUrl
+    : null;
 
   const downloadFile = async () => {
     if (!resolvedUrl) {

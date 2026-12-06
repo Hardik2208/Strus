@@ -3,6 +3,13 @@ import { Queue } from "bullmq";
 import { bullConnection } from "../bull.js";
 import { QUEUE_NAMES } from "../queue.constants.js";
 
+/**
+ * Legacy BullMQ event queue.
+ *
+ * The transactional outbox is the authoritative delivery mechanism. This
+ * queue is retained only so the legacy worker can drain any historical jobs.
+ * Do not add new producers; use `enqueueEventJob` / `addEventJob` instead.
+ */
 export const eventQueue = new Queue(
   QUEUE_NAMES.EVENT,
   {

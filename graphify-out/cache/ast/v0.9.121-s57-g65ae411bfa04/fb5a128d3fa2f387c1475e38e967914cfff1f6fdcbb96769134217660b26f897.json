@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_strus_backend_scripts_db_apply_platform_admin_runtime_grants_sql", "label": "apply-platform-admin-runtime-grants.sql", "file_type": "code", "source_file": "strus-backend/scripts/db/apply-platform-admin-runtime-grants.sql", "source_location": null}], "edges": []}

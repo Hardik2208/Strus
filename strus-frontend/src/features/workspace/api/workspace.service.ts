@@ -48,7 +48,9 @@ export const workspaceService = {
   },
 
   async getMembers(workspaceId: string, page = 1, limit = 10) {
-    return apiClient.get<any, ApiSuccess<WorkspaceMembersResponse>>(`/workspaces/${workspaceId}/members?page=${page}&limit=${limit}`);
+    // Backend enforces limit max of 50; clamp client-side to avoid 400 errors.
+    const clampedLimit = Math.min(Math.max(limit, 1), 50);
+    return apiClient.get<any, ApiSuccess<WorkspaceMembersResponse>>(`/workspaces/${workspaceId}/members?page=${page}&limit=${clampedLimit}`);
   },
 
   async updateMemberRole(workspaceId: string, memberId: string, data: UpdateMemberRoleRequest) {

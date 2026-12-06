@@ -223,7 +223,7 @@ export const UserSearchAutocomplete: React.FC<
           {selected.type === 'USER' && selected.user ? (
             <>
               <UserAvatar
-                src={selected.user.avatarUrl}
+                userId={selected.user.id}
                 firstName={selected.user.firstName}
                 lastName={selected.user.lastName}
                 size="sm"
@@ -360,7 +360,7 @@ export const UserSearchAutocomplete: React.FC<
                   }}
                 >
                   <UserAvatar
-                    src={user.avatarUrl}
+                    userId={user.id}
                     firstName={user.firstName}
                     lastName={user.lastName}
                     size="sm"

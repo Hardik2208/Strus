@@ -7,7 +7,10 @@ import {
 import { prisma } from "../../../core/database/prisma.js";
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
-import { disconnectSocketsForUser } from "../../../core/socket/socket-registry.js";
+import {
+  disconnectSocketsForUser,
+} from "../../../core/socket/socket-registry.js";
+import { publishSocketUserDisconnect } from "../../../core/socket/socket.js";
 
 import { UserStatus } from "../../../generated/prisma/enums.js";
 
@@ -240,6 +243,8 @@ export class SessionService {
       userId,
       { sessionId }
     );
+
+    await publishSocketUserDisconnect(userId);
   }
 
   // ==================================================
@@ -259,5 +264,7 @@ export class SessionService {
       userId,
       { exceptSessionId: currentSessionId }
     );
+
+    await publishSocketUserDisconnect(userId);
   }
 }

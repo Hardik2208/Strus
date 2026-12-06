@@ -30,6 +30,7 @@ function decide(
     actorAdminId?: string | null;
     targetAdminId?: string | null;
     activeSuperAdminCount?: number;
+    allowSuperAdminAssignment?: boolean;
   } = {}
 ) {
   return decidePlatformAdminTransition({
@@ -40,6 +41,8 @@ function decide(
     targetAdminId: options.targetAdminId ?? null,
     activeSuperAdminCount:
       options.activeSuperAdminCount ?? 0,
+    allowSuperAdminAssignment:
+      options.allowSuperAdminAssignment ?? false,
   });
 }
 
@@ -90,11 +93,26 @@ test("provision creates an active row with the requested role", () => {
   for (const role of Object.values(R)) {
     const decision = decide("PROVISION", {
       requestedRole: role,
+      // Super administrator assignment is a break-glass CLI capability. The
+      // authenticated administrator API fails closed without this flag.
+      allowSuperAdminAssignment: true,
     });
 
     assert.equal(decision.nextRole, role);
     assert.equal(decision.nextStatus, S.ACTIVE);
   }
+
+  // The secure default must reject super administrator assignment.
+  assert.throws(
+    () =>
+      decide("PROVISION", {
+        requestedRole: R.PLATFORM_SUPER_ADMIN,
+      }),
+    (error: unknown) => {
+      assertCode(error, ErrorCode.PLATFORM_ROLE_NOT_ASSIGNABLE);
+      return true;
+    }
+  );
 
   assert.throws(
     () => decide("PROVISION"),
@@ -351,6 +369,8 @@ test("restoring or regranting to super administrator never threatens the invaria
     },
     requestedRole: R.PLATFORM_SUPER_ADMIN,
     activeSuperAdminCount: 0,
+    // Super administrator regranting is a break-glass CLI capability.
+    allowSuperAdminAssignment: true,
   });
 
   assert.equal(regranted.nextRole, R.PLATFORM_SUPER_ADMIN);

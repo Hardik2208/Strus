@@ -8,12 +8,15 @@ import {
 import { AdminProtectedRoute } from "./app/routes/AdminProtectedRoute";
 import { AdminPublicRoute } from "./app/routes/AdminPublicRoute";
 import { AdminLayout } from "./app/layouts/AdminLayout";
-import { AdminComingSoonPage } from "./features/admin/pages/AdminComingSoonPage";
 import { AdminDashboardPage } from "./features/admin/pages/AdminDashboardPage";
+import { AdminStatisticsPage } from "./features/admin/statistics/pages/AdminStatisticsPage";
 import { AdminAdministratorsPage } from "./features/admin/pages/AdminAdministratorsPage";
 import { AdminAdministratorCreatePage } from "./features/admin/pages/AdminAdministratorCreatePage";
 import { AdminAdministratorDetailPage } from "./features/admin/pages/AdminAdministratorDetailPage";
 import { AdminNotFoundPage } from "./features/admin/pages/AdminNotFoundPage";
+import { AdminDisputesPage } from "./features/admin/disputes/pages/AdminDisputesPage";
+import { AdminDisputeDetailPage } from "./features/admin/disputes/pages/AdminDisputeDetailPage";
+import { AdminAuditLogsPage } from "./features/admin/audit-logs/pages/AdminAuditLogsPage";
 import { AdminUserDetailPage } from "./features/admin/users/pages/AdminUserDetailPage";
 import { AdminUsersPage } from "./features/admin/users/pages/AdminUsersPage";
 import { AccessDeniedPage } from "./features/auth/pages/AccessDeniedPage";
@@ -40,6 +43,10 @@ export default function App() {
         <Route element={<AdminProtectedRoute />}>
           <Route element={<AdminLayout />}>
             <Route index element={<AdminDashboardPage />} />
+            <Route
+              path="statistics"
+              element={<AdminStatisticsPage />}
+            />
             <Route path="users" element={<AdminUsersPage />} />
             <Route
               path="users/:userId"
@@ -47,9 +54,11 @@ export default function App() {
             />
             <Route
               path="disputes"
-              element={
-                <AdminComingSoonPage section="disputes" />
-              }
+              element={<AdminDisputesPage />}
+            />
+            <Route
+              path="disputes/:disputeId"
+              element={<AdminDisputeDetailPage />}
             />
             <Route path="administrators" element={<AdminAdministratorsPage />} />
             <Route
@@ -62,9 +71,7 @@ export default function App() {
             />
             <Route
               path="audit-logs"
-              element={
-                <AdminComingSoonPage section="audit-logs" />
-              }
+              element={<AdminAuditLogsPage />}
             />
           </Route>
         </Route>

@@ -3,7 +3,6 @@ import type {
   Response,
 } from "express";
 
-import { prisma } from "../../../core/database/prisma.js";
 import {
   createNegotiationSchema,
   type CreateNegotiationDto,
@@ -31,9 +30,6 @@ import {
 import type {
   CreateNegotiationRequest,
 } from "../types/create-negotiation.types.js";
-import { NegotiationPublisher } from "../../event/publishers/negotiation.publisher.js";
-import { ActionRequestPublisher } from "../../event/publishers/action-request.publisher.js";
-import { NegotiationSocket } from "../../../core/socket/negotiation.socket.js";
 
 import { NegotiationHelperRepository } from "../repositories/negotiation-helper.repository.js";
 import { ExecutionPermissionService } from "../../execution/services/execution-permission.service.js";
@@ -379,75 +375,12 @@ static async createNegotiation(
     );
 
     const result =
-  await prisma.$transaction(
-    async (tx) =>
-      NegotiationService.createNegotiation(
-        tx,
+      await NegotiationService.createNegotiationFlow(
         request
-      )
-  );
+      );
 
-const negotiation =
-  result.response;
-
-    // ==========================================
-// Publish Event
-// ==========================================
-
-await NegotiationPublisher.publishNegotiationCreated({
-
-  negotiationId:
-    negotiation.id,
-
-  projectId:
-    negotiation.projectId,
-
-  createdById:
-    req.user.id,
-
-});
-
-// ==========================================
-// Socket
-// ==========================================
-
-NegotiationSocket.emitActionRequestCreated(
-
-  result.socket.recipientUserId,
-
-  {
-
-    negotiationId:
-      result.socket.negotiationId,
-
-    projectId:
-      result.socket.projectId,
-
-    milestoneId:
-      result.socket.milestoneId,
-
-    responseDeadline:
-      result.socket.responseDeadline,
-
-    status:
-      result.socket.status,
-
-  }
-
-);
-    
-
-    await Promise.all([
-
-  NegotiationCache.invalidateMilestone(
-    request.milestoneId
-  ),
-
-  NegotiationCache.invalidateNegotiation(
-    negotiation.id
-  ),
-
-]);
+    const negotiation =
+      result.response;
 
     res.status(201).json({
 
@@ -485,71 +418,10 @@ static async acceptNegotiation(
       req.params.negotiationId;
 
     const negotiation =
-      await prisma.$transaction(
-        async (tx) =>
-          NegotiationService.acceptNegotiation(
-            tx,
-            negotiationId,
-            req.user.id
-          )
+      await NegotiationService.acceptNegotiationFlow(
+        negotiationId,
+        req.user.id
       );
-
-      // ==========================================
-// Publish Event
-// ==========================================
-
-await NegotiationPublisher.publishNegotiationAccepted({
-
-  negotiationId:
-    negotiation.id,
-
-  projectId:
-    negotiation.projectId,
-
-  createdById:
-    req.user.id,
-
-});
-
-if (negotiation.actionRequest?.id) {
-  await ActionRequestPublisher.publishActionRequestCreated({
-    actionRequestId:
-      negotiation.actionRequest.id,
-    createdById:
-      req.user.id,
-  });
-}
-
-    NegotiationSocket.emitNegotiationAccepted(
-
-  negotiation.initiatedById,
-
-  {
-
-    negotiationId:
-      negotiation.id,
-
-    projectId:
-      negotiation.projectId,
-
-    milestoneId:
-      negotiation.milestoneId,
-
-  }
-
-);
-
-    await Promise.all([
-
-      NegotiationCache.invalidateNegotiation(
-        negotiation.id
-      ),
-
-      NegotiationCache.invalidateMilestone(
-        negotiation.milestoneId
-      ),
-
-    ]);
 
     res.status(200).json({
 
@@ -587,62 +459,10 @@ static async declineNegotiation(
       req.params.negotiationId;
 
     const negotiation =
-      await prisma.$transaction(
-        async (tx) =>
-          NegotiationService.declineNegotiation(
-            tx,
-            negotiationId,
-            req.user.id
-          )
+      await NegotiationService.declineNegotiationFlow(
+        negotiationId,
+        req.user.id
       );
-
-    // ==========================================
-// Publish Event
-// ==========================================
-
-await NegotiationPublisher.publishNegotiationDeclined({
-
-  negotiationId:
-    negotiation.id,
-
-  projectId:
-    negotiation.projectId,
-
-  createdById:
-    req.user.id,
-
-});
-
-NegotiationSocket.emitNegotiationDeclined(
-
-  negotiation.initiatedById,
-
-  {
-
-    negotiationId:
-      negotiation.id,
-
-    projectId:
-      negotiation.projectId,
-
-    milestoneId:
-      negotiation.milestoneId,
-
-  }
-
-);
-
-    await Promise.all([
-
-      NegotiationCache.invalidateNegotiation(
-        negotiation.id
-      ),
-
-      NegotiationCache.invalidateMilestone(
-        negotiation.milestoneId
-      ),
-
-    ]);
 
     res.status(200).json({
 

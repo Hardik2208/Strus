@@ -8,6 +8,10 @@ export interface AvatarDeleteResponse {
   message: string;
 }
 
+export interface AvatarAccessUrlResponse {
+  avatarUrl: string | null;
+}
+
 export const avatarService = {
   async uploadAvatar(file: File): Promise<ApiSuccess<AvatarResponse>> {
     const formData = new FormData();
@@ -24,6 +28,20 @@ export const avatarService = {
   async deleteAvatar(): Promise<AvatarDeleteResponse> {
     return apiClient.delete<any, AvatarDeleteResponse>(
       '/users/me/avatar'
+    );
+  },
+
+  async getAvatarAccessUrl(): Promise<ApiSuccess<AvatarAccessUrlResponse>> {
+    return apiClient.get<any, ApiSuccess<AvatarAccessUrlResponse>>(
+      '/users/me/avatar/access-url'
+    );
+  },
+
+  async getAvatarAccessUrlForUser(
+    userId: string
+  ): Promise<ApiSuccess<AvatarAccessUrlResponse>> {
+    return apiClient.get<any, ApiSuccess<AvatarAccessUrlResponse>>(
+      `/users/${userId}/avatar/access-url`
     );
   },
 };

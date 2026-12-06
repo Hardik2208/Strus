@@ -117,8 +117,8 @@ export class ConversationMapper {
                       lastName:
                         conversation.lastMessage.sender.profile.lastName,
 
-                      avatarUrl:
-                        conversation.lastMessage.sender.profile.avatarUrl,
+                      // Never expose the permanent Cloudinary URL.
+                      avatarUrl: null,
                     }
                   : null,
             },

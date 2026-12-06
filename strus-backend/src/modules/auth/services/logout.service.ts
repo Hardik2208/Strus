@@ -1,6 +1,7 @@
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 import { disconnectSocketsForUser } from "../../../core/socket/socket-registry.js";
+import { publishSocketUserDisconnect } from "../../../core/socket/socket.js";
 
 import { SessionRepository } from "../repositories/session.repository.js";
 
@@ -58,10 +59,14 @@ export class LogoutService {
       );
     }
 
+    // Disconnect local sockets immediately and notify other instances via
+    // Redis Pub/Sub so revoked sockets are closed everywhere.
     await disconnectSocketsForUser(
       payload.userId,
       { sessionId: session.id }
     );
+
+    await publishSocketUserDisconnect(payload.userId);
   }
 
   // ==================================================

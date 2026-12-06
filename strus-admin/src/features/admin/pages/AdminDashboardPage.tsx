@@ -1,16 +1,24 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  Activity,
   ArrowRight,
+  Banknote,
   Fingerprint,
+  FolderKanban,
   KeyRound,
+  RefreshCw,
+  Scale,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 
+import { Button } from "../../../components/ui/Button";
 import { Card } from "../../../components/ui/Card";
 import { ErrorState } from "../../../components/ui/ErrorState";
 import { PageHeader } from "../../../components/ui/PageHeader";
 import { StatusBadge } from "../../../components/ui/StatusBadge";
+import { getAdminErrorMessage } from "../../../lib/api/api-error";
 import { useAdminAuthStore } from "../../auth/store/admin-auth.store";
 import {
   getVisibleNavigationItems,
@@ -19,6 +27,8 @@ import {
   getAdminStatusTone,
   toAdminDashboardView,
 } from "../admin-dashboard-view";
+import { adminDashboardApi } from "../dashboard/api/admin-dashboard.api";
+import type { AdminDashboardSnapshot } from "../dashboard/types/admin-dashboard.types";
 import type { PlatformAdminRole } from "../types/platform-admin.types";
 import styles from "./AdminDashboardPage.module.css";
 
@@ -28,9 +38,114 @@ function getRoleTone(role: PlatformAdminRole) {
     : ("neutral" as const);
 }
 
+const numberFormat = new Intl.NumberFormat("en-US");
+const amountFormat = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+function formatMetric(value: number): string {
+  return numberFormat.format(value);
+}
+
+function formatAmount(value: string): string {
+  const numeric = Number(value);
+
+  return Number.isFinite(numeric)
+    ? amountFormat.format(numeric)
+    : "—";
+}
+
+interface MetricRow {
+  label: string;
+  value: string;
+}
+
+interface MetricCardProps {
+  title: string;
+  icon: React.ComponentType<{ size?: number }>;
+  total: string;
+  rows: MetricRow[];
+  note?: string;
+}
+
+const MetricCard: React.FC<MetricCardProps> = ({
+  title,
+  icon: Icon,
+  total,
+  rows,
+  note,
+}) => (
+  <Card className={styles.metricCard}>
+    <div className={styles.metricHeader}>
+      <span className={styles.metricIcon} aria-hidden="true">
+        <Icon size={18} />
+      </span>
+      <h3>{title}</h3>
+    </div>
+
+    <strong className={styles.metricTotal}>
+      {total}
+    </strong>
+
+    <dl className={styles.metricRows}>
+      {rows.map((row) => (
+        <div className={styles.metricRow} key={row.label}>
+          <dt>{row.label}</dt>
+          <dd>{row.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    {note && <p className={styles.metricNote}>{note}</p>}
+  </Card>
+);
+
 export const AdminDashboardPage: React.FC = () => {
   const admin = useAdminAuthStore((state) => state.admin);
   const user = useAdminAuthStore((state) => state.user);
+
+  const [snapshot, setSnapshot] =
+    useState<AdminDashboardSnapshot | null>(null);
+  const [loadedKey, setLoadedKey] = useState<number | null>(
+    null
+  );
+  const [metricsError, setMetricsError] = useState<
+    string | null
+  >(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const metricsLoading = loadedKey !== reloadKey;
+
+  useEffect(() => {
+    if (!admin) {
+      return;
+    }
+
+    let active = true;
+
+    adminDashboardApi
+      .get()
+      .then((response) => {
+        if (!active) return;
+
+        setSnapshot(response);
+        setMetricsError(null);
+      })
+      .catch((error) => {
+        if (!active) return;
+
+        setMetricsError(getAdminErrorMessage(error));
+      })
+      .finally(() => {
+        if (active) {
+          setLoadedKey(reloadKey);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [admin, reloadKey]);
 
   if (!admin || !user) {
     return (
@@ -69,6 +184,212 @@ export const AdminDashboardPage: React.FC = () => {
             or JWT claims.
           </p>
         </div>
+      </section>
+
+      <section className={styles.metrics}>
+        <div className={styles.sectionsHeader}>
+          <div>
+            <p className={styles.cardEyebrow}>Operations</p>
+            <h2>Operational snapshot</h2>
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setReloadKey((key) => key + 1)}
+            disabled={metricsLoading}
+          >
+            <RefreshCw size={14} />
+            {metricsLoading ? "Refreshing…" : "Refresh"}
+          </Button>
+        </div>
+
+        {metricsError && (
+          <div className={styles.metricError} role="alert">
+            <Activity size={16} />
+            <span>{metricsError}</span>
+          </div>
+        )}
+
+        {metricsLoading && !snapshot ? (
+          <div className={styles.metricGrid}>
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div
+                className={styles.metricSkeleton}
+                key={index}
+                aria-hidden="true"
+              />
+            ))}
+          </div>
+        ) : snapshot ? (
+          <div className={styles.metricGrid}>
+            <MetricCard
+              title="Projects"
+              icon={FolderKanban}
+              total={formatMetric(snapshot.projects.total)}
+              rows={[
+                {
+                  label: "Active",
+                  value: formatMetric(
+                    snapshot.projects.active
+                  ),
+                },
+                {
+                  label: "Completed",
+                  value: formatMetric(
+                    snapshot.projects.completed
+                  ),
+                },
+                {
+                  label: "Other statuses",
+                  value: formatMetric(
+                    snapshot.projects.draft +
+                      snapshot.projects.cancelled +
+                      snapshot.projects.terminated
+                  ),
+                },
+              ]}
+              note="Total includes draft, cancelled and terminated projects."
+            />
+
+            <MetricCard
+              title="Project value"
+              icon={Banknote}
+              total={formatAmount(
+                snapshot.projectValue.total
+              )}
+              rows={[
+                {
+                  label: "Active value",
+                  value: formatAmount(
+                    snapshot.projectValue.active
+                  ),
+                },
+                {
+                  label: "Completed value",
+                  value: formatAmount(
+                    snapshot.projectValue.completed
+                  ),
+                },
+              ]}
+              note="Agreement budgets for active and completed projects. The platform has no payment ledger, so this is contracted value, not settled money."
+            />
+
+            <MetricCard
+              title="Disputes"
+              icon={Scale}
+              total={formatMetric(snapshot.disputes.total)}
+              rows={[
+                {
+                  label: "Open",
+                  value: formatMetric(
+                    snapshot.disputes.open
+                  ),
+                },
+                {
+                  label: "Under review",
+                  value: formatMetric(
+                    snapshot.disputes.underReview
+                  ),
+                },
+                {
+                  label: "Resolution proposed",
+                  value: formatMetric(
+                    snapshot.disputes.resolutionProposed
+                  ),
+                },
+              ]}
+            />
+
+            <MetricCard
+              title="Action requests"
+              icon={Activity}
+              total={formatMetric(
+                snapshot.actionRequests.total
+              )}
+              rows={[
+                {
+                  label: "Pending",
+                  value: formatMetric(
+                    snapshot.actionRequests.pending
+                  ),
+                },
+                {
+                  label: "Expired",
+                  value: formatMetric(
+                    snapshot.actionRequests.expired
+                  ),
+                },
+                {
+                  label: "Completed",
+                  value: formatMetric(
+                    snapshot.actionRequests.completed
+                  ),
+                },
+              ]}
+            />
+
+            {snapshot.scope.users && snapshot.users && (
+              <MetricCard
+                title="Users"
+                icon={Users}
+                total={formatMetric(snapshot.users.total)}
+                rows={[
+                  {
+                    label: "Active",
+                    value: formatMetric(
+                      snapshot.users.active
+                    ),
+                  },
+                  {
+                    label: "Suspended",
+                    value: formatMetric(
+                      snapshot.users.suspended
+                    ),
+                  },
+                  {
+                    label: "Deleted",
+                    value: formatMetric(
+                      snapshot.users.deleted
+                    ),
+                  },
+                ]}
+              />
+            )}
+
+            {snapshot.scope.administrators &&
+              snapshot.administrators && (
+                <MetricCard
+                  title="Administrators"
+                  icon={ShieldCheck}
+                  total={formatMetric(
+                    snapshot.administrators.total
+                  )}
+                  rows={[
+                    {
+                      label: "Active",
+                      value: formatMetric(
+                        snapshot.administrators.active
+                      ),
+                    },
+                    {
+                      label: "Primary owners",
+                      value: formatMetric(
+                        snapshot.administrators
+                          .primaryOwners
+                      ),
+                    },
+                    {
+                      label: "Suspended",
+                      value: formatMetric(
+                        snapshot.administrators.suspended
+                      ),
+                    },
+                  ]}
+                />
+              )}
+          </div>
+        ) : null}
       </section>
 
       <div className={styles.grid}>

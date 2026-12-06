@@ -130,7 +130,7 @@ async updateUsername(
 async updateAvatar(
   tx: Prisma.TransactionClient,
   userId: string,
-  avatarUrl: string,
+  avatarUrl: string | null,
   avatarPublicId: string
 ): Promise<UserProfile> {
   return tx.userProfile.update({
@@ -292,7 +292,10 @@ async searchProfiles(
       username: item.username,
       firstName: item.firstName,
       lastName: item.lastName,
-      avatarUrl: item.avatarUrl,
+      // avatarUrl is intentionally null: permanent Cloudinary URLs are not
+      // exposed. Clients must fetch a short-lived signed URL through
+      // GET /users/me/avatar/access-url.
+      avatarUrl: null,
     })),
     total,
   };

@@ -120,7 +120,7 @@ export type AdminUserIdParamDto = z.infer<
   typeof adminUserIdParamSchema
 >;
 
-const administrativeReasonSchema = z
+export const administrativeReasonSchema = z
   .string()
   .transform((value) =>
     value

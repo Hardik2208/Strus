@@ -93,7 +93,7 @@ export const UserMenu: React.FC = () => {
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-12)' }}>
             <UserAvatar 
-              src={profile?.avatarUrl} 
+              userId={profile?.id ?? null}
               firstName={profile?.firstName} 
               lastName={profile?.lastName}
               size="sm"

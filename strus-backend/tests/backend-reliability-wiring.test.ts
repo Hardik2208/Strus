@@ -29,14 +29,16 @@ test("socket bridge publishes on the command client and subscribes separately", 
 test("socket session authorization is rechecked and leave is guarded", () => {
   const socketSource = source("core/socket/socket.ts");
 
+  // BATCH 2 replaced the 60s per-socket poll with an event-driven revocation
+  // plus a 5-minute fallback revalidation.
   assert.ok(
-    socketSource.includes("SOCKET_SESSION_RECHECK_MS")
+    socketSource.includes("SOCKET_SESSION_FALLBACK_RECHECK_MS")
   );
   assert.ok(
     socketSource.includes("setInterval(")
   );
   assert.ok(
-    socketSource.includes("clearInterval(sessionCheck)")
+    socketSource.includes("clearInterval(fallbackCheck)")
   );
   assert.ok(
     socketSource.includes("Unauthorized conversation leave.")
@@ -83,22 +85,23 @@ test("implemented read-only controllers are reachable", () => {
 });
 
 test("workspace membership transitions publish durable events", () => {
-  const controller = source(
-    "modules/workspace/controllers/workspace.controller.ts"
+  // ARCH-02 moved the post-commit publication into the service flow methods.
+  const service = source(
+    "modules/workspace/services/workspace.service.ts"
   );
 
   assert.ok(
-    controller.includes(
+    service.includes(
       "WorkspacePublisher.publishWorkspaceMemberJoined("
     )
   );
   assert.ok(
-    controller.includes(
+    service.includes(
       "WorkspacePublisher.publishWorkspaceMemberRemoved("
     )
   );
   assert.ok(
-    controller.includes(
+    service.includes(
       "WorkspacePublisher.publishWorkspaceMemberLeft("
     )
   );

@@ -15,6 +15,7 @@ import {
 } from "../src/generated/prisma/enums.js";
 import type { PlatformAdmin, User } from "../src/generated/prisma/client.js";
 import { PlatformAdminProvisioningService } from "../src/modules/admin/services/platform-admin-provisioning.service.js";
+import { ensurePrimaryOwner } from "./helpers/migrator.js";
 
 const integrationEnabled = process.env.STRUS_ADMIN_INTEGRATION === "1";
 
@@ -47,12 +48,17 @@ async function createUser(
  * Test-only arrangement. Revoking every active super administrator through
  * direct SQL would violate the product invariant, so this helper performs the
  * reset directly to reach a known starting point. Product code never does this.
+ *
+ * The permanent primary owner is excluded: the database trigger forbids
+ * changing its status, and it is not part of the "ordinary super admin" pool
+ * this reset targets.
  */
 async function resetActiveSuperAdmins(): Promise<void> {
   await prisma.platformAdmin.updateMany({
     where: {
       role: PlatformAdminRole.PLATFORM_SUPER_ADMIN,
       status: PlatformAdminStatus.ACTIVE,
+      isPrimaryOwner: false,
     },
     data: {
       status: PlatformAdminStatus.REVOKED,
@@ -266,71 +272,6 @@ test(
           assert.equal(audit[0]?.actorAdminId, null);
           assert.equal(audit[0]?.declaredOperator, OPERATOR);
         }
-      },
-    );
-
-    await t.test(
-      "authenticated provisioning records createdById and a verified actor",
-      async () => {
-        await resetActiveSuperAdmins();
-
-        const actorUser = await createUser(suffix, "actor-super");
-
-        const actor = await createAdminRow(
-          actorUser.id,
-          PlatformAdminRole.PLATFORM_SUPER_ADMIN,
-        );
-
-        const targetUser = await createUser(suffix, "actor-target");
-
-        const target = await PlatformAdminProvisioningService.provision({
-          userId: targetUser.id,
-          role: PlatformAdminRole.PLATFORM_REVIEWER,
-          actor: {
-            type: "PLATFORM_ADMIN",
-            adminId: actor.id,
-          },
-          reason: "provision via authenticated actor",
-        });
-
-        assert.equal(target.createdById, actor.id);
-
-        const audit = await auditRowsForUser(targetUser.id);
-
-        assert.equal(audit.length, 1);
-        assert.equal(
-          audit[0]?.actorType,
-          PlatformAuditActorType.PLATFORM_ADMIN,
-        );
-        assert.equal(audit[0]?.actorAdminId, actor.id);
-        assert.equal(audit[0]?.declaredOperator, null);
-        assert.equal(audit[0]?.source, PlatformAuditSource.ADMIN_API);
-
-        const nonSuperUser = await createUser(suffix, "actor-non-super");
-
-        const nonSuper = await createAdminRow(
-          nonSuperUser.id,
-          PlatformAdminRole.PLATFORM_ADMIN,
-        );
-
-        const rejectedTarget = await createUser(
-          suffix,
-          "actor-rejected-target",
-        );
-
-        await assert.rejects(
-          PlatformAdminProvisioningService.provision({
-            userId: rejectedTarget.id,
-            role: PlatformAdminRole.PLATFORM_REVIEWER,
-            actor: {
-              type: "PLATFORM_ADMIN",
-              adminId: nonSuper.id,
-            },
-            reason: "non-super actor",
-          }),
-          (error: unknown) =>
-            assertCode(error, ErrorCode.PLATFORM_ACCESS_DENIED),
-        );
       },
     );
 
@@ -664,6 +605,72 @@ test(
         });
 
         assert.equal(totalRows, 1);
+      },
+    );
+
+    // This subtest runs last: it designates the permanent primary owner, which
+    // makes every later bootstrap impossible (bootstrap requires zero active
+    // super administrators, and the owner is always an active super admin).
+    await t.test(
+      "authenticated provisioning records createdById and a verified actor",
+      async () => {
+        await resetActiveSuperAdmins();
+
+        // The authenticated API path requires the designated primary owner.
+        // Reuse the permanent owner if one already exists; otherwise create
+        // and designate one through the trusted migration-role path.
+        const owner = await ensurePrimaryOwner();
+
+        const targetUser = await createUser(suffix, "actor-target");
+
+        const target = await PlatformAdminProvisioningService.provision({
+          userId: targetUser.id,
+          role: PlatformAdminRole.PLATFORM_REVIEWER,
+          actor: {
+            type: "PLATFORM_ADMIN",
+            adminId: owner.adminId,
+          },
+          reason: "provision via authenticated actor",
+        });
+
+        assert.equal(target.createdById, owner.adminId);
+
+        const audit = await auditRowsForUser(targetUser.id);
+
+        assert.equal(audit.length, 1);
+        assert.equal(
+          audit[0]?.actorType,
+          PlatformAuditActorType.PLATFORM_ADMIN,
+        );
+        assert.equal(audit[0]?.actorAdminId, owner.adminId);
+        assert.equal(audit[0]?.declaredOperator, null);
+        assert.equal(audit[0]?.source, PlatformAuditSource.ADMIN_API);
+
+        const nonSuperUser = await createUser(suffix, "actor-non-super");
+
+        const nonSuper = await createAdminRow(
+          nonSuperUser.id,
+          PlatformAdminRole.PLATFORM_ADMIN,
+        );
+
+        const rejectedTarget = await createUser(
+          suffix,
+          "actor-rejected-target",
+        );
+
+        await assert.rejects(
+          PlatformAdminProvisioningService.provision({
+            userId: rejectedTarget.id,
+            role: PlatformAdminRole.PLATFORM_REVIEWER,
+            actor: {
+              type: "PLATFORM_ADMIN",
+              adminId: nonSuper.id,
+            },
+            reason: "non-super actor",
+          }),
+          (error: unknown) =>
+            assertCode(error, ErrorCode.PLATFORM_ACCESS_DENIED),
+        );
       },
     );
   },

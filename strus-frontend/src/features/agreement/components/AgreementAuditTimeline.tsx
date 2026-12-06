@@ -5,6 +5,7 @@ import { Filter, History } from 'lucide-react';
 import { useAgreementAudits } from '../hooks/useAgreementQueries';
 import { Card } from '../../../components/ui/Card';
 import { Button } from '../../../components/ui/Button';
+import { UserAvatar } from '../../user/components/UserAvatar';
 
 import type {
   AgreementAuditAction,
@@ -286,15 +287,12 @@ export const AgreementAuditTimeline: React.FC<
                     zIndex: 1,
                   }}
                 >
-                  {profile?.avatarUrl ? (
-                    <img
-                      src={profile.avatarUrl}
-                      alt={actorName}
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                      }}
+                  {audit.actor?.id ? (
+                    <UserAvatar
+                      userId={audit.actor.id}
+                      firstName={profile?.firstName ?? ''}
+                      lastName={profile?.lastName ?? ''}
+                      size="sm"
                     />
                   ) : (
                     initials

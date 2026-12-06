@@ -20,9 +20,36 @@ const getMetadata = (
   return metadata as Record<string, unknown>;
 };
 
-const formatActionText = (log: WorkspaceAuditLog): string => {
-  const metadata = getMetadata(log.metadata);
+/**
+ * Returns a human-readable display name for the event's target user.
+ * Never returns a raw UUID. Falls back to "Former member" when the user
+ * no longer exists or has no profile.
+ */
+const getTargetUserDisplayName = (
+  log: WorkspaceAuditLog
+): string => {
+  const target = log.targetUser;
 
+  if (!target) {
+    return 'Former member';
+  }
+
+  const fullName = `${target.firstName ?? ''} ${
+    target.lastName ?? ''
+  }`.trim();
+
+  if (fullName) {
+    return fullName;
+  }
+
+  if (target.username) {
+    return `@${target.username}`;
+  }
+
+  return 'Former member';
+};
+
+const formatActionText = (log: WorkspaceAuditLog): string => {
   switch (log.action) {
     case 'WORKSPACE_CREATED':
       return 'created this workspace';
@@ -34,7 +61,7 @@ const formatActionText = (log: WorkspaceAuditLog): string => {
       return 'deleted this workspace';
 
     case 'INVITATION_CREATED':
-      return `invited user ${metadata.invitedUserId || ''}`.trim();
+      return `invited ${getTargetUserDisplayName(log)}`;
 
     case 'INVITATION_ACCEPTED':
       return 'accepted a workspace invitation';
@@ -60,9 +87,9 @@ const formatActionText = (log: WorkspaceAuditLog): string => {
       return 'changed a member role to MEMBER';
 
     case 'OWNERSHIP_TRANSFERRED':
-      return `transferred workspace ownership to ${
-        metadata.newOwnerId || 'another member'
-      }`;
+      return `transferred workspace ownership to ${getTargetUserDisplayName(
+        log
+      )}`;
 
     default:
       return log.action.replace(/_/g, ' ').toLowerCase();
@@ -85,9 +112,26 @@ const formatMetadataValue = (value: unknown): string => {
   return String(value);
 };
 
+// Identity keys are represented by the resolved targetUser label in the
+// action text. Hide them from the raw metadata panel so no UUID is shown.
+const HIDDEN_METADATA_KEYS = new Set([
+  'invitedUserId',
+  'invitedUsername',
+  'invitedFirstName',
+  'invitedLastName',
+  'newOwnerId',
+  'newOwnerUsername',
+  'newOwnerFirstName',
+  'newOwnerLastName',
+  'previousOwnerId',
+]);
+
 const getMetadataEntries = (metadata: unknown) => {
   return Object.entries(getMetadata(metadata)).filter(
-    ([, value]) => value !== null && value !== undefined
+    ([key, value]) =>
+      value !== null &&
+      value !== undefined &&
+      !HIDDEN_METADATA_KEYS.has(key)
   );
 };
 

@@ -57,4 +57,60 @@ export class AvatarController {
       next(error);
     }
   }
+
+  // ==================================================
+  // Get Avatar Access URL (short-lived signed URL)
+  // ==================================================
+
+  static async getAccessUrl(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const response =
+        await AvatarService.getAccessUrl(
+          req.user.id
+        );
+
+      res.status(200).json({
+        success: true,
+        data: response,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async getAccessUrlForUser(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const { userId } = req.params as { userId: string };
+
+      // Users cannot fetch their own avatar through this endpoint; use /me
+      if (userId === req.user.id) {
+        res.status(200).json({
+          success: true,
+          data: { avatarUrl: null },
+        });
+        return;
+      }
+
+      const response =
+        await AvatarService.getAccessUrlForUser(
+          req.user.id,
+          userId
+        );
+
+      res.status(200).json({
+        success: true,
+        data: response,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }

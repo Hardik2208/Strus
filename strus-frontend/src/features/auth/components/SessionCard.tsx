@@ -31,7 +31,12 @@ export const SessionCard: React.FC<SessionCardProps> = ({ session, onRevoke }) =
         {session.isCurrent ? (
           <span className={styles.active}>Current session</span>
         ) : (
-          `Last active: ${new Date(session.lastActive).toLocaleString()}`
+          <>
+            Last active:{' '}
+            {session.lastActivityAt
+              ? new Date(session.lastActivityAt).toLocaleString()
+              : 'Unknown'}
+          </>
         )}
       </div>
       {!session.isCurrent && (

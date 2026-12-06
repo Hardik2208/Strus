@@ -1,6 +1,7 @@
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 import { disconnectSocketsForUser } from "../../../core/socket/socket-registry.js";
+import { publishSocketUserDisconnect } from "../../../core/socket/socket.js";
 
 import { AuthRepository } from "../repositories/auth.repository.js";
 import { PasswordRepository } from "../repositories/password.repository.js";
@@ -88,6 +89,8 @@ export class PasswordService {
       userId,
       { exceptSessionId: currentSessionId }
     );
+
+    await publishSocketUserDisconnect(userId);
 
     // ------------------------------------------
     // Send Security Email

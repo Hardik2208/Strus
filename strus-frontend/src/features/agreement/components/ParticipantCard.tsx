@@ -10,6 +10,7 @@ import { Card } from '../../../components/ui/Card';
 import { Button } from '../../../components/ui/Button';
 import toast from 'react-hot-toast';
 import { format, parseISO } from 'date-fns';
+import { UserAvatar } from '../../user/components/UserAvatar';
 
 interface ParticipantCardProps {
   projectId: string;
@@ -106,8 +107,13 @@ export const ParticipantCard: React.FC<ParticipantCardProps> = ({ projectId, par
           fontSize: 'var(--text-lg)',
           overflow: 'hidden'
         }}>
-          {profile.avatarUrl ? (
-            <img src={profile.avatarUrl} alt={profile.firstName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          {participant.user?.id ? (
+            <UserAvatar
+              userId={participant.user.id}
+              firstName={profile.firstName}
+              lastName={profile.lastName}
+              size="md"
+            />
           ) : (
             profile.firstName[0].toUpperCase()
           )}

@@ -24,14 +24,17 @@ export class EventMapper {
     return {
       id: createdBy.id,
 
+      username:
+        profile?.username ?? null,
+
       firstName:
         profile?.firstName ?? "",
 
       lastName:
         profile?.lastName ?? "",
 
-      avatarUrl:
-        profile?.avatarUrl ?? null,
+      // Never expose the permanent Cloudinary URL.
+      avatarUrl: null,
     };
   }
 

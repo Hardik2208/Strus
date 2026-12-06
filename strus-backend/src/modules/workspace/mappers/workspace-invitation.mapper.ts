@@ -43,8 +43,8 @@ export class WorkspaceInvitationMapper {
           invitation.invitedBy.profile.firstName,
         lastName:
           invitation.invitedBy.profile.lastName,
-        avatarUrl:
-          invitation.invitedBy.profile.avatarUrl,
+        // Never expose the permanent Cloudinary URL.
+        avatarUrl: null,
       },
 
       status: invitation.status,

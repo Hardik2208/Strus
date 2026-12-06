@@ -1,5 +1,3 @@
-import { prisma } from "../../../core/database/prisma.js";
-
 import {
   ExecutionAuditAction,
   MilestoneStatus,
@@ -134,7 +132,7 @@ export class SubmissionReviewService {
   );
 
   const result =
-    await prisma.$transaction(
+    await SubmissionRepository.withTransaction(
       async (tx) => {
         // No-op status claim: terminal projects cannot be reviewed or mutated.
         await ProjectRepository.updateStatus(
@@ -393,7 +391,7 @@ SubmissionReviewSocket.emitPendingReviewUpdated(
       dto
     );
 
-    const outcome = await prisma.$transaction(
+    const outcome = await SubmissionRepository.withTransaction(
       async (tx) => {
         // No-op status claim: terminal projects cannot request revisions.
         await ProjectRepository.updateStatus(
@@ -724,7 +722,7 @@ static async autoApprove(
   }
 
   const result =
-    await prisma.$transaction(
+    await SubmissionRepository.withTransaction(
       async (tx) => {
         // No-op status claim: terminal projects cannot be auto-approved.
         await ProjectRepository.updateStatus(

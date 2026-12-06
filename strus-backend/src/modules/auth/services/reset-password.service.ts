@@ -1,6 +1,8 @@
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
+import { logger } from "../../../core/logger/logger.js";
 import { disconnectSocketsForUser } from "../../../core/socket/socket-registry.js";
+import { publishSocketUserDisconnect } from "../../../core/socket/socket.js";
 
 import { AuthRepository } from "../repositories/auth.repository.js";
 import { PasswordRepository } from "../repositories/password.repository.js";
@@ -73,11 +75,25 @@ export class ResetPasswordService {
 
     await disconnectSocketsForUser(user.id);
 
+    await publishSocketUserDisconnect(user.id);
+
     await ForgotPasswordCacheService.delete(session.email);
 
+    // Fire-and-forget confirmation email. The password reset itself has
+    // already succeeded; a provider failure must not roll it back or reveal
+    // internal details to the client. Log for operators only.
     void AuthEmailService.sendPasswordResetEmail(
       updatedUser.email,
       "there",
-    ).catch(console.error);
+    ).catch((emailError: unknown) => {
+      logger.error(
+        {
+          err: emailError,
+          email: updatedUser.email,
+          stage: "send-password-reset-confirmation",
+        },
+        "Password reset confirmation email delivery failed"
+      );
+    });
   }
 }

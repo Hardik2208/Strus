@@ -84,6 +84,7 @@ export type EventResourceType =
 
 export interface EventCreatedBy {
   id: string;
+  username: string | null;
   firstName: string;
   lastName: string;
   avatarUrl: string | null;

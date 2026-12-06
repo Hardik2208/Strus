@@ -16,6 +16,12 @@ declare global {
       user: User;
 
       /**
+       * Correlation id assigned by requestIdMiddleware. Present on every
+       * request and echoed in the x-request-id response header.
+       */
+      requestId?: string;
+
+      /**
        * Present only after requirePlatformAdmin resolves an active
        * PlatformAdmin row. Never derived from the JWT or workspace roles.
        */

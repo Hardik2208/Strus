@@ -25,9 +25,8 @@ export class ProjectAuditMapper {
               log.actor.profile?.lastName ??
               null,
 
-            avatarUrl:
-              log.actor.profile?.avatarUrl ??
-              null,
+            // Never expose the permanent Cloudinary URL.
+            avatarUrl: null,
           }
         : null,
     };

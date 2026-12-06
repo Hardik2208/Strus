@@ -52,8 +52,8 @@ export class WorkspaceMapper {
 
     lastName: member.user.profile.lastName,
 
-    avatarUrl:
-      member.user.profile.avatarUrl,
+    // Never expose the permanent Cloudinary URL.
+    avatarUrl: null,
 
     role: member.role,
 

@@ -1,9 +1,14 @@
 import { NegotiationRepository } from "../repositories/negotiation.repository.js";
 import { NegotiationHelperRepository } from "../repositories/negotiation-helper.repository.js";
 import { Prisma } from "../../../generated/prisma/client.js";
+import { prisma } from "../../../core/database/prisma.js";
 import { NegotiationMapper } from "../mappers/negotiation.mapper.js";
 
 import { NegotiationCache } from "../cache/negotiation.cache.js";
+
+import { NegotiationPublisher } from "../../event/publishers/negotiation.publisher.js";
+import { ActionRequestPublisher } from "../../event/publishers/action-request.publisher.js";
+import { NegotiationSocket } from "../../../core/socket/negotiation.socket.js";
 
 import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
@@ -1102,4 +1107,148 @@ static async expireNegotiation(
   );
 
 }
+
+  // ==================================================
+  // Transactional Flows (controller orchestration moved here)
+  // ==================================================
+
+  /**
+   * Opens the transaction, runs the create transition, then performs the
+   * post-commit side effects (event publication, socket emission, cache
+   * invalidation). The controller only parses the request and maps the
+   * response.
+   */
+  static async createNegotiationFlow(
+    request: CreateNegotiationRequest
+  ): Promise<CreateNegotiationResult> {
+    const result = await prisma.$transaction(
+      async (tx) =>
+        this.createNegotiation(tx, request)
+    );
+
+    const negotiation = result.response;
+
+    await NegotiationPublisher.publishNegotiationCreated({
+      negotiationId: negotiation.id,
+      projectId: negotiation.projectId,
+      createdById: request.userId,
+    });
+
+    NegotiationSocket.emitActionRequestCreated(
+      result.socket.recipientUserId,
+      {
+        negotiationId: result.socket.negotiationId,
+        projectId: result.socket.projectId,
+        milestoneId: result.socket.milestoneId,
+        responseDeadline: result.socket.responseDeadline,
+        status: result.socket.status,
+      }
+    );
+
+    await Promise.all([
+      NegotiationCache.invalidateMilestone(
+        request.milestoneId
+      ),
+      NegotiationCache.invalidateNegotiation(
+        negotiation.id
+      ),
+    ]);
+
+    return result;
+  }
+
+  /**
+   * Opens the transaction, runs the accept transition, then performs the
+   * post-commit side effects.
+   */
+  static async acceptNegotiationFlow(
+    negotiationId: string,
+    userId: string
+  ): Promise<NegotiationResponse> {
+    const negotiation = await prisma.$transaction(
+      async (tx) =>
+        this.acceptNegotiation(
+          tx,
+          negotiationId,
+          userId
+        )
+    );
+
+    await NegotiationPublisher.publishNegotiationAccepted({
+      negotiationId: negotiation.id,
+      projectId: negotiation.projectId,
+      createdById: userId,
+    });
+
+    if (negotiation.actionRequest?.id) {
+      await ActionRequestPublisher.publishActionRequestCreated({
+        actionRequestId: negotiation.actionRequest.id,
+        createdById: userId,
+      });
+    }
+
+    NegotiationSocket.emitNegotiationAccepted(
+      negotiation.initiatedById,
+      {
+        negotiationId: negotiation.id,
+        projectId: negotiation.projectId,
+        milestoneId: negotiation.milestoneId,
+      }
+    );
+
+    await Promise.all([
+      NegotiationCache.invalidateNegotiation(
+        negotiation.id
+      ),
+      NegotiationCache.invalidateMilestone(
+        negotiation.milestoneId
+      ),
+    ]);
+
+    return negotiation;
+  }
+
+  /**
+   * Opens the transaction, runs the decline transition, then performs the
+   * post-commit side effects.
+   */
+  static async declineNegotiationFlow(
+    negotiationId: string,
+    userId: string
+  ): Promise<NegotiationResponse> {
+    const negotiation = await prisma.$transaction(
+      async (tx) =>
+        this.declineNegotiation(
+          tx,
+          negotiationId,
+          userId
+        )
+    );
+
+    await NegotiationPublisher.publishNegotiationDeclined({
+      negotiationId: negotiation.id,
+      projectId: negotiation.projectId,
+      createdById: userId,
+    });
+
+    NegotiationSocket.emitNegotiationDeclined(
+      negotiation.initiatedById,
+      {
+        negotiationId: negotiation.id,
+        projectId: negotiation.projectId,
+        milestoneId: negotiation.milestoneId,
+      }
+    );
+
+    await Promise.all([
+      NegotiationCache.invalidateNegotiation(
+        negotiation.id
+      ),
+      NegotiationCache.invalidateMilestone(
+        negotiation.milestoneId
+      ),
+    ]);
+
+    return negotiation;
+  }
 }

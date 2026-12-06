@@ -218,6 +218,9 @@ test("create endpoint parses DTO and never trusts body identity", () => {
   const controller = readSource(
     "../src/modules/negotiation/controllers/negotiation.controller.ts"
   );
+  const service = readSource(
+    "../src/modules/negotiation/services/negotiation.service.ts"
+  );
   const routes = readSource(
     "../src/modules/negotiation/routes/negotiation.routes.ts"
   );
@@ -225,7 +228,11 @@ test("create endpoint parses DTO and never trusts body identity", () => {
   assert.ok(controller.includes("createNegotiationSchema.parse"));
   assert.ok(controller.includes("userId:\n        req.user.id"));
   assert.equal(controller.includes("req.body.userId"), false);
-  assert.ok(controller.includes("publishActionRequestCreated"));
+
+  // ARCH-01: orchestration (transaction + post-commit publication) moved to
+  // the service flow; the controller only parses and maps.
+  assert.ok(service.includes("publishActionRequestCreated"));
+  assert.ok(controller.includes("createNegotiationFlow"));
   assert.ok(routes.includes("/milestones/:milestoneId/eligibility"));
 });
 

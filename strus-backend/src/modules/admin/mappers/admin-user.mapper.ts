@@ -31,7 +31,8 @@ function toProfile(
     firstName: profile.firstName,
     lastName: profile.lastName,
     fullName: fullName || profile.username,
-    avatarUrl: profile.avatarUrl,
+    // Never expose the permanent Cloudinary URL.
+    avatarUrl: null,
   };
 }
 

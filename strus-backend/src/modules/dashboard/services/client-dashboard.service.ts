@@ -15,9 +15,9 @@ export class ClientDashboardService {
     userId: string
   ) {
     const cachedOverview =
-  await ClientDashboardOverviewCache.get(
-    userId
-  );
+    await ClientDashboardOverviewCache.get(
+      userId
+    );
 
     if (cachedOverview) {
       return cachedOverview;
@@ -31,6 +31,16 @@ export class ClientDashboardService {
     const totalWorkspaces =
       workspaces.length;
 
+    const workspaceIdSet =
+      new Set(workspaces.map((w) => w.id));
+
+    const statusCounts =
+      await ClientDashboardRepository.getProjectStatusCountsByWorkspace(
+        userId
+      );
+
+    // Aggregate counts across all workspaces the user is a member of.
+    // Workspaces with no projects contribute zero to every status.
     let totalProjects = 0;
 
     let activeProjects = 0;
@@ -39,24 +49,33 @@ export class ClientDashboardService {
 
     let completedProjects = 0;
 
-    for (const workspace of workspaces) {
-      totalProjects +=
-        workspace._count.projects;
+    for (const row of statusCounts) {
+      if (!workspaceIdSet.has(row.workspaceId)) {
+        continue;
+      }
 
-      for (const project of workspace.projects) {
-        switch (project.status) {
-          case ProjectStatus.ACTIVE:
-            activeProjects++;
-            break;
+      const count = Number(row.count);
 
-          case ProjectStatus.DRAFT:
-            draftProjects++;
-            break;
+      totalProjects += count;
 
-          case ProjectStatus.COMPLETED:
-            completedProjects++;
-            break;
-        }
+      switch (row.status) {
+        case ProjectStatus.ACTIVE:
+          activeProjects += count;
+          break;
+
+        case ProjectStatus.DRAFT:
+          draftProjects += count;
+          break;
+
+        case ProjectStatus.COMPLETED:
+          completedProjects += count;
+          break;
+
+        // Other statuses (CANCELLED, MUTUALLY_TERMINATED, DISPUTE_TERMINATED)
+        // are not surfaced in the dashboard overview but still count toward
+        // totalProjects.
+        default:
+          break;
       }
     }
 
@@ -81,9 +100,9 @@ export class ClientDashboardService {
     };
 
     await ClientDashboardOverviewCache.set(
-  userId,
-  overview
-);
+    userId,
+    overview
+  );
 
     return overview;
   }
@@ -96,9 +115,9 @@ export class ClientDashboardService {
     userId: string
   ) {
     const cachedWorkspaces =
-  await ClientDashboardWorkspacesCache.get(
-    userId
-  );
+    await ClientDashboardWorkspacesCache.get(
+      userId
+    );
 
     if (cachedWorkspaces) {
       return cachedWorkspaces;
@@ -109,29 +128,66 @@ export class ClientDashboardService {
         userId
       );
 
+    const workspaceIdSet =
+      new Set(workspaces.map((w) => w.id));
+
+    const statusCounts =
+      await ClientDashboardRepository.getProjectStatusCountsByWorkspace(
+        userId
+      );
+
+    // Build per-workspace status count maps, defaulting to zero.
+    const workspaceStatusCounts = new Map<
+      string,
+      { active: number; draft: number; completed: number }
+    >();
+
+    for (const ws of workspaces) {
+      workspaceStatusCounts.set(ws.id, {
+        active: 0,
+        draft: 0,
+        completed: 0,
+      });
+    }
+
+    for (const row of statusCounts) {
+      if (!workspaceIdSet.has(row.workspaceId)) {
+        continue;
+      }
+
+      const current =
+        workspaceStatusCounts.get(row.workspaceId);
+
+      if (!current) {
+        continue;
+      }
+
+      const count = Number(row.count);
+
+      switch (row.status) {
+        case ProjectStatus.ACTIVE:
+          current.active += count;
+          break;
+
+        case ProjectStatus.DRAFT:
+          current.draft += count;
+          break;
+
+        case ProjectStatus.COMPLETED:
+          current.completed += count;
+          break;
+
+        default:
+          break;
+      }
+    }
+
     const workspaceSummaries =
       workspaces.map(
         (workspace) => {
-          const activeProjects =
-            workspace.projects.filter(
-              (project) =>
-                project.status ===
-                ProjectStatus.ACTIVE
-            ).length;
-
-          const draftProjects =
-            workspace.projects.filter(
-              (project) =>
-                project.status ===
-                ProjectStatus.DRAFT
-            ).length;
-
-          const completedProjects =
-            workspace.projects.filter(
-              (project) =>
-                project.status ===
-                ProjectStatus.COMPLETED
-            ).length;
+          const counts =
+            workspaceStatusCounts.get(workspace.id) ??
+            { active: 0, draft: 0, completed: 0 };
 
           return {
             id: workspace.id,
@@ -152,11 +208,14 @@ export class ClientDashboardService {
             totalProjects:
               workspace._count.projects,
 
-            activeProjects,
+            activeProjects:
+              counts.active,
 
-            draftProjects,
+            draftProjects:
+              counts.draft,
 
-            completedProjects,
+            completedProjects:
+              counts.completed,
 
             executionProgress:
               null,
@@ -198,9 +257,9 @@ export class ClientDashboardService {
     );
 
     await ClientDashboardWorkspacesCache.set(
-  userId,
-  workspaceSummaries
-);
+    userId,
+    workspaceSummaries
+  );
 
     return workspaceSummaries;
   }
@@ -213,9 +272,9 @@ export class ClientDashboardService {
     userId: string
   ) {
     const cachedAttention =
-  await ClientDashboardRequiresAttentionCache.get(
-    userId
-  );
+    await ClientDashboardRequiresAttentionCache.get(
+      userId
+    );
 
     if (cachedAttention) {
       return cachedAttention;
@@ -227,10 +286,11 @@ export class ClientDashboardService {
       );
 
     await ClientDashboardRequiresAttentionCache.set(
-  userId,
-  attention
-);
+    userId,
+    attention
+  );
 
     return attention;
   }
+
 }

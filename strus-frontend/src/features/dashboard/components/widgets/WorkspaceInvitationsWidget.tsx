@@ -1,10 +1,11 @@
 import React from 'react';
 import { Building2, Clock, Check, X } from 'lucide-react';
-import { 
-  usePendingWorkspaceInvitations, 
-  useAcceptWorkspaceInvitation, 
-  useDeclineWorkspaceInvitation 
+import {
+  usePendingWorkspaceInvitations,
+  useAcceptWorkspaceInvitation,
+  useDeclineWorkspaceInvitation
 } from '../../../workspace/hooks/useWorkspace';
+import { EmptyState } from './EmptyStates';
 import styles from './WorkspaceInvitationsWidget.module.css';
 
 export const WorkspaceInvitationsWidget: React.FC = () => {
@@ -33,7 +34,12 @@ export const WorkspaceInvitationsWidget: React.FC = () => {
   const invitations = invitesData?.invitations || [];
 
   if (invitations.length === 0) {
-    return null; // Don't show the widget if there are no invitations
+    return (
+      <EmptyState
+        title="No pending workspace invitations"
+        description="You have no workspace invitations at this time."
+      />
+    );
   }
 
   return (

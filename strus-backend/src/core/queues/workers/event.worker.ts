@@ -8,12 +8,30 @@ import {
 } from "../queue.constants.js";
 
 import { EventProcessor } from "../../../modules/event/processor/event.processor.js";
+import { logger } from "../../logger/logger.js";
+import {
+  recordWorkerCompleted,
+  recordWorkerError,
+  recordWorkerFailed,
+  recordWorkerReady,
+} from "../worker-metrics.js";
 
 import type { NotificationJob } from "../../../modules/event/types/notification.types.js";
 
 /**
- * Creates the legacy BullMQ worker. Workers are started explicitly by worker
- * process entrypoints; importing this module must not connect to Redis.
+ * Legacy BullMQ event worker.
+ *
+ * The transactional outbox (`OutboxDispatcherService`) is the authoritative
+ * delivery mechanism. This worker is retained only to drain any historical
+ * jobs that were enqueued before the outbox became authoritative. It is
+ * idempotent because `EventProcessor.process` ultimately calls
+ * `EventService.create`, which upserts by a stable `sourceKey`.
+ *
+ * No new jobs should be produced onto this queue. The BullMQ producer
+ * (`QueueService.enqueueEvent`) has been removed.
+ *
+ * Workers are started explicitly by worker process entrypoints; importing
+ * this module must not connect to Redis.
  */
 export function createEventWorker(): Worker<NotificationJob> {
   const worker = new Worker<NotificationJob>(
@@ -40,25 +58,62 @@ export function createEventWorker(): Worker<NotificationJob> {
   );
 
   worker.on("ready", () => {
-    console.log("✅ Event Worker ready");
+    logger.info(
+      { component: "event-worker", operation: "ready" },
+      "Event worker ready"
+    );
+
+    void recordWorkerReady();
   });
 
   worker.on("completed", (job) => {
-    console.log(`✅ Job ${job.id} (${job.name}) completed successfully.`);
+    logger.info(
+      {
+        component: "event-worker",
+        operation: "completed",
+        jobId: job.id,
+        jobName: job.name,
+      },
+      "Event job completed"
+    );
+
+    void recordWorkerCompleted();
   });
 
   worker.on("failed", (job, error) => {
-    console.error(
-      `❌ Job ${job?.id} failed`,
-      error
+    logger.error(
+      {
+        component: "event-worker",
+        operation: "failed",
+        jobId: job?.id,
+        jobName: job?.name,
+        err: error,
+      },
+      "Event job failed"
     );
+
+    // A job that has not exhausted its attempts will be retried.
+    const retrying = Boolean(
+      job &&
+        typeof job.attemptsMade === "number" &&
+        typeof job.opts?.attempts === "number" &&
+        job.attemptsMade < job.opts.attempts
+    );
+
+    void recordWorkerFailed(retrying);
   });
 
   worker.on("error", (error: Error) => {
-    console.error(
-      "❌ Worker Error",
-      error
+    logger.error(
+      {
+        component: "event-worker",
+        operation: "error",
+        err: error,
+      },
+      "Event worker error"
     );
+
+    void recordWorkerError();
   });
 
   return worker;

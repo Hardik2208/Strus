@@ -117,7 +117,7 @@ export const EditProfilePage: React.FC = () => {
 
         <div style={{ marginBottom: 'var(--space-32)' }}>
           <AvatarUpload
-            currentAvatarUrl={profile.avatarUrl}
+            userId={profile.id}
             firstName={profile.firstName}
             lastName={profile.lastName}
           />

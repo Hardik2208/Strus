@@ -12,6 +12,21 @@ import { messageInclude } from "../types/message.include.js";
 import { COMMUNICATION_CONSTANTS } from "../constants/communication.constants.js";
 
 export class MessageRepository {
+  // ==================================================
+  // Transaction Boundary
+  // ==================================================
+
+  /**
+   * Opens a transaction for message orchestration. Keeping the transaction
+   * boundary in the repository lets the service compose atomic message
+   * operations without importing the global Prisma client.
+   */
+  static withTransaction<T>(
+    callback: (tx: Prisma.TransactionClient) => Promise<T>
+  ): Promise<T> {
+    return prisma.$transaction(callback);
+  }
+
   static async create(
     tx: Prisma.TransactionClient,
     data: Prisma.MessageCreateInput

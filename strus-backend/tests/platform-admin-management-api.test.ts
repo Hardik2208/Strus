@@ -17,6 +17,11 @@ import {
   UserStatus,
 } from "../src/generated/prisma/enums.js";
 import { JwtUtil } from "../src/modules/auth/utils/jwt.util.js";
+import { PlatformAdminProvisioningService } from "../src/modules/admin/services/platform-admin-provisioning.service.js";
+import {
+  createMigratorPrisma,
+  ensureMigratorRole,
+} from "./helpers/migrator.js";
 
 const integrationEnabled = process.env.STRUS_ADMIN_INTEGRATION === "1";
 
@@ -92,7 +97,7 @@ async function designateOwner(
 
   assert.ok(user, "User must exist for designation");
 
-  // Make the user an active super admin first if they aren't already
+  // Make the user an active super admin first if they aren't already.
   const existing = await prisma.platformAdmin.findUnique({
     where: { userId },
   });
@@ -112,12 +117,80 @@ async function designateOwner(
       data: {
         role: PlatformAdminRole.PLATFORM_SUPER_ADMIN,
         status: PlatformAdminStatus.ACTIVE,
-        isPrimaryOwner: true,
       },
     });
   }
 
+  // Designate through the trusted migration-role path. The database trigger
+  // rejects any other connection, so this exercises the real security
+  // boundary instead of bypassing it.
+  await ensureMigratorRole();
+  const migrator = createMigratorPrisma();
+
+  try {
+    await PlatformAdminProvisioningService.designatePrimaryOwner(
+      {
+        userId,
+        operator: "test-operator",
+        reason: "Test primary owner designation.",
+      },
+      migrator
+    );
+  } finally {
+    await migrator.$disconnect();
+  }
+
   return { id: admin.id, userId: admin.userId };
+}
+
+/**
+ * Return a usable primary-owner account.
+ *
+ * The database trigger makes the primary owner permanent: it cannot be
+ * deleted, demoted, suspended or replaced. A repeat test run therefore must
+ * reuse the existing designation instead of trying to create a second owner
+ * (which the singleton constraint rejects).
+ */
+async function ensurePrimaryOwner(suffix: string): Promise<TestAccount> {
+  const existing = await prisma.platformAdmin.findFirst({
+    where: { isPrimaryOwner: true },
+  });
+
+  if (existing) {
+    const device = await prisma.device.create({
+      data: {
+        userId: existing.userId,
+        deviceIdentifier: `admin-api-device-owner-reuse-${suffix}`,
+        deviceName: "Admin API test",
+        platform: "WEB",
+        lastSeenAt: new Date(),
+      },
+    });
+
+    const session = await prisma.session.create({
+      data: {
+        userId: existing.userId,
+        deviceId: device.id,
+        refreshTokenHash: randomUUID(),
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        lastActivityAt: new Date(),
+      },
+    });
+
+    return {
+      userId: existing.userId,
+      adminId: existing.id,
+      token: JwtUtil.signAccessToken({
+        userId: existing.userId,
+        sessionId: session.id,
+        deviceId: device.id,
+      }),
+    };
+  }
+
+  const owner = await createAccount(suffix, "owner");
+  await designateOwner(owner.userId);
+  return owner;
 }
 
 function basePath(path: string): string {
@@ -168,8 +241,7 @@ test(
       // Setup: primary owner and other administrators
       // ==================================================
 
-      const owner = await createAccount(suffix, "owner");
-      await designateOwner(owner.userId);
+      const owner = await ensurePrimaryOwner(suffix);
 
       // Verify the owner is now a primary owner
       const ownerRow = await prisma.platformAdmin.findUnique({

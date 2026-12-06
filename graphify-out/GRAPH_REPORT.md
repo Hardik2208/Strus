@@ -1,17 +1,17 @@
-# Graph Report - Strus  (2026-12-02)
+# Graph Report - Strus  (2026-12-05)
 
 ## Corpus Check
-- 1382 files · ~899,994 words
+- 1433 files · ~931,969 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 49 file(s) not represented in the graph (top: .css 34, (none) 10, .example 2)
+- Unclassified: 58 file(s) not represented in the graph (top: .css 41, (none) 12, .example 2)
 
 ## Summary
-- 10265 nodes · 22548 edges · 680 communities (428 shown, 252 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1087 edges (avg confidence: 0.89)
+- 10737 nodes · 24079 edges · 701 communities (446 shown, 255 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1100 edges (avg confidence: 0.9)
 - Token cost: 139,700 input · 36,750 output
 
 ## Graph Freshness
-- Built from commit: `0c6ace1a`
+- Built from commit: `299055de`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,14 +19,14 @@
 - Backend Error Codes
 - react
 - App.tsx
-- execution-progress.ts
+- AdminDisputesPage.tsx
 - Workspace API Docs
 - MilestoneResolutionPanel.tsx
 - WorkspaceCommunicationTab.tsx
-- AppError
+- useProjectQueries.ts
 - Authentication API Docs
-- outbox-integration.test.ts
-- RecentActivities.tsx
+- events-module.test.ts
+- .process
 - useProfile.ts
 - Communication API Docs
 - User Profile API Docs Authentication
@@ -34,18 +34,18 @@
 - Platform audit log database privilege model
 - ProjectExecutionTab.tsx
 - 6. Concrete scenarios and assertions
-- message.service.ts
+- communication-remediation.test.ts
 - runCommand
 - Project API Docs
 - strus-backend/package.json
 - ref_lucide_react
 - backend
-- error
+- output
 - agreement-event.factory.ts
 - ProfessionalDashboardPage.tsx
 - 20261126234000_add_missing_domain_schema/migration.sql
 - DeviceUtil
-- execution.repository.ts
+- milestone-extension.test.ts
 - Backend Event Types
 - output
 - Auth Schema Migration
@@ -56,35 +56,35 @@
 - core.cjs
 - verify.cjs
 - AuthenticatedRequest
-- app.ts
-- validate-upload-content.ts
+- auth.routes.ts
+- addEventJob
 - drift.cjs
 - ActionRequestRecipientResolver
 - events-frontend.test.ts
 - Agreement API Docs
-- .createWithoutTransaction
+- AdminAuditLogsPage.tsx
 - MilestoneDeliveryPanel.tsx
 - Dispute Module — Frontend Integration Documentation
 - ExecutionHelperRepository
 - strus-admin/package.json
 - AdminUsersPage.tsx
 - DisputeRecipientResolver
-- admin-auth.store.ts
-- session.service.ts
-- CreateEventDto
+- ref_node_assert
+- ref_node_assert
+- .sendOne
 - User Profile API Documentation
-- ref_zod
+- services/workspace.service.ts
 - shell-command-projection.cjs
 - Security Audit Follow-up and Remaining Defect Closure
 - Action Request Module — Phase 8: Frontend Integration Requirements and UI Workflow
 - Backend Dashboard Services Get Active
 - Dispute Module — Runtime and Operational Requirements
-- dispute.publisher.ts
+- admin-statistics.types.ts
 - negotiation.service.ts
 - gsd2-import.cjs
-- strus-backend/package.json
-- ref_node_assert
-- Dispute Module — API Documentation
+- event.controller.ts
+- cors-origins.test.ts
+- 4. Get Dispute by Milestone ID
 - strus_backend_src_generated_prisma_enums
 - Phase 1 — Dispute Module Overview
 - gsd-debugger.md
@@ -94,7 +94,7 @@
 - Professional Dashboard API Docs Active
 - strus-frontend/src/lib/api/api-client.ts
 - planning-workspace.cjs
-- ProjectRepository
+- ProjectPermissionService
 - gsd-planner.md
 - Frontend Tsconfig App Json
 - installer-migrations.cjs
@@ -103,17 +103,17 @@
 - graphify.cjs
 - Browser-accessible JWT vs HttpOnly cookie authentication analysis
 - admin-user.dto.ts
-- auth.middleware.ts
+- AppError
 - users/services/profile.service.ts
 - init.cjs
 - Execution Module — Part 3 Engineering Report
 - Dispute Module — Business Rules
 - Research Template
 - profile-output.cjs
-- Strus production-readiness report
+- AdminLoginPage.tsx
 - gsd-phase-researcher.md
 - gsd-tools.cjs
-- safeJsonGet
+- MilestoneExtensionCache
 - plan-phase.md
 - Backend Users Mappers Search Controller
 - Frontend Tsconfig Node Json
@@ -121,38 +121,38 @@
 - Core Workflow
 - ProjectAssetRepository
 - gsd-project-researcher.md
-- message-upload.middleware.ts
+- DisputeRepository
 - gsd-roadmapper.md
 - env
-- dispute.controller.ts
-- Events Module Integration Final Report
+- DisputeCache
+- outbox-integration.test.ts
 - Dimensions
 - AI-SPEC — Phase {N}: {phase_name}
 - Backend Package Config Scripts
 - "agreement_participants"
-- useEvents.ts
+- WorkspaceCache
 - GSD Intel Updater
 - gsd-codebase-mapper.md
 - gsd-verifier.md
 - audit-milestone.md
-- AdminDashboardPage.tsx
+- AdminStatisticsPage.tsx
 - learnings.cjs
 - gsd-statusline.js
 - gsd-ui-auditor.md
 - Verification Patterns
 - Forensics Workflow
-- Part 4 — Project Asset Functionality Audit
+- dispute.notification.factory.ts
 - AI Evaluation Reference
-- Frontend Patch Workspace Backend Cjs
+- cloudinary.service.ts
 - checkpoints.md
 - gsd-ui-researcher.md
 - "milestones"
 - Framework Profiles
 - Core Artifacts
 - Variants
-- action-request.publisher.ts
+- .login
 - Complete Field Reference
-- platform-admin-policy.test.ts
+- PlatformAdminRepository
 - Final Readiness Report
 - adr-parser.cjs
 - Verification Overrides
@@ -164,13 +164,13 @@
 - Architecture Research Template
 - installer-migration-report.cjs
 - "milestone_submissions"
-- negotiation.notification.factory.ts
+- event.processor.ts
 - 000-first-time-baseline.cjs
 - tdd.md
 - new-milestone.md
 - new-project.md
 - Common Bug Patterns
-- AdminLoginPage.tsx
+- client-dashboard.service.ts
 - Model Profiles
 - Step 2: Execute Operation
 - Phase Prompt Template
@@ -199,8 +199,8 @@
 - Strus backend tech stack: Node.js, Fastify, TypeScript, PostgreSQL, Prisma, Redis
 - Frontend HTML Entry
 - Migration
-- notification.types.ts
 - Dispute Module — Internal Implementation Architecture
+- phase.cjs
 - graduation.md — LEARNINGS.md Cross-Phase Graduation Helper
 - Frontend Oxlintrc Json
 - 4. Handle Action
@@ -211,13 +211,13 @@
 - Strus
 - Backend Dashboard Types Client Overview
 - gsd-integration-checker.md
-- express
+- ProjectCache
 - Backend Negotiation Repositories Action Request C196
 - platform-admin.ts
 - Hero Asset
 - gsd-research-synthesizer.md
 - Context Budget Rules
-- admin-users.api.ts
+- strus-admin/src/lib/api/api-client.ts
 - Backend Users Utils Timezone Util
 - Thinking Models: Planning Cluster
 - AGENTS Md When Graphify
@@ -243,7 +243,7 @@
 - gsd-pattern-mapper.md
 - gsd-ui-checker.md
 - Backend Auth Module Google Profile
-- DisputeRepository
+- AgreementAuditCache
 - Backend Dashboard Types Activity Item
 - Backend Event Constants
 - Backend Users DTOs
@@ -252,8 +252,8 @@
 - User Profile API Docs Separate
 - Project README Root Strus
 - Action Request Module — Phase 4: API Routes, Request/Response Contracts and Error Handling
-- DisputeHelperRepository
-- DisputeResponse
+- AuthController
+- platform-admin-management.service.ts
 - Frontend README
 - React Asset
 - gsd-graphify.md
@@ -389,34 +389,34 @@
 - gsd-validate-commit.sh
 - .opencode/package.json
 - ProfileRepository
-- 3.1 Create Controller
+- DisputeResponse
 - Findings and dispositions
-- .getReadReceipts
-- ConversationRepository
+- message.controller.ts
+- AgreementParticipantRepository
 - Findings Inventory
 - Strus Master Engineering Audit
 - submission.service.ts
 - Action Request Module — Phase 5: Controller, Service, Repository and Processing Flow
-- gap-checker.cjs
+- .createPostSubmissionDispute
 - part4-frontend.test.ts
 - Action Request Module — Phase 3: Database Models, Relationships, Enums and Constraints
 - Execution Module — Part 5 Local Implementation Plan
 - Q: What code implements negotiation eligibility, creation, response, action-request continuation, execution submission rejection/revision exhaustion, and the frontend negotiation UI?
 - Executed Results
-- Frontend
-- .ensureExecutionAccess
+- Part 4 Milestone-Extension Audit
+- project-asset-workflow.test.ts
 - MessageRepository
 - External Integrations
-- platform-admin-provisioning.service.ts
+- negotiation-access.ts
 - Technology Stack
 - Action Request Module — Phase 2: Business Rules and Decision Lifecycle
-- Coding Conventions
-- .process
+- patch-workspace-backend.cjs
+- add-event-job.ts
 - Q: Analyse frontend dependencies and architecture before building remaining modules
 - Approval Required
-- strus-admin/src/lib/api/api-client.ts
+- PlatformAdminManagementController
 - strus-frontend/package.json
-- project-asset-workflow.test.ts
+- .create
 - Security & Bug Remediation Final Report
 - dependencies
 - EventHelperRepository
@@ -431,57 +431,57 @@
 - steps
 - 2. Create Dispute
 - postgres-shadow
-- events-module.test.ts
+- 4. Critical Findings
 - 7. Recipient Resolution
-- .executeTransition
+- 5. Classification Layer
 - agreement.interface.ts
 - migrate
-- ActionRequestParticipantRepository
-- patch-dashboard.cjs
+- forgot-password.controller.ts
+- WorkspaceRepository
 - depends_on
 - communication.socket.ts
 - healthcheck
 - Dispute Module — Testing Strategy and Production Readiness
-- eslint-config-prettier
+- .get
 - Action Request Module — Phase 7: Redis, Events, Notifications and Expiration Handling
-- PlatformAdminRepository
+- .process
 - Dispute Module — Database Design
 - compilerOptions
 - compilerOptions
 - ErrorFactory
 - backend
-- reset-password.service.ts
+- ForgotPasswordCacheService
 - Action Request Module — Phase 1: Overview and Architecture
 - "agreements"
-- 3. Get Dispute by ID
-- DashboardPerspective
+- project-asset.controller.ts
+- ConversationRepository
 - frontend
 - 20261128152710_add_durable_outbox/migration.sql
-- users/routes/index.ts
+- .create
 - 8. NegotiationContinuationService
+- authenticate
 - 4. Creation Rules
-- 12. Loading, Empty, and Error States
 - redis
-- 5. Error Handling
+- 13. Production Readiness Checklist
 - Action Request Module — Phase 9: Testing Strategy, Edge Cases and Production Readiness
 - 13. Event Reliability and Consistency Findings
 - 3.1 Negotiation Workflow Tests
-- forgot-password.service.ts
+- ActionRequestResponseCard.tsx
 - 4. ActionRequestService
 - 8. Notification Factory
-- .createPostSubmissionDispute
+- ConversationPermissionService
 - Phase 2B admin frontend verification record
-- 7. Core Components
-- platform-audit-metadata.schema.ts
+- event.worker.ts
+- ActionRequestParticipantRepository
 - 2. Redis Integration
 - 4. Event Job Deduplication
-- 6. Event Processor Integration
-- auth.controller.ts
-- Communication Integration Findings Inventory
+- 3. Endpoint: Respond to Action Request
+- workspace.mapper.ts
+- Strus production-readiness report
 - 13. Recommended Test Implementation Order
 - 14. Production Readiness Checklist
 - 15. Recommended Improvements
-- eventPresentation.ts
+- 11. Important Implementation Risks to Resolve
 - 9. Action Request Expiration Scheduler
 - compilerOptions
 - services
@@ -491,52 +491,72 @@
 - 7. Concurrency and Race Condition Tests
 - 8. Failure and Recovery Tests
 - 9. Event and Notification Tests
-- 13. Production Readiness Checklist
+- 5. Recommended Implementation Order
 - 20261202120000_add_platform_admin/migration.sql
 - Codebase Structure
 - 3. Event Queue Publishing
 - dotenv
 - "negotiations"
 - Strus Admin
-- part5-regressions.test.ts
-- 15. Frontend Integration Acceptance Criteria
-- 12. Critical Integration Findings
+- Backend
+- profile.cache.ts
+- 2. Negotiation Integration
 - test-api.js
-- 6. Starting the Backend and Worker
+- platform-admin-management.mapper.ts
 - 8. Redis Testing
-- data-integrity-regressions.test.ts
 - 9. Event and Notification Testing
-- Testing Patterns
-- auth-error.ts
+- 3. Final Implementation Matrix
+- .markConversationAsRead
+- eslint-config-prettier
 - Execution Module — Part 5 Findings Inventory
-- fastify
+- plugins/index.ts
 - CommunicationCache
-- http-status-codes
-- morgan
-- AdminLoginPage.tsx
+- negotiation.socket.ts
+- otp.service.ts
+- AppError
+- AdminAdministratorsPage.tsx
+- .create
+- 2. Existing Dispute-Related Test Coverage
+- 3.1 Create Controller
+- Dispute Ruling and Continuation — Approval Required
+- admin-dispute.mapper.ts
+- .delete
 - strus-admin/.oxlintrc.json
-- 2. Existing functionality
+- ConversationParticipantRepository
+- .upload
 - migrate-deploy.ts
-- validateAssetFiles
-- 7. Risks / partial / unverified
+- project-asset.mapper.ts
+- strus-frontend/src/lib/device/device-info.ts
 - TokenUtil
 - public.platform_audit_logs_append_only
 - vite-env.d.ts
 - strus-admin/tsconfig.json
 - verify-platform-admin-triggers-as-owner.sql
-- ioredis
-- node-cron
+- negotiation.notification.factory.ts
+- scratch.cjs
+- Strus Admin Panel — Stage 1 Audit and Gap Matrix
+- scratch.js
+- 4. Unit Testing Strategy
+- 5. Controller Integration Testing
+- sanitize-filename
+- Communication Integration Findings Inventory
+- SubmissionCache
+- users/routes/index.ts
+- 6. Event Processor Integration
+- EventScheduler
+- 6. Database and Transaction Testing
+- ref_zod
 
 ## God Nodes (most connected - your core abstractions)
-1. `AppError` - 296 edges
-2. `ErrorCode` - 222 edges
+1. `AppError` - 323 edges
+2. `ErrorCode` - 233 edges
 3. `output()` - 145 edges
 4. `Button` - 123 edges
 5. `AuthenticatedRequest` - 115 edges
-6. `prisma` - 108 edges
+6. `prisma` - 114 edges
 7. `runCommand()` - 100 edges
 8. `error()` - 92 edges
-9. `express` - 83 edges
+9. `express` - 88 edges
 10. `Card` - 66 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -587,55 +607,55 @@
 - **Conversation access-control boundary** — docs_api_communication_conversation, docs_api_communication_conversation_participant, docs_api_communication_authentication, docs_api_communication_permission_model [INFERRED 0.85]
 - **Prisma schema synchronization and migration deployment workflow across root and backend READMEs** — readme_local_development_stack, readme_production_override, strus_backend_readme_migration_history [INFERRED 0.85]
 
-## Communities (680 total, 252 thin omitted)
+## Communities (701 total, 255 thin omitted)
 
 ### Community 0 - "Backend Error Codes"
 Cohesion: 0.02
-Nodes (122): ErrorCode, ACCOUNT_SUSPENDED, AGREEMENT_LOCKED, AGREEMENT_NOT_FOUND, AVATAR_NOT_FOUND, AVATAR_UPLOAD_FAILED, BAD_REQUEST, CONFLICT (+114 more)
+Nodes (125): ErrorCode, ACCOUNT_SUSPENDED, AGREEMENT_LOCKED, AGREEMENT_NOT_FOUND, AVATAR_NOT_FOUND, AVATAR_UPLOAD_FAILED, BAD_REQUEST, CONFLICT (+117 more)
 
 ### Community 1 - "react"
-Cohesion: 0.06
-Nodes (66): WorkspaceCommunicationTabProps, ProjectCard(), useWorkspaceProjects(), workspaceService, DeleteWorkspaceModal(), getInvitationErrorMessage(), InviteMemberModal(), InviteMemberModalProps (+58 more)
+Cohesion: 0.07
+Nodes (60): WorkspaceCommunicationTabProps, workspaceService, CreateWorkspaceModal(), DeleteWorkspaceModal(), LeaveWorkspaceModal(), RemoveMemberModal(), RoleChangeModal(), TransferOwnershipModal() (+52 more)
 
 ### Community 2 - "App.tsx"
-Cohesion: 0.06
-Nodes (68): react-hot-toast, Button, ButtonProps, Input, InputProps, GoogleCredentialResponse, GoogleIdAPI, GoogleSignInButton() (+60 more)
+Cohesion: 0.07
+Nodes (69): react-hot-toast, UserMenu(), Button, ButtonProps, Card, CardProps, Input, InputProps (+61 more)
 
-### Community 3 - "execution-progress.ts"
-Cohesion: 0.11
-Nodes (32): 2. Project assets, 4. Workspace communication attachments, 6. Agreement-related files, Category inventory, ParticipantCardProps, AgreementParticipant, ExecutionDashboardStats(), MetricCard() (+24 more)
+### Community 3 - "AdminDisputesPage.tsx"
+Cohesion: 0.07
+Nodes (51): buildDisputesSearchParams(), canReadDisputes(), DisputeReviewAvailability, DisputesSearchState, formatBytes(), formatDisputeDate(), formatDisputeDateTime(), formatDisputeOrigin() (+43 more)
 
 ### Community 4 - "Workspace API Docs"
 Cohesion: 0.05
 Nodes (67): Workspace Module API Documentation, POST /api/v1/workspaces/invitations/:invitationId/accept, ADMIN Role, Bearer Token Authentication, Audit Actions, Audit Flow, Audit Logs, Audit Record Structure (+59 more)
 
 ### Community 5 - "MilestoneResolutionPanel.tsx"
-Cohesion: 0.08
-Nodes (37): 2.1 Fields, Finding 5 — Dispute Lifecycle Is Incomplete, 15. Frontend role-safe UI, isNegotiationParty(), NegotiationPartyContext, resolutionService, ActionRequestDecision, ActionRequestResponseCard() (+29 more)
+Cohesion: 0.19
+Nodes (16): resolutionService, detailStyle, fieldStyle, formatAmount(), formatDateTime(), MilestoneResolutionPanel(), MilestoneResolutionPanelProps, statusStyle (+8 more)
 
 ### Community 6 - "WorkspaceCommunicationTab.tsx"
 Cohesion: 0.08
-Nodes (66): communicationService, SendMessageInput, MessageAttachmentItem(), Props, menuItemStyle, MessageItem(), MessageItemProps, participantName() (+58 more)
+Nodes (68): SOCKET_EVENTS, SocketEventType, communicationService, SendMessageInput, MessageAttachmentItem(), Props, menuItemStyle, MessageItem() (+60 more)
 
-### Community 7 - "AppError"
-Cohesion: 0.04
-Nodes (26): AppError, ConflictError, PROJECT_ASSET_SIGNED_URL_TTL_SECONDS, CloudinaryService, UploadFileResponse, CompletedNegotiationContinuation, NegotiationDomainOutcomeState, AdminController (+18 more)
+### Community 7 - "useProjectQueries.ts"
+Cohesion: 0.08
+Nodes (39): WorkspaceSwitcher(), ProfessionalProjectCardProps, projectService, CreateProjectModal(), EditProjectModalProps, TransferProjectModal(), TransferProjectModalProps, actionLabels (+31 more)
 
 ### Community 8 - "Authentication API Docs"
 Cohesion: 0.09
 Nodes (69): Access Token, Account Linking Rules, Authentication Architecture, Authentication Middleware, Authentication Response (profileCompleted), PATCH /api/v1/auth/password, Authentication Components, Device Information (+61 more)
 
-### Community 9 - "outbox-integration.test.ts"
-Cohesion: 0.07
-Nodes (35): bullmq, bullConnection, JOB_NAMES, QUEUE_NAMES, QueueService, eventQueue, createEventWorker(), bootstrap() (+27 more)
+### Community 9 - "events-module.test.ts"
+Cohesion: 0.05
+Nodes (41): 10. Decline, expiry, and next escalation, CreateEventJob, SocketEvents, CreateEventDto, CreateEventSchema, DashboardActivitiesNextCursor, DashboardActivityResponse, EventCreatedByResponse (+33 more)
 
-### Community 10 - "RecentActivities.tsx"
-Cohesion: 0.20
-Nodes (19): RecentActivitiesProps, RecentActivitiesWidget(), ActivitiesPage(), EventRow(), EventRowProps, AppEvent, dedupeEvents(), EventPageData (+11 more)
+### Community 10 - ".process"
+Cohesion: 0.13
+Nodes (4): AgreementNotificationFactory, ExecutionNotificationFactory, WorkspaceNotificationFactory, ExecutionPlanCreatedPayload
 
 ### Community 11 - "useProfile.ts"
 Cohesion: 0.06
-Nodes (55): AvatarUpload(), AvatarUploadProps, getErrorMessage(), ProfileCardSkeleton(), fontSizeMap, getInitials(), sizeMap, UserAvatar() (+47 more)
+Nodes (59): AvatarUpload(), AvatarUploadProps, getErrorMessage(), ProfileCardSkeleton(), fontSizeMap, getInitials(), sizeMap, UserAvatar() (+51 more)
 
 ### Community 12 - "Communication API Docs"
 Cohesion: 0.11
@@ -646,28 +666,28 @@ Cohesion: 0.06
 Nodes (47): Authentication Domain, Avatar, Avatar Management, Avatar File Validation, Backend-Mediated Cloudinary Uploads, Cache-Aside Pattern, Cloudinary, ISO-3166 Alpha-2 Country Code Validation (+39 more)
 
 ### Community 14 - "Communication Integration Final Report"
-Cohesion: 0.07
-Nodes (27): A. Overall status, Authoritative decisions, B. Scope, source of truth, and preserved constraints, Baseline before communication edits, C. Backend implementation, Cache and realtime, Communication Integration Final Report, Components and UX (+19 more)
+Cohesion: 0.09
+Nodes (21): A. Overall status, Authoritative decisions, B. Scope, source of truth, and preserved constraints, Baseline before communication edits, Communication Integration Final Report, Components and UX, Contract layer, Current repository state (+13 more)
 
 ### Community 15 - "Platform audit log database privilege model"
 Cohesion: 0.15
 Nodes (12): Deployment separation, Deployment validation (run against the real database), Executable role provisioning, How the runtime role is prevented from disabling protection, Integration test expectations, Known limitation: the runtime role can UPDATE `platform_admins`, Ownership verification, Platform audit log database privilege model (+4 more)
 
 ### Community 16 - "ProjectExecutionTab.tsx"
-Cohesion: 0.09
-Nodes (41): agreementService, AgreementAuditTimeline(), AgreementAuditTimelineProps, auditFilters, EmptyState(), getLogActionText(), AgreementForm(), AgreementFormProps (+33 more)
+Cohesion: 0.06
+Nodes (63): 10. Cross-Module Integration Map, 6. Agreement-related files, agreementService, AgreementAuditTimeline(), AgreementAuditTimelineProps, auditFilters, EmptyState(), getLogActionText() (+55 more)
 
 ### Community 17 - "6. Concrete scenarios and assertions"
 Cohesion: 0.09
 Nodes (22): 1. Harness discovery, 2. Tests actually executed, 3. Tests unverified — status matrix, 4. Prerequisites before any browser test runs, 5. Draft Playwright-style harness, 6.10 Production console output, 6.1 DevTools inspection, 6.2 Network request/response exposure (+14 more)
 
-### Community 18 - "message.service.ts"
-Cohesion: 0.10
-Nodes (24): 5. Project communication attachments, DeleteMessageDto, deleteMessageSchema, GetMessageAttachmentUrlDto, getMessageAttachmentUrlSchema, GetMessageDto, getMessageSchema, GetReadReceiptsDto (+16 more)
+### Community 18 - "communication-remediation.test.ts"
+Cohesion: 0.12
+Nodes (18): 5. Project communication attachments, CloudinaryDeliveryType, COMMUNICATION_CONSTANTS, GetConversationMessagesDto, getConversationMessagesSchema, sendMessageSchema, ALLOWED_EXTENSIONS, BLOCKED_EXTENSIONS (+10 more)
 
 ### Community 19 - "runCommand"
-Cohesion: 0.08
-Nodes (47): auditOpenArtifacts(), formatAuditReport(), fs, path, scanContextQuestions(), scanDebugSessions(), scanQuickTasks(), scanSeeds() (+39 more)
+Cohesion: 0.06
+Nodes (59): auditOpenArtifacts(), formatAuditReport(), fs, path, scanContextQuestions(), scanDebugSessions(), scanQuickTasks(), scanSeeds() (+51 more)
 
 ### Community 20 - "Project API Docs"
 Cohesion: 0.09
@@ -675,43 +695,43 @@ Nodes (38): Project Module API Specification (Phases 1–X), Project activation 
 
 ### Community 21 - "strus-backend/package.json"
 Cohesion: 0.06
-Nodes (33): eslint, prettier, @types/bcrypt, @types/compression, @types/cookie-parser, @types/cors, @types/express, @types/jsonwebtoken (+25 more)
+Nodes (43): eslint, prettier, @types/bcrypt, @types/compression, @types/cookie-parser, @types/cors, @types/express, @types/jsonwebtoken (+35 more)
 
 ### Community 22 - "ref_lucide_react"
-Cohesion: 0.07
-Nodes (34): AdminSidebarProps, DashboardLayout(), DashboardRoleToggle(), HeaderAccountMenu(), MobileSidebar(), MobileSidebarProps, Sidebar(), SidebarProps (+26 more)
+Cohesion: 0.09
+Nodes (27): DashboardLayout(), DashboardRoleToggle(), HeaderAccountMenu(), MobileSidebar(), MobileSidebarProps, ProjectSwitcher(), Sidebar(), SidebarProps (+19 more)
 
 ### Community 23 - "backend"
 Cohesion: 0.18
 Nodes (11): command, container_name, env_file, environment, ports, restart, volumes, working_dir (+3 more)
 
-### Community 24 - "error"
-Cohesion: 0.05
-Nodes (83): cmdTodoComplete(), buildNewProjectConfig(), cmdConfigEnsureSection(), cmdConfigGet(), cmdConfigNewProject(), cmdConfigPath(), cmdConfigSet(), cmdConfigSetModelProfile() (+75 more)
+### Community 24 - "output"
+Cohesion: 0.06
+Nodes (94): runCommand(), walkDir(), cmdCheckCommit(), cmdCommit(), cmdCommitToSubrepo(), cmdCurrentTimestamp(), cmdGenerateSlug(), cmdHistoryDigest() (+86 more)
 
 ### Community 25 - "agreement-event.factory.ts"
-Cohesion: 0.10
-Nodes (11): AgreementNotificationFactory, AgreementPublisher, AgreementHelperRepository, AgreementRecipientResolver, AgreementCreatedJobData, AgreementInvitationAcceptedJobData, AgreementInvitationDeclinedJobData, AgreementInvitationWithdrawnJobData (+3 more)
+Cohesion: 0.17
+Nodes (10): AgreementHelperRepository, AgreementRecipientResolver, AgreementCreatedJobData, AgreementInvitationAcceptedJobData, AgreementInvitationDeclinedJobData, AgreementInvitationWithdrawnJobData, AgreementProfessionalInvitedJobData, AgreementProfessionalRemovedJobData (+2 more)
 
 ### Community 26 - "ProfessionalDashboardPage.tsx"
-Cohesion: 0.07
-Nodes (54): date-fns, InvitationsMenu(), Card, CardProps, useInvitationSockets(), agreementInvitationKeys, useAcceptAgreementInvitation(), useDeclineAgreementInvitation() (+46 more)
+Cohesion: 0.08
+Nodes (44): InvitationsMenu(), useInvitationSockets(), agreementInvitationKeys, useAcceptAgreementInvitation(), useDeclineAgreementInvitation(), usePendingAgreementInvitations(), ActiveProjectsWidget(), AttentionWidget() (+36 more)
 
 ### Community 27 - "20261126234000_add_missing_domain_schema/migration.sql"
 Cohesion: 0.07
 Nodes (54): "Conversation", "conversation_participants", conversation_participants_conversationId_idx, conversation_participants_conversationId_lastReadSequence_idx, conversation_participants_conversationId_userId_key, conversation_participants_userId_idx, Conversation_projectId_key, Conversation_status_idx (+46 more)
 
-### Community 29 - "execution.repository.ts"
-Cohesion: 0.03
-Nodes (57): 4.10 `strus-backend/src/modules/execution/services/milestone-extension.service.ts`, 4.11 `strus-backend/src/modules/execution/services/submission.service.ts`, 4.12 `strus-backend/src/modules/execution/controllers/milestone-extension.controller.ts`, 4.13 `strus-backend/src/modules/execution/middleware/project-asset-upload.middleware.ts`, 4.14 `strus-backend/src/modules/execution/utils/project-asset-workflow.ts` (new), 4.16 `strus-backend/src/modules/execution/mappers/project-asset.mapper.ts`, 4.17 `strus-backend/src/modules/execution/controllers/project-asset.controller.ts`, 4.1 `strus-backend/src/core/storage/cloudinary.service.ts` (+49 more)
+### Community 29 - "milestone-extension.test.ts"
+Cohesion: 0.04
+Nodes (32): 4.10 `strus-backend/src/modules/execution/services/milestone-extension.service.ts`, 4.3 `strus-backend/src/modules/execution/routes/execution.routes.ts`, 4.9 `strus-backend/src/modules/execution/mappers/milestone.mapper.ts`, 5.1 Backend extension tests — 12 cases, 12-case pure test strategy (no Postgres/Redis), 7. Submission timing, MilestoneExtensionController, createExecutionPlanSchema (+24 more)
 
 ### Community 30 - "Backend Event Types"
-Cohesion: 0.05
-Nodes (40): NotificationJobType, ACTION_REQUEST_CREATED, ACTION_REQUEST_EXPIRED, ACTION_REQUEST_RESPONDED, AGREEMENT_CREATED, AGREEMENT_INVITATION_ACCEPTED, AGREEMENT_INVITATION_DECLINED, AGREEMENT_INVITATION_WITHDRAWN (+32 more)
+Cohesion: 0.03
+Nodes (67): 11.1 Database Commit Versus Event Publishing, 11.2 Recommended Reliability Improvement, 11.3 Cache Invalidation Reliability, 11.4 Event Recipient Context, 11. Failure Handling and Reliability Risks, 12. Implemented Versus Available Event Infrastructure, 13. Phase 6 Conclusion, 1. Integration Overview (+59 more)
 
 ### Community 31 - "output"
-Cohesion: 0.08
-Nodes (57): cmdSummaryExtract(), extractOneLinerFromBody(), getMilestonePhaseFilter(), isDirInMilestone(), output(), reconstructFrontmatter(), cmdMilestoneComplete(), cmdPhasesClear() (+49 more)
+Cohesion: 0.09
+Nodes (46): reconstructFrontmatter(), fs, isNestedPlanFile(), isNestedSummaryFile(), isRootPlanFile(), isRootSummaryFile(), path, scanPhasePlans() (+38 more)
 
 ### Community 32 - "Auth Schema Migration"
 Cohesion: 0.10
@@ -726,8 +746,8 @@ Cohesion: 0.08
 Nodes (46): Execution Module & Event System API Specification (event.md), Brevo Transactional Email Provider, Execution Business Rules, Redis Cache Keys, Cached Data & TTLs, Cloudinary External File Storage, Controller Layer (Thin Controllers), Execution Database Design (Entities & Relationships), Architectural Design Principles & Design Decisions (+38 more)
 
 ### Community 35 - "strus-frontend/src/App.tsx"
-Cohesion: 0.06
-Nodes (60): App(), CurrentDashboardSettingsRedirect(), SettingsLayout(), Placeholder(), ProfileGuard(), ProfileSetupGuard(), ProtectedRoute(), PublicRoute() (+52 more)
+Cohesion: 0.10
+Nodes (33): date-fns, AdminSidebarProps, App(), CurrentDashboardSettingsRedirect(), SettingsLayout(), Placeholder(), ProfileGuard(), ProfileSetupGuard() (+25 more)
 
 ### Community 36 - "profile-pipeline.cjs"
 Cohesion: 0.21
@@ -735,87 +755,87 @@ Nodes (19): ensureGsdTempDir(), reapStaleTempFiles(), cmdExtractMessages(), cmdP
 
 ### Community 37 - "core.cjs"
 Cohesion: 0.04
-Nodes (61): extractField(), main(), applyResolvedWorkstreamEnv(), _deepMergeConfig(), detectSubRepos(), extractCanonicalPlanId(), filterPlanFiles(), filterSummaryFiles() (+53 more)
+Nodes (58): _deepMergeConfig(), detectSubRepos(), extractCanonicalPlanId(), extractPhaseToken(), filterPlanFiles(), filterSummaryFiles(), fs, getPhaseFileStats() (+50 more)
 
 ### Community 38 - "verify.cjs"
-Cohesion: 0.09
-Nodes (25): CANONICAL_EXACT, CANONICAL_PATTERNS, isCanonicalPlanningFile(), parseMustHavesBlock(), checkSchemaDrift(), detectSchemaFiles(), ORM_INFO, SCHEMA_PATTERNS (+17 more)
+Cohesion: 0.13
+Nodes (18): CANONICAL_EXACT, CANONICAL_PATTERNS, isCanonicalPlanningFile(), CONFIG_DEFAULTS, checkSchemaDrift(), detectSchemaFiles(), ORM_INFO, SCHEMA_PATTERNS (+10 more)
 
 ### Community 39 - "AuthenticatedRequest"
-Cohesion: 0.05
-Nodes (26): Naming Patterns, invalidateAfterCommit(), leaveConversationRooms(), getIO(), AgreementController, AgreementParticipantController, AgreementParticipantMapper, AuthenticatedRequest (+18 more)
+Cohesion: 0.10
+Nodes (10): leaveConversationRooms(), getIO(), AgreementController, AgreementParticipantController, AgreementParticipantMapper, AuthenticatedRequest, EventController, WorkspaceController (+2 more)
 
-### Community 40 - "app.ts"
-Cohesion: 0.06
-Nodes (22): Error Handling, Logging, errorMiddleware(), notFoundMiddleware(), requestIdMiddleware(), requestLoggerMiddleware(), compressionMiddleware, corsMiddleware (+14 more)
+### Community 40 - "auth.routes.ts"
+Cohesion: 0.16
+Nodes (15): RATE_LIMITS, RateLimitConfig, PasswordController, AuthRateLimit, authRateLimit(), RateLimitMiddleware, runLimitersInSequence(), router (+7 more)
 
-### Community 41 - "validate-upload-content.ts"
-Cohesion: 0.12
-Nodes (16): ALLOWED_MIME_TYPES, uploadAvatar, validateAvatarContent(), BINARY_MIME_TYPES, DETECTED_MIME_ALIASES, isTextContent(), TEXT_MIME_TYPES, UploadContentValidationOptions (+8 more)
+### Community 41 - "addEventJob"
+Cohesion: 0.11
+Nodes (12): AgreementPublisher, ExecutionPublisher, EventService, ExecutionPlanUpdatedPayload, ExtensionGrantedPayload, MilestoneCompletedPayload, MilestoneRejectedPayload, MilestoneStartedPayload (+4 more)
 
 ### Community 42 - "drift.cjs"
 Cohesion: 0.18
-Nodes (15): buildMessage(), CATEGORY_PRIORITY, chooseAffectedPaths(), classifyFile(), detectDrift(), DRIFT_CATEGORIES, fs, isPathMapped() (+7 more)
+Nodes (16): buildMessage(), CATEGORY_PRIORITY, chooseAffectedPaths(), classifyFile(), detectDrift(), DRIFT_CATEGORIES, fs, isPathMapped() (+8 more)
 
 ### Community 44 - "events-frontend.test.ts"
-Cohesion: 0.12
-Nodes (22): EventService, BackendDashboardActivitiesResponse, BackendEventActivity, DashboardActivitiesResponse, EventAudience, EventCreatedBy, EventCursor, EventListResponse (+14 more)
+Cohesion: 0.05
+Nodes (81): 12. Frontend data layer and contract parity, 13. Frontend UI and dashboard integration, 15. Tests added, 16. Verification evidence, 17. Deviations, limitations, and risks, 18. Handoff and remaining work, 1. Executive summary and status legend, 2. Scope, source of truth, and preserved constraints (+73 more)
 
 ### Community 45 - "Agreement API Docs"
 Cohesion: 0.11
 Nodes (27): Execution Module API Documentation (Phases 1-8), Agreement Module (upstream / out of scope), Asset Visibility, Cloudinary External File Storage, Prisma Database Transactions, Dispute Module (out of scope), Effective Deadline Calculation, Execution Audit (+19 more)
 
-### Community 46 - ".createWithoutTransaction"
-Cohesion: 0.11
-Nodes (10): ProjectNotificationFactory, ProjectPublisher, EventHelperRepository, ProjectRecipientResolver, ProjectActivatedJobData, ProjectCompletedJobData, ProjectCreatedJobData, ProjectDeletedJobData (+2 more)
+### Community 46 - "AdminAuditLogsPage.tsx"
+Cohesion: 0.12
+Nodes (36): AuditSearchState, buildAuditSearchParams(), canReadAudit(), formatAuditAction(), formatAuditActorType(), formatAuditDateTime(), formatAuditSource(), getAuditActionTone() (+28 more)
 
 ### Community 47 - "MilestoneDeliveryPanel.tsx"
-Cohesion: 0.04
-Nodes (108): 10. Cross-Module Integration Map, 1. Database Overview, 2.1 PostgreSQL, 6.1 Dispute-Related Transitions, 6. Milestone Model Integration, 8. Database Integration, 4.18 `strus-frontend/src/features/execution/types/execution.types.ts`, Project assets (+100 more)
+Cohesion: 0.03
+Nodes (138): 12. Durable Recovery Addendum (supersedes post-commit gap notes), 1. Database Overview, Step 6 — Read persisted domain outcome state, 1. Database Overview, 2.1 PostgreSQL, 6.1 Dispute-Related Transitions, 6. Milestone Model Integration, 8. Database Integration (+130 more)
 
 ### Community 48 - "Dispute Module — Frontend Integration Documentation"
-Cohesion: 0.07
-Nodes (30): 10. Recommended Frontend API Service, 11. Data Fetching and Cache Synchronization, 13. Notification Integration, 14. Actions the Frontend Must Not Expose Yet, 16. Current Frontend Integration Verification Status, 17. Phase 7 Conclusion, 1. Frontend Integration Scope, 2.1 Client Side (+22 more)
+Cohesion: 0.05
+Nodes (41): 10. Recommended Frontend API Service, 11. Data Fetching and Cache Synchronization, 12.1 Loading, 12.2 Empty, 12.3 Existing Dispute, 12.4 Unauthorized, 12.5 Not Found, 12.6 Conflict (+33 more)
 
 ### Community 50 - "strus-admin/package.json"
 Cohesion: 0.06
 Nodes (47): dependencies, axios@^1.19.0, @hookform/resolvers@^5.9.1, lucide-react@^1.33.0, react@^19.2.8, react-dom@^19.2.8, react-hook-form@^7.86.0, react-router-dom@^7.18.2 (+39 more)
 
 ### Community 51 - "AdminUsersPage.tsx"
-Cohesion: 0.10
-Nodes (45): PageHeader(), PageHeaderProps, StatusBadge(), StatusBadgeProps, StatusBadgeTone, buildUsersSearchParams(), canManageUsers(), canReadUsers() (+37 more)
+Cohesion: 0.12
+Nodes (41): StatusBadge(), buildUsersSearchParams(), canManageUsers(), canReadUsers(), formatCount(), formatUserDate(), formatUserDateTime(), formatUserStatus() (+33 more)
 
 ### Community 52 - "DisputeRecipientResolver"
 Cohesion: 0.21
 Nodes (8): 7.1 Shared Context, 7.2 Dispute Created Recipient Rules, 7.3 Resolution Proposed Recipient Rules, 7.4 Dispute Resolved and Closed, 7. Dispute Recipient Resolution, When the client created the dispute, When the dispute creator is not the client, DisputeRecipientResolver
 
-### Community 53 - "admin-auth.store.ts"
+### Community 53 - "ref_node_assert"
 Cohesion: 0.08
-Nodes (37): AdminRouteArea, AdminRouteDecision, createPlatformAdminApi(), PlatformAdminApi, PlatformAdminMe, AdminAuthApi, createAdminAuthApi(), AdminAuthService (+29 more)
+Nodes (38): createPlatformAdminApi(), PlatformAdminApi, PlatformAdminMe, AdminAuthApi, createAdminAuthApi(), AdminAuthService, adminAuthService, AdminAuthServiceDependencies (+30 more)
 
-### Community 54 - "session.service.ts"
-Cohesion: 0.06
-Nodes (23): ACCESS_TOKEN_TTL_SECONDS, REFRESH_TOKEN_TTL_MS, GoogleController, GoogleRepository, client, GoogleService, AuthRepository, LoginService (+15 more)
+### Community 54 - "ref_node_assert"
+Cohesion: 0.03
+Nodes (84): Fixtures and Factories, B. Architecture and ownership corrections, bcrypt, google-auth-library, jsonwebtoken, app, closeRedis(), connectRedis() (+76 more)
 
-### Community 55 - "CreateEventDto"
-Cohesion: 0.15
-Nodes (9): 8. Email delivery, MailService, EmailContext, EmailRecipient, escapeHtml(), EventEmailDispatcher, readMetadataNumber(), readMetadataString() (+1 more)
+### Community 55 - ".sendOne"
+Cohesion: 0.12
+Nodes (9): 8. Email delivery, MailService, transporter, AuthEmailService, escapeHtml(), EventEmailDispatcher, readMetadataNumber(), readMetadataString() (+1 more)
 
 ### Community 56 - "User Profile API Documentation"
 Cohesion: 0.18
 Nodes (24): Agreement Module API Documentation (docs/API/agreement.md), Agreement entity — one per project, commercial definition, Phase 4 — Agreement API Reference, Agreement REST API surface under /api/v1/agreement, Agreement Audit entity — immutable activity history, Phase 9 — Audit Logging, Phase 2 — Agreement Business Rules, Phase 7 — Redis Caching Strategy (+16 more)
 
-### Community 57 - "ref_zod"
-Cohesion: 0.02
-Nodes (69): 2026-11-27 — Individual gated-item investigation and safe fixes (final continuation), 10. Existing tests and pure helper seams, GetConversationsDto, getConversationsSchema, canReadConversationHistory(), GetClientDashboardDto, GetClientDashboardDtoSchema, GetProfessionalDashboardDto (+61 more)
+### Community 57 - "services/workspace.service.ts"
+Cohesion: 0.04
+Nodes (42): 2026-11-27 — Individual gated-item investigation and safe fixes (final continuation), isPrismaUniqueConstraintError(), PRISMA_UNIQUE_CONSTRAINT_ERROR, WorkspaceInvitationCache, AuditQueryDto, auditQuerySchema, CreateWorkspaceDto, createWorkspaceSchema (+34 more)
 
 ### Community 58 - "shell-command-projection.cjs"
 Cohesion: 0.08
 Nodes (34): CHECK_REASON, checkLatestVersion(), main(), isManagedCodexHookCommand(), isStructurallyEmpty(), pruneLegacyCodexHooksJsonValue(), childProcess, escapePosixDoubleQuoted() (+26 more)
 
 ### Community 59 - "Security Audit Follow-up and Remaining Defect Closure"
-Cohesion: 0.10
-Nodes (20): 2. Dispute read authorization, 4. Authentication security analysis, 5. Rate-limit policy validation, 6. Browser security verification, 7. Final security decision register, 8. Conclusion, Actually executed, Available policy choices (+12 more)
+Cohesion: 0.11
+Nodes (18): 1.1 Workspace creation validation — `FIXED AND VERIFIED`, 1.3 Verification executed, 1. Defects closed in this pass, 2. Dispute read authorization, 4. Authentication security analysis, 5. Rate-limit policy validation, 6. Browser security verification, 8. Conclusion (+10 more)
 
 ### Community 60 - "Action Request Module — Phase 8: Frontend Integration Requirements and UI Workflow"
 Cohesion: 0.04
@@ -826,40 +846,40 @@ Cohesion: 0.09
 Nodes (12): ProfessionalDashboardController, ActiveProjectSummary, ProfessionalDashboardOverview, ProfessionalDashboardResponse, ProfessionalQuickAction, ProfessionalDashboardActiveProjectsCache, ProfessionalDashboardOverviewCache, ProfessionalDashboardRepository (+4 more)
 
 ### Community 62 - "Dispute Module — Runtime and Operational Requirements"
-Cohesion: 0.07
-Nodes (27): 10. Graceful Shutdown, 11. Deployment Checklist, 12. Phase 9 Conclusion, 1. Runtime Architecture, 2.2 Redis, 2.3 Node.js, 2. Required Infrastructure, 3. Environment Configuration (+19 more)
+Cohesion: 0.06
+Nodes (32): 10. Graceful Shutdown, 11. Deployment Checklist, 12. Phase 9 Conclusion, 1. Runtime Architecture, 2.2 Redis, 2.3 Node.js, 2. Required Infrastructure, 3. Environment Configuration (+24 more)
 
-### Community 63 - "dispute.publisher.ts"
-Cohesion: 0.05
-Nodes (47): 11.1 Database Commit Versus Event Publishing, 11.2 Recommended Reliability Improvement, 11.3 Cache Invalidation Reliability, 11.4 Event Recipient Context, 11. Failure Handling and Reliability Risks, 12. Implemented Versus Available Event Infrastructure, 13. Phase 6 Conclusion, 1. Integration Overview (+39 more)
+### Community 63 - "admin-statistics.types.ts"
+Cohesion: 0.07
+Nodes (27): AdminActionParticipantCounts, AdminActionRequestStatistics, AdminAdministratorStatistics, AdminAgreementStatistics, AdminAuditActionCount, AdminAuditStatistics, AdminCollaborationStatistics, AdminDeviceCounts (+19 more)
 
 ### Community 64 - "negotiation.service.ts"
 Cohesion: 0.03
-Nodes (79): Finding 4 — Missing Negotiation does not produce an error, 10. Authorization Overview, 11. Publisher coverage and workflow gaps, 11. Continuation interpretation, 13. Scheduler hardening, 14. Dispute separation and client-only creation, 16. Revision-limit UI boundary, 17. Tests added and coverage (+71 more)
+Nodes (57): 2026-11-27 — Dispute / negotiation / execution fixes, logger, RespondedActionRequest, actionRequestIdParamSchema, RespondActionRequestDto, respondActionRequestSchema, ActionRequestMapper, ActionRequestWithParticipants (+49 more)
 
 ### Community 65 - "gsd2-import.cjs"
 Cohesion: 0.08
 Nodes (37): candidateNames(), findInNodeModules(), findInPath(), fs, isExecutableFile(), path, requireFallowBinary(), resolveFallowBinary() (+29 more)
 
-### Community 66 - "strus-backend/package.json"
-Cohesion: 0.10
-Nodes (20): compression, file-type, google-auth-library, redis, compression@^1.8.1, file-type@^22.0.1, google-auth-library@^10.9.0, redis@^6.1.0 (+12 more)
+### Community 66 - "event.controller.ts"
+Cohesion: 0.15
+Nodes (11): http-status-codes, http-status-codes@^2.3.0, MarkEventReadSchema, GetClientDashboardActivitiesDto, GetClientDashboardActivitiesSchema, GetProfessionalDashboardActivitiesDto, GetProfessionalDashboardActivitiesSchema, router (+3 more)
 
-### Community 67 - "ref_node_assert"
+### Community 67 - "cors-origins.test.ts"
+Cohesion: 0.35
+Nodes (9): cors, cors@^2.8.6, ALLOWED_FRONTEND_ORIGINS, CORS_ALLOWED_HEADERS, CORS_ALLOWED_METHODS, CORS_PREFLIGHT_MAX_AGE_SECONDS, isAllowedFrontendOrigin(), normalizeOrigin() (+1 more)
+
+### Community 68 - "4. Get Dispute by Milestone ID"
 Cohesion: 0.06
-Nodes (45): B. Architecture and ownership corrections, cloudinary, jsonwebtoken, jsonwebtoken@^9.0.3, app, closeRedis(), connectRedis(), connectRedisSubscriber() (+37 more)
-
-### Community 68 - "Dispute Module — API Documentation"
-Cohesion: 0.08
-Nodes (26): 10. Phase 4 Conclusion, 1. API Overview, 4. Get Dispute by Milestone ID, 5.1 DisputeResponse, 5.2 DisputeListResponse, 5. Response Interfaces, 6. API Pagination Behavior, 7.1 Detail Cache (+18 more)
+Nodes (35): 10. Phase 4 Conclusion, 1. API Overview, 3. Get Dispute by ID, 4. Get Dispute by Milestone ID, 5.1 DisputeResponse, 5.2 DisputeListResponse, 5. Response Interfaces, 6. API Pagination Behavior (+27 more)
 
 ### Community 69 - "strus_backend_src_generated_prisma_enums"
-Cohesion: 0.04
-Nodes (54): H. Remaining defects and decision gates, adapter, pool, prisma, PROVISIONABLE_USER_SELECT, ListAgreementAuditsDto, ListPendingAgreementInvitationsDto, UpdateInvitationStatusDto (+46 more)
+Cohesion: 0.03
+Nodes (80): 2.1 Core Dispute Functionality, invalidateAfterCommit(), adapter, pool, prisma, CloudinaryService, CompletedNegotiationContinuation, NegotiationDomainOutcomeState (+72 more)
 
 ### Community 70 - "Phase 1 — Dispute Module Overview"
-Cohesion: 0.11
-Nodes (19): 11. Redis Integration, 12. Event Integration, 13. Module Directory Structure, 14. Route Registration, 15. Design Principles, 16. Documentation Structure, 1. Introduction, 2. Module Objectives (+11 more)
+Cohesion: 0.08
+Nodes (26): 10. Authorization Overview, 11. Redis Integration, 12. Event Integration, 13. Module Directory Structure, 14. Route Registration, 15. Design Principles, 16. Documentation Structure, 1. Introduction (+18 more)
 
 ### Community 71 - "gsd-debugger.md"
 Cohesion: 0.03
@@ -882,16 +902,16 @@ Cohesion: 0.14
 Nodes (18): Active Projects Widget, Aggregation Layer, Agreement Module, Cache Invalidation, Controller Layer, Execution Module, Future Extensibility, Implementation Structure (+10 more)
 
 ### Community 76 - "strus-frontend/src/lib/api/api-client.ts"
-Cohesion: 0.09
-Nodes (31): 14. Frontend realtime integration, @tanstack/react-query, SOCKET_EVENTS, SocketEventType, EventHandler, SocketManager, socketManager, RealtimeEvent (+23 more)
+Cohesion: 0.08
+Nodes (32): 14. Frontend realtime integration, EventHandler, SocketManager, socketManager, RealtimeEvent, SocketStatus, agreementKeys, AgreementEventNotificationPayload (+24 more)
 
 ### Community 77 - "planning-workspace.cjs"
 Cohesion: 0.08
-Nodes (44): parseCliWorkstream(), resolveActiveWorkstream(), validateWorkstreamName(), createPlanningWorkspace(), createSessionScopedPointerAdapter(), createSharedPointerAdapter(), crypto, fs (+36 more)
+Nodes (47): parseCliWorkstream(), resolveActiveWorkstream(), validateWorkstreamName(), createPlanningWorkspace(), createSessionScopedPointerAdapter(), createSharedPointerAdapter(), crypto, fs (+39 more)
 
-### Community 78 - "ProjectRepository"
-Cohesion: 0.05
-Nodes (17): Key Abstractions, Naming Conventions, 1. Existing milestone functionality discovered, 1. Current behavior and exact endpoints, Consolidated classification, ExecutionViewerScope, ProjectAuditController, ListProjectAuditsDto (+9 more)
+### Community 78 - "ProjectPermissionService"
+Cohesion: 0.06
+Nodes (15): Key Abstractions, Naming Conventions, 1. Current behavior and exact endpoints, ProjectAuditCache, ProjectAuditController, ListProjectAuditsDto, listProjectAuditsQuerySchema, ProjectAuditMapper (+7 more)
 
 ### Community 79 - "gsd-planner.md"
 Cohesion: 0.04
@@ -910,8 +930,8 @@ Cohesion: 0.14
 Nodes (14): "ActionRequest", ActionRequest_deadline_idx, ActionRequest_disputeResultId_key, ActionRequest_negotiationId_key, ActionRequest_status_idx, "ActionRequestParticipant", ActionRequestParticipant_actionRequestId_userId_key, ActionRequestParticipant_status_idx (+6 more)
 
 ### Community 83 - "AdminDashboardPage.tsx"
-Cohesion: 0.10
-Nodes (30): Ownership results, AdminHeader(), AdminHeaderProps, getPageTitle(), AdminLayout(), AdminSidebar(), AdminDashboardView, AdminStatusTone (+22 more)
+Cohesion: 0.07
+Nodes (41): AdminHeader(), AdminHeaderProps, getPageTitle(), AdminSidebar(), AdminDashboardView, AdminStatusTone, formatAdminDate(), formatAdminRole() (+33 more)
 
 ### Community 84 - "graphify.cjs"
 Cohesion: 0.20
@@ -922,20 +942,20 @@ Cohesion: 0.14
 Nodes (13): 1. Executive summary, 2.1 Token issuance, format, and lifetime, 2.2 Transport and middleware, 2.3 Rotation, replay, and revocation already present, 2.4 Frontend storage and refresh behavior, 2.5 Cookies, CSRF, SameSite, Secure, and CORS configuration, 2. Current evidence, 3. Risk comparison (+5 more)
 
 ### Community 86 - "admin-user.dto.ts"
-Cohesion: 0.07
-Nodes (30): AdminUserController, requestIdFrom(), requireActor(), administrativeReasonSchema, AdminUserCursor, adminUserCursorSchema, AdminUserIdParamDto, adminUserIdParamSchema (+22 more)
+Cohesion: 0.08
+Nodes (28): AdminUserController, requestIdFrom(), requireActor(), AdminUserCursor, adminUserCursorSchema, AdminUserIdParamDto, adminUserIdParamSchema, AdminUserStatusActionDto (+20 more)
 
-### Community 87 - "auth.middleware.ts"
-Cohesion: 0.06
-Nodes (38): 1. What the shipped limiter actually does, 2. Endpoint-specific limit inventory (all limits found), 3. Legitimate workflows that consume the shared bucket, 4. Findings and concrete recommendations, 5. Proposed differentiated policy (not applied), 6. What would change this assessment, Follow-up: shared authenticated mutation rate-limit policy review, Status vocabulary (+30 more)
+### Community 87 - "AppError"
+Cohesion: 0.03
+Nodes (90): MAX_PLATFORM_AUDIT_METADATA_BYTES, platformAdminAuditMetadataSchema, PlatformAuditMetadata, platformAuditMetadataSchema, platformAuditReasonSchema, platformOperatorHandleSchema, platformUserAuditMetadataSchema, AdminAuditController (+82 more)
 
 ### Community 88 - "users/services/profile.service.ts"
-Cohesion: 0.12
-Nodes (11): UpdateProfileDto, AvatarResponse, MyProfileResponse, ProfileResponse, UpdateProfileResponse, UpdateUsernameResponse, MyProfileMapper, MyProfilePayload (+3 more)
+Cohesion: 0.22
+Nodes (7): UpdateProfileDto, AvatarResponse, ProfileResponse, UpdateProfileResponse, MyProfileMapper, MyProfilePayload, ProfileMapper
 
 ### Community 89 - "init.cjs"
-Cohesion: 0.08
-Nodes (79): cmdCheckCommit(), cmdCommit(), cmdCommitToSubrepo(), cmdListTodos(), cmdProgressRender(), cmdResolveModel(), cmdScaffold(), cmdStats() (+71 more)
+Cohesion: 0.10
+Nodes (62): cmdScaffold(), DYNAMIC_KEY_PATTERNS, RUNTIME_STATE_KEYS, VALID_CONFIG_KEYS, checkAgentsInstalled(), findPhaseInternal(), generateSlugInternal(), getAgentsDir() (+54 more)
 
 ### Community 90 - "Execution Module — Part 3 Engineering Report"
 Cohesion: 0.08
@@ -950,12 +970,12 @@ Cohesion: 0.04
 Nodes (44): Anti-Patterns to Avoid, Anti-Patterns to Avoid, Architecture Patterns, Architecture Patterns, Basic R3F + Rapier Setup, Code Examples, Code Examples, [Common Operation 1] (+36 more)
 
 ### Community 93 - "profile-output.cjs"
-Cohesion: 0.08
-Nodes (38): buildAgentSkillsBlock(), buildSkillManifest(), cmdSkillManifest(), buildSection(), CLAUDE_INSTRUCTIONS, CLAUDE_MD_FALLBACKS, CLAUDE_MD_PROFILE_PLACEHOLDER, CLAUDE_MD_WORKFLOW_ENFORCEMENT (+30 more)
+Cohesion: 0.07
+Nodes (45): buildAgentSkillsBlock(), buildSkillManifest(), buildSection(), CLAUDE_INSTRUCTIONS, CLAUDE_MD_FALLBACKS, CLAUDE_MD_PROFILE_PLACEHOLDER, CLAUDE_MD_WORKFLOW_ENFORCEMENT, cmdGenerateClaudeMd() (+37 more)
 
-### Community 94 - "Strus production-readiness report"
-Cohesion: 0.25
-Nodes (7): A. Scope, authority, and preservation, C. Reliability and security hardening, E. Gate evidence, F. Live local-stack evidence, G. Documentation parity, I. Final disposition, Strus production-readiness report
+### Community 94 - "AdminLoginPage.tsx"
+Cohesion: 0.20
+Nodes (10): LoginLocationState, AdminLoginFormValues, adminLoginSchema, AdminEnv, AdminEnvSource, createAdminEnv(), DEFAULT_API_BASE_URL, DEFAULT_USER_APP_URL (+2 more)
 
 ### Community 95 - "gsd-phase-researcher.md"
 Cohesion: 0.05
@@ -963,11 +983,7 @@ Nodes (37): Configuration Scope Blindness, Deprecated Features, Detect Test Infr
 
 ### Community 96 - "gsd-tools.cjs"
 Cohesion: 0.07
-Nodes (41): fs, parseMultiwordArg(), parseNamedArgs(), path, runCommand(), walkDir(), routeCjsCommandFamily(), cmdCurrentTimestamp() (+33 more)
-
-### Community 97 - "safeJsonGet"
-Cohesion: 0.04
-Nodes (28): D. Wiring and integration verification, parseCachedJson(), redis, safeJsonGet(), SocketEvents, AgreementAuditCache, AgreementCache, AgreementParticipantCache (+20 more)
+Nodes (29): extractField(), fs, main(), parseMultiwordArg(), parseNamedArgs(), path, applyResolvedWorkstreamEnv(), routeCjsCommandFamily() (+21 more)
 
 ### Community 98 - "plan-phase.md"
 Cohesion: 0.05
@@ -989,13 +1005,17 @@ Nodes (35): Check 8a — Automated Verify Presence, Check 8b — Feedback Latenc
 Cohesion: 0.06
 Nodes (35): Additional Commands, Capturing Ideas, Notes, and Todos, Common Workflows, Configuration, Core Workflow, Debugging, Diagnostics & Maintenance, Discovery & Specification (+27 more)
 
+### Community 103 - "ProjectAssetRepository"
+Cohesion: 0.10
+Nodes (9): 11. Concrete missing functionality, ordered by file (smallest pieces first), 3. Listing and detail: visibility, mapper, cache, 4. Can visibility be changed after creation?, 5. Additional file upload (append), 6. Exact file validation, 7. Deletion, Part 4 — Project Asset Functionality Audit, ProjectAssetRepository (+1 more)
+
 ### Community 104 - "gsd-project-researcher.md"
 Cohesion: 0.06
 Nodes (33): 1. Context7 (highest priority) — Library Questions, 2. Official Docs via WebFetch — Authoritative Sources, 3. WebSearch — Ecosystem Discovery, ARCHITECTURE.md, COMPARISON.md (comparison mode only), Confidence Levels, Configuration Scope Blindness, Deprecated Features (+25 more)
 
-### Community 105 - "message-upload.middleware.ts"
-Cohesion: 0.16
-Nodes (14): BuildSignedAccessUrlOptionsInput, CloudinaryDeliveryType, CloudinaryResourceType, CloudinarySignedAccessUrlOptions, COMMUNICATION_CONSTANTS, getConversationMessagesSchema, ALLOWED_EXTENSIONS, BLOCKED_EXTENSIONS (+6 more)
+### Community 105 - "DisputeRepository"
+Cohesion: 0.18
+Nodes (7): 12.4 Unused Repository Foundations, 6.1 DisputeRepository, 6.2 DisputeHelperRepository, 6. Repository Layer, 2. Data currently exposed, 4. Possible exposure scenarios (static analysis, not runtime proof), DisputeRepository
 
 ### Community 106 - "gsd-roadmapper.md"
 Cohesion: 0.06
@@ -1005,13 +1025,13 @@ Nodes (33): 100% Requirement Coverage, 1. Summary Checklist (under `## Phases`),
 Cohesion: 0.06
 Nodes (31): env, API_PREFIX, APP_NAME, APP_URL, BCRYPT_ROUNDS, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET, CLOUDINARY_AUTH_TOKEN_KEY (+23 more)
 
-### Community 108 - "dispute.controller.ts"
+### Community 108 - "DisputeCache"
 Cohesion: 0.16
-Nodes (11): createDisputeSchema, DisputeIdParamDto, disputeIdParamSchema, GetDisputesQueryDto, getDisputesQuerySchema, MilestoneIdParamDto, milestoneIdParamSchema, DisputeEligibilityInput (+3 more)
+Nodes (7): 3.2 Get Dispute Controller, 3.3 Get Milestone Dispute Controller, 3. Controller Layer, DisputeCache, DisputeController, DisputeListResponse, router
 
-### Community 109 - "Events Module Integration Final Report"
-Cohesion: 0.12
-Nodes (17): 10. Queue, worker, retries, and dedupe, 12. Frontend data layer and contract parity, 13. Frontend UI and dashboard integration, 15. Tests added, 16. Verification evidence, 17. Deviations, limitations, and risks, 18. Handoff and remaining work, 1. Executive summary and status legend (+9 more)
+### Community 109 - "outbox-integration.test.ts"
+Cohesion: 0.14
+Nodes (15): 10. Queue, worker, retries, and dedupe, 3. Architecture preserved, EventProcessor, ClaimedOutboxMessage, claimOutboxBatch(), computeRetryDelaySeconds(), DbClient, enqueueOutboxMessage() (+7 more)
 
 ### Community 110 - "Dimensions"
 Cohesion: 0.06
@@ -1029,9 +1049,9 @@ Nodes (17): scripts, build, db:generate, db:migrate:deploy, db:migrate:deploy:mi
 Cohesion: 0.11
 Nodes (20): "agreement_participants", agreement_participants_agreementId_created_at_idx, agreement_participants_agreementId_invitation_status_idx, agreement_participants_agreementId_role_idx, agreement_participants_agreementId_userId_responded_at_idx, agreement_participants_userId_idx, agreement_participants_userId_invitation_status_idx, "workspace_invitations" (+12 more)
 
-### Community 114 - "useEvents.ts"
-Cohesion: 0.22
-Nodes (15): NotificationCenter(), NotificationCenterProps, EventInfiniteData, useCurrentUserId(), useEventList(), useIsAuthenticated(), useMarkAllRead(), useMarkEventRead() (+7 more)
+### Community 114 - "WorkspaceCache"
+Cohesion: 0.11
+Nodes (14): Authentication Middleware, Cache, Service, and Repository Patterns, Code Style, Coding Conventions, Comments, Error Handling, Function Design, Import Organization (+6 more)
 
 ### Community 115 - "GSD Intel Updater"
 Cohesion: 0.07
@@ -1049,13 +1069,13 @@ Nodes (26): API Route Stubs, Create VERIFICATION.md, Final Artifact Status, MVP 
 Cohesion: 0.07
 Nodes (26): 0. Initialize Milestone Context, 1. Determine Milestone Scope, 2. Read All Phase Verifications, 3. Spawn Integration Checker, 4. Collect Results, 5.5. Nyquist Compliance Discovery, 5. Check Requirements Coverage (3-Source Cross-Reference), 5a. Parse REQUIREMENTS.md Traceability Table (+18 more)
 
-### Community 119 - "AdminDashboardPage.tsx"
-Cohesion: 0.15
-Nodes (16): App(), resolveAdminRoute(), AdminProtectedRoute(), AdminPublicRoute(), Button, ButtonProps, Card, CardProps (+8 more)
+### Community 119 - "AdminStatisticsPage.tsx"
+Cohesion: 0.08
+Nodes (40): App(), AdminLayout(), AdminRouteArea, AdminRouteDecision, resolveAdminRoute(), AdminProtectedRoute(), AdminPublicRoute(), Button (+32 more)
 
 ### Community 120 - "learnings.cjs"
-Cohesion: 0.15
-Nodes (22): cmdLearningsCopy(), cmdLearningsDelete(), cmdLearningsList(), cmdLearningsPrune(), cmdLearningsQuery(), contentHash(), crypto, DEFAULT_STORE_DIR (+14 more)
+Cohesion: 0.17
+Nodes (21): cmdLearningsDelete(), cmdLearningsList(), cmdLearningsPrune(), cmdLearningsQuery(), contentHash(), crypto, DEFAULT_STORE_DIR, ensureStoreDir() (+13 more)
 
 ### Community 121 - "gsd-statusline.js"
 Cohesion: 0.30
@@ -1073,17 +1093,17 @@ Nodes (21): API Route Checklist, API Routes (Next.js App Router / Express / etc.
 Cohesion: 0.09
 Nodes (21): 2a. Git History, 2b. Planning State, 2c. Phase Artifacts, 2d. Session Reports, 2e. Git Worktree State, Abandoned Work Detection, Crash/Interruption Detection, Forensics Workflow (+13 more)
 
-### Community 125 - "Part 4 — Project Asset Functionality Audit"
-Cohesion: 0.07
-Nodes (24): 4.15 `strus-backend/src/modules/execution/services/project-asset.service.ts`, 1. Avatars, A. Authorization prerequisites before any provider conversion, Audit constraints, B. Signed URL TTL policy, Baseline reconciliation, C. Fallback removal order, Cloudinary / legacy file exposure inventory (+16 more)
+### Community 125 - "dispute.notification.factory.ts"
+Cohesion: 0.12
+Nodes (20): 3.1 Publisher, 3.2 Current Active Publisher Usage, 3.3 Notification Job Payloads, 3. Event Publishing Architecture, 6.1 Supported Methods, 6.2 Shared Event Processing, 6.3 Event Descriptions, 6.4 Event Metadata (+12 more)
 
 ### Community 126 - "AI Evaluation Reference"
 Cohesion: 0.10
 Nodes (20): AI Evaluation Reference, Common Pitfalls, Core Concepts, Eval Tooling Guide, Evals in the Development Lifecycle, Evaluation Dimensions, Execute Phase (Instrument While Building), Model vs. Product Evaluation (+12 more)
 
-### Community 127 - "Frontend Patch Workspace Backend Cjs"
-Cohesion: 0.15
-Nodes (12): BACKEND_DIR, controllerPath, ctrlContent, fs, ioPath, path, repoContent, repoPath (+4 more)
+### Community 127 - "cloudinary.service.ts"
+Cohesion: 0.18
+Nodes (9): cloudinary, buildCloudinarySignedAccessUrlOptions(), BuildSignedAccessUrlOptionsInput, CloudinaryResourceType, CloudinarySignedAccessUrlOptions, PROJECT_ASSET_SIGNED_URL_TTL_SECONDS, UploadFileResponse, PersistedAttachment (+1 more)
 
 ### Community 128 - "checkpoints.md"
 Cohesion: 0.10
@@ -1109,17 +1129,13 @@ Nodes (18): CONTEXT.md (per-phase), Core Artifacts, DISCUSSION-LOG.md (per-phase
 Cohesion: 0.11
 Nodes (18): Anti-Patterns, Continuation Format, Core Structure, Don't: Command-only (no context), Don't: Fenced code blocks for commands, Don't: Missing /clear explanation, Don't: "Other options" language, Execute Final Plan in Phase (+10 more)
 
-### Community 134 - "action-request.publisher.ts"
-Cohesion: 0.20
-Nodes (10): 9. Action Request Notification Factory, Important distinction, Metadata, Notification content, 12. Events, notifications, sockets, and caches, ActionRequestNotificationFactory, ActionRequestPublisher, ActionRequestCreatedJobData (+2 more)
+### Community 134 - ".login"
+Cohesion: 0.19
+Nodes (5): GoogleController, GoogleRepository, GoogleService, GoogleProfile, googleLoginSchema
 
 ### Community 135 - "Complete Field Reference"
 Cohesion: 0.11
 Nodes (18): Advanced Fields, Complete Field Reference, Core Fields, Example Configurations, Features Fields, Field Interactions, Git Fields, Hook Fields (+10 more)
-
-### Community 136 - "platform-admin-policy.test.ts"
-Cohesion: 0.24
-Nodes (9): platformAuditMetadataSchema, decidePlatformAdminTransition(), invalidTransition(), isSelfAction(), PlatformAdminPolicyInput, requireRole(), PlatformAdminCurrentState, PlatformAdminTransitionDecision (+1 more)
 
 ### Community 137 - "Final Readiness Report"
 Cohesion: 0.12
@@ -1146,8 +1162,8 @@ Cohesion: 0.12
 Nodes (16): Common Patterns, Common Patterns, Coverage, Coverage, File Template, Fixtures and Factories, Fixtures and Factories, Mocking (+8 more)
 
 ### Community 143 - "Dispute Module — Final Technical Audit"
-Cohesion: 0.07
-Nodes (28): 1. Executive Summary, 2.2 Supporting Infrastructure, 2.3 Missing Lifecycle Functionality, 2. Verified Implementation Matrix, 3. Current Dispute Lifecycle, 4. Critical Findings, 5. Recommended Implementation Order, 6. Production Readiness Assessment (+20 more)
+Cohesion: 0.15
+Nodes (13): 1. Executive Summary, 2.2 Supporting Infrastructure, 2.3 Missing Lifecycle Functionality, 2. Verified Implementation Matrix, 3. Current Dispute Lifecycle, 6. Production Readiness Assessment, 7. Final Module Completion Checklist, 8. Final Conclusion (+5 more)
 
 ### Community 144 - "Execution Module — Part 5 Engineering Report"
 Cohesion: 0.17
@@ -1165,9 +1181,9 @@ Nodes (15): actionSupportsChoice(), assertInstallerMigrationsUnblocked(), baseli
 Cohesion: 0.13
 Nodes (15): "milestone_submissions", milestone_submissions_deleted_at_idx, milestone_submissions_milestone_id_idx, milestone_submissions_milestone_id_submission_number_key, milestone_submissions_reviewed_by_id_idx, milestone_submissions_status_idx, milestone_submissions_submitted_by_id_idx, "RevisionRequest" (+7 more)
 
-### Community 148 - "negotiation.notification.factory.ts"
-Cohesion: 0.12
-Nodes (12): 10. Decline, expiry, and next escalation, NegotiationNotificationContext, NegotiationNotificationFactory, NegotiationPublisher, NegotiationRepository, NegotiationRecipientResolver, NegotiationAcceptedJobData, NegotiationCreatedJobData (+4 more)
+### Community 148 - "event.processor.ts"
+Cohesion: 0.08
+Nodes (26): 9. Action Request Notification Factory, Important distinction, Metadata, Notification content, 12. Events, notifications, sockets, and caches, 14. Dispute separation and client-only creation, 16. Revision-limit UI boundary, 17. Tests added and coverage (+18 more)
 
 ### Community 149 - "000-first-time-baseline.cjs"
 Cohesion: 0.17
@@ -1189,9 +1205,9 @@ Nodes (15): 1. Setup, 2. Brownfield Offer, 2a. Auto Mode Config (auto mode only)
 Cohesion: 0.13
 Nodes (14): Async / Timing, Common Bug Patterns, Data Shape / API Contract, Environment / Config, Error Handling, How to Use This Checklist, Import / Module, Null / Undefined Access (+6 more)
 
-### Community 154 - "AdminLoginPage.tsx"
-Cohesion: 0.21
-Nodes (9): AdminAccessFailure, classifyAdminAccessFailure(), ADMIN_ERROR_CODES, AdminApiError, ApiFailure, isForbiddenError(), isRecord(), isSessionExpiredError() (+1 more)
+### Community 154 - "client-dashboard.service.ts"
+Cohesion: 0.08
+Nodes (11): D. Wiring and integration verification, parseCachedJson(), redis, safeJsonGet(), ClientDashboardOverviewCache, ClientDashboardRequiresAttentionCache, ClientDashboardWorkspacesCache, ClientDashboardController (+3 more)
 
 ### Community 155 - "Model Profiles"
 Cohesion: 0.13
@@ -1210,8 +1226,8 @@ Cohesion: 0.14
 Nodes (13): 0. Initialize, 1. Detect Input State, 2. Discovery, 2a. Read Phase Artifacts, 2b. Build Requirement-to-Task Map, 2c. Detect Test Infrastructure, 2d. Cross-Reference, 3. Gap Analysis (+5 more)
 
 ### Community 159 - ".update"
-Cohesion: 0.24
-Nodes (4): UsernameController, UpdateUsernameDto, UsernameService, UsernameUtil
+Cohesion: 0.18
+Nodes (7): UsernameCache, UsernameController, UpdateUsernameDto, CheckUsernameResponse, UpdateUsernameResponse, UsernameService, UsernameUtil
 
 ### Community 160 - "gsd-doc-writer.md"
 Cohesion: 0.15
@@ -1234,12 +1250,12 @@ Cohesion: 0.15
 Nodes (12): 10. Validate AI-SPEC Completeness, 11. Commit, 12. Display Completion, 1. Initialize, 2. Parse and Validate Phase, 3. Check Prerequisites, 4. Check Existing AI-SPEC, 5. Spawn gsd-framework-selector (+4 more)
 
 ### Community 165 - "Architecture"
-Cohesion: 0.10
-Nodes (16): Anti-Patterns, Architectural Constraints, Architecture, Background/Event Flow, Bypassing the transaction owner, Component Responsibilities, Cross-Cutting Concerns, Data Flow (+8 more)
+Cohesion: 0.12
+Nodes (15): Anti-Patterns, Architectural Constraints, Architecture, Background/Event Flow, Bypassing the transaction owner, Component Responsibilities, Cross-Cutting Concerns, Data Flow (+7 more)
 
 ### Community 166 - "Action Request Module — Phase 6: Negotiation, Dispute, Execution and Event Integration"
 Cohesion: 0.05
-Nodes (39): 11. Integration Matrix, 13. Phase 6 Conclusion, 1. Integration Overview, 2.1 Where integration happens, 2.2 When an Action Request is created, 2.3 Action Request creation, 2.4 Participants, 2.5 Transaction boundary (+31 more)
+Nodes (40): 11. Integration Matrix, 12. Critical Integration Findings, 13. Phase 6 Conclusion, 1. Integration Overview, 3. Negotiation Controller Integration, 4. Action Request to Negotiation Continuation Integration, 5.1 Continue outcome, 5.2 Terminate outcome (+32 more)
 
 ### Community 167 - "secure-phase.md"
 Cohesion: 0.15
@@ -1263,7 +1279,7 @@ Nodes (11): API Design, Authentication, Caching, Dashboard, Database, Deployment
 
 ### Community 173 - "ref_path"
 Cohesion: 0.03
-Nodes (66): cacheDir, cacheFile, child, cwd, fs, globalConfigDir, globalVersionFile, homeDir (+58 more)
+Nodes (67): cacheDir, cacheFile, child, cwd, fs, globalConfigDir, globalVersionFile, homeDir (+59 more)
 
 ### Community 174 - "Deviation Rule Examples"
 Cohesion: 0.17
@@ -1297,13 +1313,13 @@ Nodes (5): Strus frontend HTML entry document titled 'Strus — Modern Project &
 Cohesion: 0.47
 Nodes (4): "verification_codes", verification_codes_expires_at_idx, verification_codes_user_id_type_key, verification_codes_user_id_idx
 
-### Community 183 - "notification.types.ts"
-Cohesion: 0.12
-Nodes (21): ExecutionPublisher, WorkspacePublisher, WorkspaceRecipientResolver, BaseNotificationPayload, ExecutionPlanCreatedPayload, ExecutionPlanUpdatedPayload, ExtensionGrantedPayload, MilestoneCompletedPayload (+13 more)
-
-### Community 184 - "Dispute Module — Internal Implementation Architecture"
+### Community 183 - "Dispute Module — Internal Implementation Architecture"
 Cohesion: 0.14
-Nodes (14): 10. Cache Layer, 11. Complete Creation Sequence, 13. Phase 5 Conclusion, 1. Architecture Overview, 2. Routes Layer, 5.1 Load the milestone, 5.2 Check milestone existence, 5.3 Check existing dispute (+6 more)
+Nodes (13): 10. Cache Layer, 11. Complete Creation Sequence, 12.1 Classification Reads Outside the Transaction, 12.2 Event Publishing After Commit, 12.3 Error Normalization, 12.5 Empty Helper Directory, 12. Architectural Gaps and Risks, 13. Phase 5 Conclusion (+5 more)
+
+### Community 184 - "phase.cjs"
+Cohesion: 0.11
+Nodes (36): ERROR_REASON, escapeRegex(), extractCurrentMilestone(), phaseMarkdownRegexSource(), phaseMarkdownRegexSourceExact(), readSubdirectories(), replaceInCurrentMilestone(), stripShippedMilestones() (+28 more)
 
 ### Community 185 - "graduation.md — LEARNINGS.md Cross-Phase Graduation Helper"
 Cohesion: 0.17
@@ -1330,8 +1346,8 @@ Cohesion: 0.17
 Nodes (11): 10. Summary & Refresh Diff, 1. Initialize, 2. Consent Gate (ACTV-06), 3. Session Scan, 4a. Session Analysis Path, 4b. Questionnaire Path, 5. Split Resolution, 6. Profile Write (+3 more)
 
 ### Community 191 - "create-profile.dto.ts"
-Cohesion: 0.25
-Nodes (7): PROHIBITED_USERNAMES, RESERVED_USERNAMES, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, USERNAME_REGEX, CreateProfileDto, createProfileSchema
+Cohesion: 0.30
+Nodes (6): PROHIBITED_USERNAMES, RESERVED_USERNAMES, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, USERNAME_REGEX, createProfileSchema
 
 ### Community 192 - "Strus"
 Cohesion: 0.17
@@ -1345,13 +1361,13 @@ Nodes (3): ClientDashboardOverview, ClientWorkspaceSummary, DashboardAttentionIt
 Cohesion: 0.18
 Nodes (10): Flow: Data Display, Flow: Form Submission, Flow: User Authentication, Required Context (provided by milestone auditor), Step 1: Build Export/Import Map, Step 2: Verify Export Usage, Step 3: Verify API Coverage, Step 4: Verify Auth Protection (+2 more)
 
-### Community 195 - "express"
-Cohesion: 0.05
-Nodes (26): 2.1 Core Dispute Functionality, 4. Extension history, express, AgreementAuditController, listAgreementAuditsQuerySchema, AgreementAuditMapper, ExecutionAuditController, CreateExecutionPlanDto (+18 more)
+### Community 195 - "ProjectCache"
+Cohesion: 0.13
+Nodes (8): A. Original/technical audit and remediation findings, B. Part 1–5 execution findings, C. Current-pass focus, Consolidated Security & Bug Remediation Inventory, D. Current-pass source-verified findings, E. Applied remediation status, ProjectCache, ProjectController
 
 ### Community 197 - "platform-admin.ts"
-Cohesion: 0.36
-Nodes (12): Command, COMMANDS, fail(), main(), parseArgs(), ParsedArgs, parseRole(), requireBreakGlass() (+4 more)
+Cohesion: 0.20
+Nodes (14): PlatformAdminProvisioningService, Command, COMMANDS, createMigratorPrisma(), fail(), main(), parseArgs(), ParsedArgs (+6 more)
 
 ### Community 198 - "Hero Asset"
 Cohesion: 0.50
@@ -1365,9 +1381,9 @@ Nodes (10): Step 1: Read Research Files, Step 2: Synthesize Executive Summary, S
 Cohesion: 0.18
 Nodes (10): Composition with model_profile, Context Budget Rules, Context Degradation Tiers, Context Degradation Warning Signs, How to toggle, MCP Tool Schema Cost (Harness Concern), Pre-Phase MCP Audit, Read Depth by Context Window (+2 more)
 
-### Community 201 - "admin-users.api.ts"
-Cohesion: 0.16
-Nodes (9): AdminUsersApi, createAdminUsersApi(), AdminUserDetail, AdminUserListQuery, AdminUserListResponse, AdminApiClient, apiClient, ApiSuccess (+1 more)
+### Community 201 - "strus-admin/src/lib/api/api-client.ts"
+Cohesion: 0.06
+Nodes (31): AdminStatisticsApi, adminStatisticsApi, AdminStatisticsSnapshot, AdminUsersApi, createAdminUsersApi(), AdminUserDetail, AdminUserListQuery, AdminUserListResponse (+23 more)
 
 ### Community 203 - "Thinking Models: Planning Cluster"
 Cohesion: 0.18
@@ -1398,8 +1414,8 @@ Cohesion: 0.15
 Nodes (16): "event_recipients", event_recipients_event_id_idx, event_recipients_user_id_event_id_idx, event_recipients_user_id_read_at_created_at_idx, "events", events_audience_created_at_idx, events_created_at_idx, events_created_by_id_idx (+8 more)
 
 ### Community 210 - "Backend"
-Cohesion: 0.18
-Nodes (10): 1. Objective, 3. Gaps, 4. Implementation tasks ordered by file, 6. Verification commands, 8. Final report outline, Asset gaps, Execution Module — Part 4 Local Engineering Plan, Extension gaps (+2 more)
+Cohesion: 0.11
+Nodes (17): 1. Objective, 2. Existing functionality, 3. Gaps, 4. Implementation tasks ordered by file, 6. Verification commands, 7. Risks / partial / unverified, 8. Final report outline, Asset gaps (+9 more)
 
 ### Community 211 - "new-workspace.md"
 Cohesion: 0.18
@@ -1433,21 +1449,21 @@ Nodes (9): Pattern Mapping Complete, PATTERNS.md Structure, Step 1: Receive Scop
 Cohesion: 0.20
 Nodes (9): Dimension 1: Copywriting, Dimension 2: Visuals, Dimension 3: Color, Dimension 4: Typography, Dimension 5: Spacing, Dimension 6: Registry Safety, Issues Found, Output Format (+1 more)
 
-### Community 228 - "DisputeRepository"
-Cohesion: 0.14
-Nodes (8): 6.1 DisputeRepository, 2. Data currently exposed, 3. Cache paths affected, 4. Possible exposure scenarios (static analysis, not runtime proof), 5. Available policy choices (options only; none adopted here), 6. Required product decision before changing authorization, Dispute READ authorization follow-up, DisputeRepository
+### Community 228 - "AgreementAuditCache"
+Cohesion: 0.19
+Nodes (3): AgreementAuditCache, AgreementCache, AgreementAuditMapper
 
 ### Community 245 - "Action Request Module — Phase 4: API Routes, Request/Response Contracts and Error Handling"
 Cohesion: 0.06
-Nodes (32): 10. Phase 4 Technical Findings, 11. Phase 4 Conclusion, 1. API Overview, 2. Authentication and Middleware, 3. Endpoint: Respond to Action Request, 4. Request Processing and Response Behavior, 7. Internal Service Method: Find by ID, 8. APIs That Are Not Currently Exposed (+24 more)
+Nodes (33): 10. Phase 4 Technical Findings, 11. Phase 4 Conclusion, 1. API Overview, 2. Authentication and Middleware, 4. Request Processing and Response Behavior, 5.1 Authentication failure, 5.2 Invalid request body, 5.3 Action Request not found (+25 more)
 
-### Community 247 - "DisputeHelperRepository"
-Cohesion: 0.21
-Nodes (9): 12.1 Classification Reads Outside the Transaction, 12.2 Event Publishing After Commit, 12.3 Error Normalization, 12.4 Unused Repository Foundations, 12.5 Empty Helper Directory, 12. Architectural Gaps and Risks, 6.2 DisputeHelperRepository, 6. Repository Layer (+1 more)
+### Community 247 - "AuthController"
+Cohesion: 0.20
+Nodes (3): AuthController, RegistrationService, RegisterDto
 
-### Community 282 - "DisputeResponse"
-Cohesion: 0.25
-Nodes (6): 7. Mapper Layer, DisputeResponse, DisputeMapper, CreateDisputeInput, GetDisputesRequest, UpdateDisputeInput
+### Community 282 - "platform-admin-management.service.ts"
+Cohesion: 0.11
+Nodes (22): administrativeReasonSchema, ChangePlatformAdminRoleDto, changePlatformAdminRoleSchema, CreatePlatformAdminDto, createPlatformAdminSchema, decodePlatformAdminCursor(), emailSchema, encodePlatformAdminCursor() (+14 more)
 
 ### Community 290 - "gsd-graphify.md"
 Cohesion: 0.20
@@ -1818,28 +1834,28 @@ Cohesion: 0.50
 Nodes (3): DISCUSSION-LOG.md template — for discuss-phase git_commit step, Purpose, Template body
 
 ### Community 382 - "schema.ts"
-Cohesion: 0.08
-Nodes (25): DURATION_MULTIPLIERS_MS, durationToSeconds(), parseDurationToMs(), parsed, REFRESH_TOKEN_TTL_SECONDS, databaseUrl(), Env, envSchema (+17 more)
+Cohesion: 0.13
+Nodes (17): DURATION_MULTIPLIERS_MS, durationToSeconds(), parseDurationToMs(), databaseUrl(), Env, envSchema, hasScheme(), httpUrl() (+9 more)
 
 ### Community 399 - "8.5. Chunked Planning Mode"
 Cohesion: 0.67
 Nodes (3): 8.5.1 Outline Phase (outline-only mode, ~2 min), 8.5.2 Per-Plan Tasks (single-plan mode, ~3-5 min each), 8.5. Chunked Planning Mode
 
-### Community 423 - "3.1 Create Controller"
-Cohesion: 0.17
-Nodes (12): 3.1 Create Controller, Step 10 — Invalidate Redis cache, Step 11 — Return the response, Step 1 — Identify the authenticated user, Step 2 — Read the milestone ID, Step 3 — Read the request body, Step 4 — Retrieve creation context, Step 5 — Verify execution access (+4 more)
+### Community 423 - "DisputeResponse"
+Cohesion: 0.22
+Nodes (9): 7. Mapper Layer, 7. Retrieve Dispute by ID, Endpoint, 3. Cache paths affected, 5. Available policy choices (options only; none adopted here), 6. Required product decision before changing authorization, Dispute READ authorization follow-up, DisputeResponse (+1 more)
 
 ### Community 424 - "Findings and dispositions"
-Cohesion: 0.15
-Nodes (12): Authenticated mutation rate-limit HTTP test, Backend gates, Bundle and secret scan, Cloudinary and file access audit, Conclusion, Frontend gates, IDOR and tampering test plan used, Local stack (+4 more)
+Cohesion: 0.17
+Nodes (11): Authenticated mutation rate-limit HTTP test, Bundle and secret scan, Cloudinary and file access audit, Conclusion, Frontend gates, IDOR and tampering test plan used, Local stack, Security Hardening Audit (+3 more)
 
-### Community 425 - ".getReadReceipts"
-Cohesion: 0.20
-Nodes (3): ReadReceiptMapper, ReadReceiptResponse, ReadReceipt
+### Community 425 - "message.controller.ts"
+Cohesion: 0.13
+Nodes (11): DeleteMessageDto, deleteMessageSchema, getMessageAttachmentUrlSchema, GetMessageDto, getMessageSchema, GetReadReceiptsDto, getReadReceiptsSchema, MarkConversationReadSchema (+3 more)
 
-### Community 426 - "ConversationRepository"
-Cohesion: 0.06
-Nodes (7): AgreementParticipantRepository, AgreementAuditService, AgreementParticipantService, ConversationParticipantRepository, ConversationRepository, ConversationService, ProjectConversationService
+### Community 426 - "AgreementParticipantRepository"
+Cohesion: 0.09
+Nodes (5): AgreementParticipantCache, AgreementParticipantRepository, AgreementRepository, AgreementParticipantService, AgreementValidator
 
 ### Community 427 - "Findings Inventory"
 Cohesion: 0.18
@@ -1850,24 +1866,24 @@ Cohesion: 0.18
 Nodes (10): Authoritative Navigation, Baseline Git State, Batch Plan, Charter, Continuation Baseline — 2026-11-27, Continuation Completion — 2026-11-27, Final Continuation Completion — 2026-11-27, Method (+2 more)
 
 ### Community 429 - "submission.service.ts"
-Cohesion: 0.03
-Nodes (59): 14. Graphify findings, 9. Permission enforcement, 3. Submission attachments, 2026-11-27 — Cache / events / jobs / socket fixes, 2026-11-27 — Continuation baseline and re-verification start, 2026-11-27 — Continuation re-verification and additional safe fixes, 2026-11-27 — Dispute / negotiation / execution fixes, 2026-11-27 — Final verification (after all code edits) (+51 more)
+Cohesion: 0.02
+Nodes (76): 14. Graphify findings, 1. Existing milestone functionality discovered, 9. Permission enforcement, 3. Submission attachments, C. Fallback removal order, 11. Continuation interpretation, 10. Existing tests and pure helper seams, 8. Download/access security (+68 more)
 
 ### Community 430 - "Action Request Module — Phase 5: Controller, Service, Repository and Processing Flow"
 Cohesion: 0.08
-Nodes (20): 10. Important Implementation Findings, 11. Phase 5 Conclusion, 1. Architecture and Responsibility Separation, 3.1 CreateActionRequestInput, 3.2 RespondActionRequestInput, 3.3 ActionRequestParticipantResponse, 3.4 ActionRequestResponse, 3. Type Definitions (+12 more)
+Nodes (21): 10. Important Implementation Findings, 11. Phase 5 Conclusion, 1. Architecture and Responsibility Separation, 3.1 CreateActionRequestInput, 3.2 RespondActionRequestInput, 3.3 ActionRequestParticipantResponse, 3.4 ActionRequestResponse, 3. Type Definitions (+13 more)
 
-### Community 431 - "gap-checker.cjs"
-Cohesion: 0.27
-Nodes (11): parseDecisions(), cmdGapAnalysis(), detectCoverage(), formatGapTable(), fs, naturalKey(), parseRequirements(), path (+3 more)
+### Community 431 - ".createPostSubmissionDispute"
+Cohesion: 0.21
+Nodes (7): 4. Service Layer, 8. Transaction and Data Consistency, Duplicate Protection, Transactional operations, DisputeService, CreateDisputeRequest, CreateDisputeResult
 
 ### Community 547 - "part4-frontend.test.ts"
-Cohesion: 0.21
-Nodes (10): ALLOWED, ASSET_ALLOWED_MIME_TYPES, ASSET_FILE_ACCEPT, ASSET_MAX_FILE_BYTES, ASSET_MAX_FILENAME_LENGTH, ASSET_MAX_FILES, EXTENSION_REASON_MAX_LENGTH, EXTENSION_REASON_MIN_LENGTH (+2 more)
+Cohesion: 0.16
+Nodes (15): 4.26 `strus-frontend/src/features/execution/components/MilestoneDeliveryPanel.tsx`, 5.3 Frontend tests, 5. Test strategy, ALLOWED, ASSET_ALLOWED_MIME_TYPES, ASSET_FILE_ACCEPT, ASSET_MAX_FILE_BYTES, ASSET_MAX_FILENAME_LENGTH (+7 more)
 
 ### Community 548 - "Action Request Module — Phase 3: Database Models, Relationships, Enums and Constraints"
 Cohesion: 0.06
-Nodes (33): 10.1 Request type and foreign-key consistency, 10.2 Exactly two participants, 10.3 Decision and status consistency, 10.4 Completion timestamp consistency, 10. Important Schema-Level Integrity Considerations, 11. Database Relationship Summary, 12. Phase 3 Conclusion, 1. Database Overview (+25 more)
+Nodes (32): 10.1 Request type and foreign-key consistency, 10.2 Exactly two participants, 10.3 Decision and status consistency, 10.4 Completion timestamp consistency, 10. Important Schema-Level Integrity Considerations, 11. Database Relationship Summary, 12. Phase 3 Conclusion, 2. ActionRequest Model (+24 more)
 
 ### Community 549 - "Execution Module — Part 5 Local Implementation Plan"
 Cohesion: 0.22
@@ -1881,25 +1897,25 @@ Nodes (4): Answer, Outcome, Q: What code implements negotiation eligibility, cre
 Cohesion: 0.20
 Nodes (9): 2026-11-27 — Baseline verification (before code changes), 2026-11-27 — Continuation final verification (after all continuation edits), 2026-11-27 — Final continuation verification (after authorization, auth, event, workspace, and frontend fixes), 2026-11-27 — Final verification (after workspace, execution, cache, and concurrency fixes), 2026-11-27 — Post-fix verification (frontend + auth rate-limit/OTP fixes), Commands Planned, Executed Results, Not Executed (+1 more)
 
-### Community 552 - "Frontend"
-Cohesion: 0.15
-Nodes (13): 4.19 `strus-frontend/src/features/execution/api/execution.service.ts`, 4.20 `strus-frontend/src/features/execution/hooks/useExecutionQueries.ts`, 4.21 `strus-frontend/src/features/execution/hooks/useExecutionMutations.ts`, 4.22 `strus-frontend/src/features/execution/utils/extension-validation.ts` (new), 4.23 `strus-frontend/src/features/execution/utils/project-asset-validation.ts` (new), 4.24 `strus-frontend/src/features/execution/components/MilestoneExtensionHistory.tsx` (new), 4.25 `strus-frontend/src/features/execution/components/MilestoneExecutionCard.tsx`, 4.26 `strus-frontend/src/features/execution/components/MilestoneDeliveryPanel.tsx` (+5 more)
+### Community 552 - "Part 4 Milestone-Extension Audit"
+Cohesion: 0.18
+Nodes (9): 1. Grant path: route, controller, DTO, service, repository, 2. Authorization rule (exact guard), 3. Model fields, immutability, deadline arithmetic, 4. Extension history, 5. Cache files and invalidation timing, 6. Audit record, 9. Concrete missing functionality (ordered by file) + 12-case test strategy, Implementation gaps, ordered by file (+1 more)
 
-### Community 553 - ".ensureExecutionAccess"
-Cohesion: 0.16
-Nodes (7): 3.2 Get Dispute Controller, 3.3 Get Milestone Dispute Controller, 3. Controller Layer, DisputeCache, DisputeController, DisputeListResponse, router
+### Community 553 - "project-asset-workflow.test.ts"
+Cohesion: 0.13
+Nodes (14): 5.2 Backend asset tests — 16 cases, ALLOWED_MIME_SET, AssetAppendValidationResult, AssetDeliveryMode, buildAssetFilePersistenceData(), isAllowedAssetMimeType(), PROJECT_ASSET_ALLOWED_MIME_TYPES, PROJECT_ASSET_AUTHENTICATED_FOLDER (+6 more)
 
 ### Community 554 - "MessageRepository"
-Cohesion: 0.08
-Nodes (5): MessageController, GetConversationMessagesDto, MessageRepository, ConversationPermissionService, MessageWithRelations
+Cohesion: 0.09
+Nodes (6): MessageController, SendMessageDto, UpdateMessageDto, MessageRepository, MessageService, MessageWithRelations
 
 ### Community 555 - "External Integrations"
 Cohesion: 0.22
 Nodes (8): APIs & External Services, Authentication & Identity, CI/CD & Deployment, Data Storage, Environment Configuration, External Integrations, Monitoring & Observability, Webhooks & Callbacks
 
-### Community 556 - "platform-admin-provisioning.service.ts"
-Cohesion: 0.27
-Nodes (11): AUDIT_ACTION_BY_TRANSITION, BootstrapPlatformAdminInput, ChangePlatformAdminRoleInput, ExecuteTransitionInput, MutationAttribution, PlatformAdminMutationInput, ProvisionPlatformAdminInput, RegrantPlatformAdminInput (+3 more)
+### Community 556 - "negotiation-access.ts"
+Cohesion: 0.23
+Nodes (7): 15. Frontend role-safe UI, canCreateNegotiation(), canRespondToActionRequest(), canRespondToNegotiation(), NegotiationEligibility, NegotiationView, validateNegotiationDraft()
 
 ### Community 557 - "Technology Stack"
 Cohesion: 0.25
@@ -1909,13 +1925,13 @@ Nodes (7): Configuration, Frameworks, Key Dependencies, Languages, Platform Requ
 Cohesion: 0.05
 Nodes (38): 10. Expiration Rules, 11. Cancellation Rules, 12. Transaction Boundaries, 13. Business Rules Summary, 14. Phase 2 Conclusion, 1. Core Business Concept, 2.1 NEGOTIATION_CONTINUATION, 2.2 DISPUTE_CONTINUATION (+30 more)
 
-### Community 559 - "Coding Conventions"
-Cohesion: 0.18
-Nodes (10): Authentication Middleware, Cache, Service, and Repository Patterns, Code Style, Coding Conventions, Comments, Error Handling, Function Design, Import Organization (+2 more)
+### Community 559 - "patch-workspace-backend.cjs"
+Cohesion: 0.15
+Nodes (12): BACKEND_DIR, controllerPath, ctrlContent, fs, ioPath, path, repoContent, repoPath (+4 more)
 
-### Community 560 - ".process"
-Cohesion: 0.12
-Nodes (3): ExecutionNotificationFactory, WorkspaceNotificationFactory, EventHelperRepository
+### Community 560 - "add-event-job.ts"
+Cohesion: 0.07
+Nodes (23): bullmq, WorkspacePublisher, EventHelperRepository, WorkspaceRecipientResolver, BaseNotificationPayload, NotificationJob, WorkspaceCreatedJobData, WorkspaceDeletedJobData (+15 more)
 
 ### Community 561 - "Q: Analyse frontend dependencies and architecture before building remaining modules"
 Cohesion: 0.40
@@ -1925,25 +1941,25 @@ Nodes (4): Answer, Outcome, Q: Analyse frontend dependencies and architecture be
 Cohesion: 0.40
 Nodes (4): Approval Required, Finding-level approval gates, Notes, Standing approval gates
 
-### Community 563 - "strus-admin/src/lib/api/api-client.ts"
-Cohesion: 0.11
-Nodes (16): AUTH_ENDPOINTS, clearExpiredSession(), createApiClient(), isAuthEndpoint(), RetryableRequest, expiredListeners, sessionEvents, SessionExpiredListener (+8 more)
+### Community 563 - "PlatformAdminManagementController"
+Cohesion: 0.36
+Nodes (3): PlatformAdminManagementController, requestContext(), requireActor()
 
 ### Community 564 - "strus-frontend/package.json"
 Cohesion: 0.05
 Nodes (53): socket.io-client, dependencies, axios@^1.19.0, date-fns@^4.4.0, @hookform/resolvers@^5.9.1, lucide-react@^1.33.0, react@^19.2.8, react-dom@^19.2.8 (+45 more)
 
-### Community 565 - "project-asset-workflow.test.ts"
-Cohesion: 0.07
-Nodes (29): 5.2 Backend asset tests — 16 cases, 11. Concrete missing functionality, ordered by file (smallest pieces first), 1. Actual asset routes, multipart fields, DTO validation state, ProjectAssetController, AssetFileRecord, AssetRecord, CreatorRecord, displayName() (+21 more)
+### Community 565 - ".create"
+Cohesion: 0.25
+Nodes (3): 4.15 `strus-backend/src/modules/execution/services/project-asset.service.ts`, ProjectAssetService, ProjectAssetValidator
 
 ### Community 566 - "Security & Bug Remediation Final Report"
 Cohesion: 0.13
 Nodes (14): A. Executive summary, B. Security findings, C. Correctness and reliability findings, D. Changed files, E. Test evidence, F. Remaining risks, G. Manual E2E handoff, Integration (+6 more)
 
 ### Community 567 - "dependencies"
-Cohesion: 0.06
-Nodes (32): bcrypt, cookie-parser, cors, helmet, multer, nodemailer, pg, pino (+24 more)
+Cohesion: 0.05
+Nodes (40): cookie-parser, fastify, file-type, ioredis, morgan, node-cron, nodemailer, pg (+32 more)
 
 ### Community 569 - "Execution Module — Part 4 Engineering Report"
 Cohesion: 0.12
@@ -1958,24 +1974,24 @@ Cohesion: 0.20
 Nodes (9): concurrency, cancel-in-progress, group, jobs, name, on, pull_request, push (+1 more)
 
 ### Community 572 - "Phase 2A platform administration verification record"
-Cohesion: 0.18
-Nodes (9): Commands executed, Environment, Integration test results, Issues found and fixed during verification, Known limitation demonstrated, Migration separation results, Not verified, Phase 2A platform administration verification record (+1 more)
+Cohesion: 0.22
+Nodes (8): Commands executed, Environment, Integration test results, Known limitation demonstrated, Migration separation results, Not verified, Phase 2A platform administration verification record, Privilege results
 
 ### Community 573 - "postgres"
 Cohesion: 0.20
 Nodes (10): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, container_name, environment, image, ports, restart (+2 more)
 
 ### Community 574 - "Action Request Module — Phase 10: Final Technical Audit, Implementation Matrix and Critical Gaps"
-Cohesion: 0.05
-Nodes (44): 10. Final Verdict, 11. Documentation Completion, 12. Durable Recovery Addendum (supersedes post-commit gap notes), 1. Executive Summary, 2. Final Architecture, 3.1 Core Action Request functionality, 3.2 Negotiation and Execution integration, 3.3 Dispute integration (+36 more)
+Cohesion: 0.06
+Nodes (36): 10. Final Verdict, 11. Documentation Completion, 1. Executive Summary, 2. Final Architecture, 4. Critical Findings, 5. High-Priority Findings, 6. Medium-Priority Findings, 7. Recommended Implementation Roadmap (+28 more)
 
 ### Community 575 - "postgres"
 Cohesion: 0.22
 Nodes (9): services, image, options, ports, image, options, ports, postgres (+1 more)
 
 ### Community 576 - "verify-phase2-assets.ts"
-Cohesion: 0.36
-Nodes (7): Fixtures and Factories, ProjectAssetCache, cleanupTestData(), createTestSession(), runTests(), setupTestData(), TestContext
+Cohesion: 0.20
+Nodes (9): Common Patterns, Coverage, Mocking, Test File Organization, Test Framework, Test Structure, Test Types, Testing Patterns (+1 more)
 
 ### Community 577 - "steps"
 Cohesion: 0.31
@@ -1989,57 +2005,61 @@ Nodes (12): 2. Create Dispute, 9. Request Validation Contract and Current Gap, A
 Cohesion: 0.28
 Nodes (9): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, env, env, image, options, ports (+1 more)
 
-### Community 580 - "events-module.test.ts"
-Cohesion: 0.05
-Nodes (42): CreateEventJob, EventController, MarkEventReadSchema, CreateEventDto, CreateEventSchema, GetClientDashboardActivitiesDto, GetClientDashboardActivitiesSchema, GetProfessionalDashboardActivitiesDto (+34 more)
+### Community 580 - "4. Critical Findings"
+Cohesion: 0.20
+Nodes (11): 2.1 Fields, 4. Critical Findings, Finding 1 — Request Validation Is Not Wired, Finding 2 — Classification Reads Are Outside the Transaction, Finding 3 — Event Publishing Happens After Commit, Finding 4 — Core Dispute Workflow Has No Dedicated Tests, Finding 5 — Dispute Lifecycle Is Incomplete, Finding 6 — Pagination Is Unnecessary for the Current Milestone Endpoint (+3 more)
 
 ### Community 581 - "7. Recipient Resolution"
 Cohesion: 0.29
 Nodes (7): 7.1 Load notification context, 7.2 Resolve project, 7.3 Resolve milestone, 7.4 Resolve agreement, 7.5 Restrict recipients to Action Request participants, 7.6 Resolve audience, 7. Recipient Resolution
 
+### Community 582 - "5. Classification Layer"
+Cohesion: 0.20
+Nodes (11): 5.1 Load the milestone, 5.1 PRE_SUBMISSION, 5.2 Check milestone existence, 5.2 POST_SUBMISSION, 5.3 Check existing dispute, 5.4 Retrieve latest submission, 5.5 Determine PRE_SUBMISSION, 5.6 Determine POST_SUBMISSION (+3 more)
+
 ### Community 583 - "agreement.interface.ts"
-Cohesion: 0.33
+Cohesion: 0.31
 Nodes (5): AgreementAuditResponse, AgreementParticipantResponse, AgreementResponse, AgreementWithParticipantsResponse, AgreementMapper
 
 ### Community 584 - "migrate"
 Cohesion: 0.22
 Nodes (9): build, context, build, command, container_name, env_file, restart, working_dir (+1 more)
 
-### Community 585 - "ActionRequestParticipantRepository"
-Cohesion: 0.15
-Nodes (4): 6.1 createMany(), 6. ActionRequestParticipantRepository, Method inventory, ActionRequestParticipantRepository
-
-### Community 586 - "patch-dashboard.cjs"
+### Community 585 - "forgot-password.controller.ts"
 Cohesion: 0.20
-Nodes (9): BACKEND_DIR, ctrlContent, ctrlPath, fs, path, routeContent, routePath, svcContent (+1 more)
+Nodes (6): ForgotPasswordController, ForgotPasswordInput, forgotPasswordSchema, resetPasswordSchema, VerifyForgotPasswordInput, verifyForgotPasswordSchema
+
+### Community 586 - "WorkspaceRepository"
+Cohesion: 0.08
+Nodes (4): WorkspaceAuditRepository, WorkspaceRepository, WorkspaceService, WorkspaceValidator
 
 ### Community 587 - "depends_on"
 Cohesion: 0.25
 Nodes (8): depends_on, migrate, postgres, redis, condition, depends_on, condition, condition
 
 ### Community 588 - "communication.socket.ts"
-Cohesion: 0.19
-Nodes (6): CommunicationSocket, ConversationReadEvent, MessageDeletedEvent, MessageResponse, MessageSentEvent, MessageUpdatedEvent
+Cohesion: 0.20
+Nodes (8): CommunicationSocket, MessageAttachmentResponseInput, MessageMapper, ConversationReadEvent, MessageDeletedEvent, MessageResponse, MessageSentEvent, MessageUpdatedEvent
 
 ### Community 589 - "healthcheck"
 Cohesion: 0.46
 Nodes (8): healthcheck, interval, retries, start_period, test, timeout, healthcheck, healthcheck
 
 ### Community 590 - "Dispute Module — Testing Strategy and Production Readiness"
-Cohesion: 0.06
-Nodes (32): 10. Edge Cases That Must Be Tested, 11.1 Request Validation (addressed), 11.2 Classification Reads Are Outside the Transaction, 11.3 Event Publishing Is Not Atomic with Database Creation, 11.4 Pagination Parameters Are Not Explicitly Validated, 11.5 Dispute Lifecycle Is Incomplete, 11. Important Implementation Risks to Resolve, 12. Recommended Test File Structure (+24 more)
-
-### Community 591 - "eslint-config-prettier"
-Cohesion: 0.29
-Nodes (6): eslint-config-prettier, @eslint/js, typescript-eslint, eslint-config-prettier@^10.1.8, @eslint/js@^10.0.1, typescript-eslint@^8.62.1
+Cohesion: 0.22
+Nodes (9): 10. Edge Cases That Must Be Tested, 12. Recommended Test File Structure, 14. Final Testing Assessment, 1. Existing Testing Infrastructure, 3. Existing Coverage Assessment, 7. Authorization and Security Testing, Cache Authorization Regression Test, Dispute Module — Testing Strategy and Production Readiness (+1 more)
 
 ### Community 592 - "Action Request Module — Phase 7: Redis, Events, Notifications and Expiration Handling"
 Cohesion: 0.17
 Nodes (12): 10. Expiration Processing Details, 11. Important Expiration Notification Gap, 12. Action Request Redis Cache, 14. Implementation Matrix, 16. Phase 7 Conclusion, 1. Overview, 5. Event Worker, Action Request Module — Phase 7: Redis, Events, Notifications and Expiration Handling (+4 more)
 
+### Community 593 - ".process"
+Cohesion: 0.12
+Nodes (10): ProjectNotificationFactory, ProjectPublisher, EventHelperRepository, ProjectRecipientResolver, ProjectActivatedJobData, ProjectCompletedJobData, ProjectCreatedJobData, ProjectDeletedJobData (+2 more)
+
 ### Community 594 - "Dispute Module — Database Design"
-Cohesion: 0.11
-Nodes (17): 10. Database Integrity Summary, 11. Database Design Boundaries, 12. Phase 3 Conclusion, 2.2 Relationships, 2.3 Important Constraints, 2. Dispute Model, 3. DisputeStatus Enum, 4. DisputeOrigin Enum (+9 more)
+Cohesion: 0.13
+Nodes (15): 10. Database Integrity Summary, 11. Database Design Boundaries, 12. Phase 3 Conclusion, 2.2 Relationships, 2.3 Important Constraints, 2. Dispute Model, 3. DisputeStatus Enum, 4. DisputeOrigin Enum (+7 more)
 
 ### Community 595 - "compilerOptions"
 Cohesion: 0.10
@@ -2051,15 +2071,15 @@ Nodes (19): compilerOptions, allowArbitraryExtensions, allowImportingTsExtension
 
 ### Community 597 - "ErrorFactory"
 Cohesion: 0.07
-Nodes (15): 10.1 Repository lookup, 10.2 Scheduler integration, 10.3 Expiration processing flow, 10.4 Important event gap, 10. Action Request Expiration Integration, 2. Controller Implementation, 6. Error Handling Classification, Controller execution flow (+7 more)
+Nodes (16): 10.1 Repository lookup, 10.2 Scheduler integration, 10.3 Expiration processing flow, 10.4 Important event gap, 10. Action Request Expiration Integration, 2. Controller Implementation, 6. Error Handling Classification, Controller execution flow (+8 more)
 
 ### Community 598 - "backend"
 Cohesion: 0.29
 Nodes (7): defaults, name, runs-on, run, defaults, backend, working-directory
 
-### Community 599 - "reset-password.service.ts"
-Cohesion: 0.05
-Nodes (20): authenticateSocket(), isSocketSessionStillAuthorized(), DisconnectOptions, disconnectSocketsForUser(), PasswordController, SessionController, AuthEmailService, PasswordRepository (+12 more)
+### Community 599 - "ForgotPasswordCacheService"
+Cohesion: 0.16
+Nodes (4): ForgotPasswordCacheService, ForgotPasswordService, ForgotPasswordSession, RetryUtil
 
 ### Community 600 - "Action Request Module — Phase 1: Overview and Architecture"
 Cohesion: 0.11
@@ -2069,13 +2089,9 @@ Nodes (19): 10. Redis and Caching, 11. Event Integration, 12. Current Implementa
 Cohesion: 0.29
 Nodes (7): "agreement_audits", agreement_audits_action_idx, agreement_audits_actorId_idx, agreement_audits_agreementId_created_at_idx, "agreements", agreements_createdById_idx, agreements_projectId_key
 
-### Community 602 - "3. Get Dispute by ID"
-Cohesion: 0.22
-Nodes (9): 3. Get Dispute by ID, Authentication, Backend Processing Flow, Endpoint, Path Parameters, Possible Errors, Purpose, Request Body (+1 more)
-
-### Community 603 - "DashboardPerspective"
-Cohesion: 0.46
-Nodes (5): NotificationBell(), NotificationBellProps, useDashboardPerspective(), DashboardPerspective, formatUnreadCount()
+### Community 602 - "project-asset.controller.ts"
+Cohesion: 0.33
+Nodes (4): 1. Actual asset routes, multipart fields, DTO validation state, ProjectAssetController, CreateProjectAssetDto, createProjectAssetSchema
 
 ### Community 604 - "frontend"
 Cohesion: 0.33
@@ -2085,29 +2101,29 @@ Nodes (6): VITE_API_BASE_URL, VITE_GOOGLE_CLIENT_ID, env, name, runs-on, fronten
 Cohesion: 0.60
 Nodes (5): "outbox_messages", outbox_messages_aggregateType_aggregateId_idx, outbox_messages_dedupeKey_key, outbox_messages_locked_at_idx, outbox_messages_status_next_attempt_at_idx
 
-### Community 606 - "users/routes/index.ts"
-Cohesion: 0.19
-Nodes (5): ProfileController, router, router, router, router
+### Community 606 - ".create"
+Cohesion: 0.22
+Nodes (4): ProfileController, CreateProfileDto, ProfileService, ProfileValidator
 
 ### Community 607 - "8. NegotiationContinuationService"
 Cohesion: 0.20
 Nodes (10): 8.1 Initial eligibility checks, 8.2 Interpret decisions, 8.3 Load Negotiation details, 8.4 Determine audit actor, 8.5 Apply outcome in a transaction, 8.6 Create execution audit, 8.7 Cache invalidation, 8. NegotiationContinuationService (+2 more)
 
-### Community 608 - "4. Creation Rules"
+### Community 608 - "authenticate"
+Cohesion: 0.11
+Nodes (22): 1. What the shipped limiter actually does, 2. Endpoint-specific limit inventory (all limits found), 3. Legitimate workflows that consume the shared bucket, 4. Findings and concrete recommendations, 5. Proposed differentiated policy (not applied), 6. What would change this assessment, Follow-up: shared authenticated mutation rate-limit policy review, Status vocabulary (+14 more)
+
+### Community 609 - "4. Creation Rules"
 Cohesion: 0.29
 Nodes (7): 4. Creation Rules, Rule 1 — Exactly two distinct participants, Rule 2 — Deadline must be in the future, Rule 3 — Domain association must match request type, Rule 4 — Request starts as PENDING, Rule 5 — Participants start as PENDING, Rule 6 — Request and participants are created using the supplied transaction
-
-### Community 609 - "12. Loading, Empty, and Error States"
-Cohesion: 0.25
-Nodes (8): 12.1 Loading, 12.2 Empty, 12.3 Existing Dispute, 12.4 Unauthorized, 12.5 Not Found, 12.6 Conflict, 12.7 Network or Server Failure, 12. Loading, Empty, and Error States
 
 ### Community 610 - "redis"
 Cohesion: 0.29
 Nodes (7): command, container_name, image, ports, restart, volumes, redis
 
-### Community 611 - "5. Error Handling"
-Cohesion: 0.20
-Nodes (10): 5.1 Authentication failure, 5.2 Invalid request body, 5.3 Action Request not found, 5.4 Request is no longer pending, 5.5 Request deadline has passed, 5.6 User is not a participant, 5.7 Duplicate participant response, 5.8 Event publishing failure (+2 more)
+### Community 611 - "13. Production Readiness Checklist"
+Cohesion: 0.29
+Nodes (7): 13. Production Readiness Checklist, API and Validation, Business Logic, Database, Events and Notifications, Redis, Remaining Lifecycle
 
 ### Community 612 - "Action Request Module — Phase 9: Testing Strategy, Edge Cases and Production Readiness"
 Cohesion: 0.25
@@ -2121,9 +2137,9 @@ Nodes (8): 13. Event Reliability and Consistency Findings, Finding 1 — Queue r
 Cohesion: 0.25
 Nodes (8): 3.1 Negotiation Workflow Tests, 3.2 Event Module Tests, 3. Existing Action Request Test Coverage, Test 1 — Continuation decision interpretation, Test 2 — Action Request creation integration, Test 3 — Completed Action Request delegates domain interpretation, Test 4 — Event Processor routes Action Request jobs, Test 5 — Event job deterministic IDs
 
-### Community 615 - "forgot-password.service.ts"
-Cohesion: 0.06
-Nodes (18): ForgotPasswordCacheService, AuthConstants, ForgotPasswordController, EmailService, ForgotPasswordService, OtpService, RegistrationCacheService, ForgotPasswordSession (+10 more)
+### Community 615 - "ActionRequestResponseCard.tsx"
+Cohesion: 0.31
+Nodes (8): ActionRequestDecision, ActionRequestResponseCard(), ActionRequestResponseCardProps, formatDateTime(), formatDecision(), labelStyle, NegotiationActionRequest, NegotiationActionRequestParticipant
 
 ### Community 616 - "4. ActionRequestService"
 Cohesion: 0.20
@@ -2133,21 +2149,17 @@ Nodes (9): 4.1 create(), 4.3 respond(), 4.4 expire(), 4. ActionRequestService, I
 Cohesion: 0.25
 Nodes (8): 8.1 Action Request Created, 8.2 Action Request Responded, 8.3 Action Request Expired, 8.4 Shared metadata, 8.5 Event audience, 8.6 Resource association, 8.7 Persistence, 8. Notification Factory
 
-### Community 618 - ".createPostSubmissionDispute"
-Cohesion: 0.23
-Nodes (7): 4. Service Layer, 8. Transaction and Data Consistency, Duplicate Protection, Transactional operations, DisputeService, CreateDisputeRequest, CreateDisputeResult
-
 ### Community 619 - "Phase 2B admin frontend verification record"
 Cohesion: 0.25
 Nodes (7): Authorization model verified, Commands executed, Covered behaviour, Environment, Known limitations, Phase 2B admin frontend verification record, Results
 
-### Community 620 - "7. Core Components"
-Cohesion: 0.22
-Nodes (9): 7.1 DisputeController, 7.2 DisputeService, 7.3 DisputeRepository, 7.4 DisputeHelperRepository, 7.5 DisputeClassificationMiddleware, 7.6 DisputeCache, 7.7 DisputeMapper, 7.8 DisputePublisher (+1 more)
+### Community 620 - "event.worker.ts"
+Cohesion: 0.21
+Nodes (7): bullConnection, JOB_NAMES, QUEUE_NAMES, QueueService, eventQueue, EventJobDto, QueueService
 
-### Community 621 - "platform-audit-metadata.schema.ts"
-Cohesion: 0.29
-Nodes (6): MAX_PLATFORM_AUDIT_METADATA_BYTES, platformAdminAuditMetadataSchema, PlatformAuditMetadata, platformAuditReasonSchema, platformOperatorHandleSchema, platformUserAuditMetadataSchema
+### Community 621 - "ActionRequestParticipantRepository"
+Cohesion: 0.15
+Nodes (4): 6.1 createMany(), 6. ActionRequestParticipantRepository, Method inventory, ActionRequestParticipantRepository
 
 ### Community 622 - "2. Redis Integration"
 Cohesion: 0.50
@@ -2157,17 +2169,17 @@ Nodes (4): 2.1 Redis connection, 2.2 Queue infrastructure, 2. Redis Integration,
 Cohesion: 0.50
 Nodes (4): 4.1 Deterministic job ID, 4.2 Retention window, 4. Event Job Deduplication, Important limitation
 
-### Community 624 - "6. Event Processor Integration"
-Cohesion: 0.50
-Nodes (4): 6. Event Processor Integration, Created, Expired, Responded
+### Community 624 - "3. Endpoint: Respond to Action Request"
+Cohesion: 0.25
+Nodes (8): 3. Endpoint: Respond to Action Request, DTO Validation, Endpoint, Headers, Path Parameters, Purpose, Request Body, Successful Response
 
-### Community 625 - "auth.controller.ts"
-Cohesion: 0.09
-Nodes (16): AuthController, RegistrationService, APP_ERROR_CODES, INVALID_LOGOUT_TOKEN_MESSAGE, JWT_ERROR_NAMES, uniformLogoutTokenError(), LoginDto, loginSchema (+8 more)
+### Community 625 - "workspace.mapper.ts"
+Cohesion: 0.20
+Nodes (6): WorkspaceMemberCache, MemberListResponse, MemberResponse, WorkspaceMapper, WorkspaceMemberMapper, WorkspaceMemberWithProfile
 
-### Community 626 - "Communication Integration Findings Inventory"
+### Community 626 - "Strus production-readiness report"
 Cohesion: 0.22
-Nodes (8): A. Contract and schema, B. Backend authorization and business rules, C. Socket.IO and realtime, Communication Integration Findings Inventory, D. Frontend integration, E. Tests and verification, F. Out of scope / not introduced, toMessageAttachmentResponse()
+Nodes (8): A. Scope, authority, and preservation, C. Reliability and security hardening, E. Gate evidence, F. Live local-stack evidence, G. Documentation parity, H. Remaining defects and decision gates, I. Final disposition, Strus production-readiness report
 
 ### Community 627 - "13. Recommended Test Implementation Order"
 Cohesion: 0.33
@@ -2181,9 +2193,9 @@ Nodes (6): 14. Production Readiness Checklist, API and frontend, Core lifecycle,
 Cohesion: 0.33
 Nodes (6): 15. Recommended Improvements, Priority 1 — Connect expiration publishing, Priority 2 — Make event delivery reliable, Priority 3 — Add durable idempotency, Priority 4 — Define scheduler deployment policy, Priority 5 — Add Action Request read caching only when justified
 
-### Community 630 - "eventPresentation.ts"
+### Community 630 - "11. Important Implementation Risks to Resolve"
 Cohesion: 0.33
-Nodes (6): EVENT_TYPES, EVENT_PRESENTATIONS, EventCategory, EventPresentation, PresentationSpec, UNKNOWN_PRESENTATION
+Nodes (6): 11.1 Request Validation (addressed), 11.2 Classification Reads Are Outside the Transaction, 11.3 Event Publishing Is Not Atomic with Database Creation, 11.4 Pagination Parameters Are Not Explicitly Validated, 11.5 Dispute Lifecycle Is Incomplete, 11. Important Implementation Risks to Resolve
 
 ### Community 631 - "9. Action Request Expiration Scheduler"
 Cohesion: 0.40
@@ -2221,13 +2233,13 @@ Nodes (5): 8.1 Event publishing failure, 8.2 Negotiation Continuation failure, 8
 Cohesion: 0.40
 Nodes (5): 9.1 Creation notification, 9.2 Response notification, 9.3 Expiration notification, 9.4 Missing context, 9. Event and Notification Tests
 
-### Community 640 - "13. Production Readiness Checklist"
-Cohesion: 0.29
-Nodes (7): 13. Production Readiness Checklist, API and Validation, Business Logic, Database, Events and Notifications, Redis, Remaining Lifecycle
+### Community 640 - "5. Recommended Implementation Order"
+Cohesion: 0.25
+Nodes (8): 5. Recommended Implementation Order, Phase A — Stabilize Existing Dispute Creation, Phase B — Add Dedicated Automated Tests, Phase C — Improve Event Reliability, Phase D — Implement Dispute Review, Phase E — Implement Formal Resolution, Phase F — Implement ActionRequest Integration, Phase G — Implement Dispute Closure
 
 ### Community 641 - "20261202120000_add_platform_admin/migration.sql"
-Cohesion: 0.23
-Nodes (14): "platform_admins", platform_admins_role_status_idx, platform_admins_status_idx, platform_admins_user_id_key, "platform_audit_logs", platform_audit_logs_action_idx, platform_audit_logs_actor_admin_id_created_at_idx, platform_audit_logs_actor_type_created_at_idx (+6 more)
+Cohesion: 0.19
+Nodes (16): "platform_admins", platform_admins_role_status_idx, platform_admins_status_idx, platform_admins_user_id_key, "platform_audit_logs", platform_audit_logs_action_idx, platform_audit_logs_actor_admin_id_created_at_idx, platform_audit_logs_actor_type_created_at_idx (+8 more)
 
 ### Community 642 - "Codebase Structure"
 Cohesion: 0.29
@@ -2249,57 +2261,137 @@ Nodes (7): "negotiations", negotiations_milestoneId_idx, negotiations_milestoneI
 Cohesion: 0.17
 Nodes (11): Authentication and authorization, Deployment, Environment, Limitations, Requirements, Scope (Phase 2B), Scripts, Setup (+3 more)
 
-### Community 648 - "15. Frontend Integration Acceptance Criteria"
-Cohesion: 0.40
-Nodes (5): 15. Frontend Integration Acceptance Criteria, Business Rules, Creation, Integration Testing, Retrieval
+### Community 647 - "Backend"
+Cohesion: 0.15
+Nodes (13): 4.11 `strus-backend/src/modules/execution/services/submission.service.ts`, 4.12 `strus-backend/src/modules/execution/controllers/milestone-extension.controller.ts`, 4.13 `strus-backend/src/modules/execution/middleware/project-asset-upload.middleware.ts`, 4.14 `strus-backend/src/modules/execution/utils/project-asset-workflow.ts` (new), 4.16 `strus-backend/src/modules/execution/mappers/project-asset.mapper.ts`, 4.17 `strus-backend/src/modules/execution/controllers/project-asset.controller.ts`, 4.2 `strus-backend/src/modules/execution/routes/submission.routes.ts`, 4.4 `strus-backend/src/modules/execution/utils/milestone-deadline.util.ts` (+5 more)
 
-### Community 649 - "12. Critical Integration Findings"
-Cohesion: 0.25
-Nodes (8): 12. Critical Integration Findings, Finding 1 — Negotiation acceptance and Action Request creation are atomic, Finding 2 — Action Request response and domain continuation are not atomic, Finding 3 — Event publishing can interrupt domain processing, Finding 4 — Dispute Continuation is only partially represented, Finding 5 — Expiration scheduler does not publish expiration events, Finding 6 — Event recipient resolution supports both domain associations, Finding 7 — Event factory uses the current project and agreement context
+### Community 649 - "2. Negotiation Integration"
+Cohesion: 0.29
+Nodes (7): 2.1 Where integration happens, 2.2 When an Action Request is created, 2.3 Action Request creation, 2.4 Participants, 2.5 Transaction boundary, 2.6 Negotiation acceptance audit, 2. Negotiation Integration
 
 ### Community 650 - "test-api.js"
 Cohesion: 0.50
 Nodes (3): http, options, req
 
-### Community 651 - "6. Starting the Backend and Worker"
-Cohesion: 0.40
-Nodes (5): 6. Starting the Backend and Worker, API server, Event worker, Production API server, Production build
+### Community 651 - "platform-admin-management.mapper.ts"
+Cohesion: 0.23
+Nodes (9): PlatformAdminDetailRow, PlatformAdminListRow, PlatformAdminManagementMapper, PlatformAuditRow, toIso(), toProfile(), toUser(), PLATFORM_ADMIN_DETAIL_SELECT (+1 more)
 
 ### Community 652 - "8. Redis Testing"
 Cohesion: 0.40
 Nodes (5): 8.1 Detail Cache, 8.2 Milestone Cache, 8.3 Cache Invalidation, 8.4 Redis Failure Scenarios, 8. Redis Testing
 
-### Community 654 - "9. Event and Notification Testing"
+### Community 653 - "9. Event and Notification Testing"
 Cohesion: 0.33
 Nodes (6): 9.1 Dispute Created Event, 9.2 Recipient Resolution, 9.3 Resolution-Proposed Event, 9.4 Notification Persistence, 9.5 Event Publishing Failure, 9. Event and Notification Testing
 
-### Community 655 - "Testing Patterns"
-Cohesion: 0.20
-Nodes (9): Common Patterns, Coverage, Mocking, Test File Organization, Test Framework, Test Structure, Test Types, Testing Patterns (+1 more)
+### Community 654 - "3. Final Implementation Matrix"
+Cohesion: 0.29
+Nodes (7): 3.1 Core Action Request functionality, 3.2 Negotiation and Execution integration, 3.3 Dispute integration, 3.4 API and frontend support, 3.5 Events and infrastructure, 3.6 Testing, 3. Final Implementation Matrix
+
+### Community 655 - ".markConversationAsRead"
+Cohesion: 0.15
+Nodes (9): C. Backend implementation, Cache and realtime, Message send, reply, and attachment flow, Moderation, Read state and receipts, Routes and request validation, B. Backend authorization and business rules, MarkConversationReadDto (+1 more)
+
+### Community 656 - "eslint-config-prettier"
+Cohesion: 0.29
+Nodes (6): eslint-config-prettier, @eslint/js, typescript-eslint, eslint-config-prettier@^10.1.8, @eslint/js@^10.0.1, typescript-eslint@^8.62.1
 
 ### Community 657 - "Execution Module — Part 5 Findings Inventory"
 Cohesion: 0.50
 Nodes (3): Execution Module — Part 5 Findings Inventory, Product-decision gates (do not implement without approval), Verification status
 
-### Community 664 - "AdminLoginPage.tsx"
-Cohesion: 0.15
-Nodes (12): Input, InputProps, LoginLocationState, AdminLoginFormValues, adminLoginSchema, AdminEnv, AdminEnvSource, createAdminEnv() (+4 more)
+### Community 658 - "plugins/index.ts"
+Cohesion: 0.19
+Nodes (9): compression, helmet, compression@^1.8.1, helmet@^8.2.0, compressionMiddleware, corsMiddleware, helmetMiddleware, permissionsPolicyMiddleware() (+1 more)
+
+### Community 661 - "negotiation.socket.ts"
+Cohesion: 0.19
+Nodes (7): 11. Publisher coverage and workflow gaps, 13. Scheduler hardening, NegotiationSocket, NegotiationAcceptedEvent, NegotiationActionRequestCreatedEvent, NegotiationDeclinedEvent, NegotiationExpiredEvent
+
+### Community 662 - "otp.service.ts"
+Cohesion: 0.10
+Nodes (10): AuthConstants, RedisKeys, EmailService, OtpService, RegistrationCacheService, VerificationService, RegistrationSession, OtpUtil (+2 more)
+
+### Community 663 - "AppError"
+Cohesion: 0.03
+Nodes (69): 1. Gap matrix, Error Handling, express, multer, AppError, ConflictError, errorMiddleware(), notFoundMiddleware() (+61 more)
+
+### Community 664 - "AdminAdministratorsPage.tsx"
+Cohesion: 0.07
+Nodes (51): Ownership results, Input, InputProps, PageHeader(), PageHeaderProps, StatusBadgeProps, StatusBadgeTone, PlatformAdminManagementApi (+43 more)
+
+### Community 666 - "2. Existing Dispute-Related Test Coverage"
+Cohesion: 0.50
+Nodes (4): 2.1 Dispute Recipient Resolution, 2.2 Event Processor Routing, 2.3 Client-Only Dispute Creation, 2. Existing Dispute-Related Test Coverage
+
+### Community 667 - "3.1 Create Controller"
+Cohesion: 0.11
+Nodes (14): 3.1 Create Controller, Step 10 — Invalidate Redis cache, Step 11 — Return the response, Step 1 — Identify the authenticated user, Step 2 — Read the milestone ID, Step 3 — Read the request body, Step 4 — Retrieve creation context, Step 5 — Verify execution access (+6 more)
+
+### Community 668 - "Dispute Ruling and Continuation — Approval Required"
+Cohesion: 0.22
+Nodes (8): 1. Evidence that approval does not exist, 2. Structural conflict in the current schema, 3. Unresolved decisions, 4. Proposed ruling contract (proposal only — NOT approved), 5. Work that can proceed without these approvals, 6. Work that must remain stopped, 7. Minimum approval format, Dispute Ruling and Continuation — Approval Required
+
+### Community 669 - "admin-dispute.mapper.ts"
+Cohesion: 0.26
+Nodes (9): AdminDisputeDetailRow, AdminDisputeListRow, AdminDisputeMapper, toIso(), toProfile(), toUser(), UserSummary, ADMIN_DISPUTE_DETAIL_SELECT (+1 more)
 
 ### Community 671 - "strus-admin/.oxlintrc.json"
 Cohesion: 0.33
 Nodes (5): plugins, rules, react/only-export-components, react/rules-of-hooks, $schema
 
-### Community 673 - "2. Existing functionality"
-Cohesion: 0.50
-Nodes (3): 2. Existing functionality, Frontend, Milestone extensions
+### Community 673 - ".upload"
+Cohesion: 0.17
+Nodes (11): 4.1 `strus-backend/src/core/storage/cloudinary.service.ts`, 1. Avatars, 4. Workspace communication attachments, Audit constraints, Baseline reconciliation, Category inventory, Cloudinary / legacy file exposure inventory, Database records that can still permit permanent public access (+3 more)
 
-### Community 675 - "validateAssetFiles"
-Cohesion: 0.50
-Nodes (4): 5.3 Frontend tests, 5. Test strategy, sanitizeAssetFileName(), validateAssetFiles()
+### Community 675 - "project-asset.mapper.ts"
+Cohesion: 0.21
+Nodes (7): AssetFileRecord, AssetRecord, CreatorRecord, displayName(), ProjectAssetMapper, VisibilityRecord, getAssetDeliveryMode()
 
-### Community 676 - "7. Risks / partial / unverified"
+### Community 676 - "strus-frontend/src/lib/device/device-info.ts"
+Cohesion: 0.67
+Nodes (3): DeviceInformation, generateId(), getDeviceInformation()
+
+### Community 686 - "negotiation.notification.factory.ts"
+Cohesion: 0.17
+Nodes (8): NegotiationNotificationContext, NegotiationNotificationFactory, NegotiationPublisher, NegotiationRecipientResolver, NegotiationAcceptedJobData, NegotiationCreatedJobData, NegotiationDeclinedJobData, NegotiationExpiredJobData
+
+### Community 688 - "Strus Admin Panel — Stage 1 Audit and Gap Matrix"
+Cohesion: 0.29
+Nodes (6): 2. Test evidence from this audit, 3. Environment findings, 4. Security findings, 5. What can proceed without further approval, 6. What is blocked, Strus Admin Panel — Stage 1 Audit and Gap Matrix
+
+### Community 690 - "4. Unit Testing Strategy"
 Cohesion: 0.50
-Nodes (4): 7. Risks / partial / unverified, Partial by design, Risks, Unverified
+Nodes (4): 4.1 Classification Tests, 4.2 Service Tests, 4.3 Mapper Tests, 4. Unit Testing Strategy
+
+### Community 691 - "5. Controller Integration Testing"
+Cohesion: 0.50
+Nodes (4): 5.1 Create Dispute, 5.2 Retrieve Dispute by ID, 5.3 Retrieve Dispute by Milestone, 5. Controller Integration Testing
+
+### Community 693 - "Communication Integration Findings Inventory"
+Cohesion: 0.25
+Nodes (7): A. Contract and schema, C. Socket.IO and realtime, Communication Integration Findings Inventory, D. Frontend integration, E. Tests and verification, F. Out of scope / not introduced, toMessageAttachmentResponse()
+
+### Community 698 - "users/routes/index.ts"
+Cohesion: 0.27
+Nodes (5): router, router, router, router, router
+
+### Community 703 - "6. Event Processor Integration"
+Cohesion: 0.50
+Nodes (4): 6. Event Processor Integration, Created, Expired, Responded
+
+### Community 704 - "EventScheduler"
+Cohesion: 0.11
+Nodes (11): 2026-11-27 — Cache / events / jobs / socket fixes, 2026-11-27 — Continuation baseline and re-verification start, 2026-11-27 — Continuation re-verification and additional safe fixes, 2026-11-27 — Final verification (after all code edits), 2026-11-27 — Frontend and auth rate-limit/OTP fixes, 2026-11-27 — Program Initialization, 2026-11-27 — Workspace / agreement / action-request fixes, Batches (+3 more)
+
+### Community 705 - "6. Database and Transaction Testing"
+Cohesion: 0.40
+Nodes (5): 6.1 Pre-Submission Transaction, 6.2 Post-Submission Transaction, 6.3 Transaction Rollback, 6.4 Duplicate Creation, 6. Database and Transaction Testing
+
+### Community 706 - "ref_zod"
+Cohesion: 0.05
+Nodes (30): ChangePasswordInput, LoginDto, loginSchema, LogoutDto, logoutSchema, PASSWORD_MAX_BYTES, passwordSchema, RefreshTokenDto (+22 more)
 
 ## Ambiguous Edges - Review These
 - `Execution Database Design (Entities & Relationships)` → `Event Module (Centralized Notification Infrastructure)`  [AMBIGUOUS]
@@ -2308,23 +2400,23 @@ Nodes (4): 7. Risks / partial / unverified, Partial by design, Risks, Unverified
   docs/API/event.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **236 isolated node(s):** `ACCOUNT_SUSPENDED`, `AGREEMENT_LOCKED`, `AGREEMENT_NOT_FOUND`, `AVATAR_NOT_FOUND`, `AVATAR_UPLOAD_FAILED` (+231 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4398 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **252 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **239 isolated node(s):** `ACCOUNT_SUSPENDED`, `AGREEMENT_LOCKED`, `AGREEMENT_NOT_FOUND`, `AVATAR_NOT_FOUND`, `AVATAR_UPLOAD_FAILED` (+234 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4527 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **255 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AppError` connect `AppError` to `Backend Error Codes`, `platform-admin-policy.test.ts`, `message.service.ts`, `CommunicationCache`, `execution.repository.ts`, `.update`, `AuthenticatedRequest`, `validate-upload-content.ts`, `ConversationRepository`, `MessageRepository`, `platform-admin-provisioning.service.ts`, `.getReadReceipts`, `.ensureExecutionAccess`, `Coding Conventions`, `submission.service.ts`, `project-asset-workflow.test.ts`, `session.service.ts`, `ref_zod`, `Action Request Module — Phase 10: Final Technical Audit, Implementation Matrix and Critical Gaps`, `negotiation.service.ts`, `ref_node_assert`, `events-module.test.ts`, `strus_backend_src_generated_prisma_enums`, `.executeTransition`, `express`, `communication.socket.ts`, `ProjectRepository`, `ErrorFactory`, `admin-user.dto.ts`, `auth.middleware.ts`, `reset-password.service.ts`, `users/services/profile.service.ts`, `safeJsonGet`, `DisputeRepository`, `forgot-password.service.ts`, `ProjectAssetRepository`, `message-upload.middleware.ts`, `.createPostSubmissionDispute`, `dispute.controller.ts`, `auth.controller.ts`, `DisputeHelperRepository`, `Part 4 — Project Asset Functionality Audit`?**
-  _High betweenness centrality (0.085) - this node is a cross-community bridge._
+- **Why does `AppError` connect `AppError` to `Backend Error Codes`, `.login`, `PlatformAdminRepository`, `events-module.test.ts`, `profile.cache.ts`, `.markConversationAsRead`, `communication-remediation.test.ts`, `CommunicationCache`, `otp.service.ts`, `platform-admin-management.service.ts`, `3.1 Create Controller`, `milestone-extension.test.ts`, `.update`, `project-asset.mapper.ts`, `AuthenticatedRequest`, `Part 4 Milestone-Extension Audit`, `project-asset-workflow.test.ts`, `AgreementParticipantRepository`, `MessageRepository`, `submission.service.ts`, `.createPostSubmissionDispute`, `PlatformAdminManagementController`, `.create`, `ref_node_assert`, `Dispute Module — Internal Implementation Architecture`, `services/workspace.service.ts`, `Action Request Module — Phase 10: Final Technical Audit, Implementation Matrix and Critical Gaps`, `negotiation.service.ts`, `strus_backend_src_generated_prisma_enums`, `platform-admin.ts`, `WorkspaceRepository`, `ProjectPermissionService`, `.get`, `ErrorFactory`, `admin-user.dto.ts`, `AppError`, `ForgotPasswordCacheService`, `users/services/profile.service.ts`, `.create`, `authenticate`, `AgreementAuditCache`, `ProjectAssetRepository`, `ConversationPermissionService`, `DisputeCache`, `WorkspaceCache`, `AuthController`, `cloudinary.service.ts`?**
+  _High betweenness centrality (0.092) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `AppError` (e.g. with `HIGH 2 — Business errors are inconsistent` and `12.3 Error Normalization`) actually correct?**
   _`AppError` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `ACCOUNT_SUSPENDED`, `AGREEMENT_LOCKED`, `AGREEMENT_NOT_FOUND` to the rest of the system?**
-  _236 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _239 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Backend Error Codes` be split into smaller, more focused modules?**
-  _Cohesion score 0.016129032258064516 - nodes in this community are weakly interconnected._
-- **Why does `ErrorCode` connect `Backend Error Codes` to `AppError`, `platform-admin-policy.test.ts`, `data-integrity-regressions.test.ts`, `message.service.ts`, `execution.repository.ts`, `AuthenticatedRequest`, `validate-upload-content.ts`, `platform-admin-provisioning.service.ts`, `submission.service.ts`, `Coding Conventions`, `project-asset-workflow.test.ts`, `session.service.ts`, `ref_zod`, `negotiation.service.ts`, `ref_node_assert`, `events-module.test.ts`, `strus_backend_src_generated_prisma_enums`, `admin-user.dto.ts`, `reset-password.service.ts`, `auth.middleware.ts`, `users/services/profile.service.ts`, `safeJsonGet`, `forgot-password.service.ts`, `message-upload.middleware.ts`, `dispute.controller.ts`, `auth.controller.ts`, `schema.ts`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+  _Cohesion score 0.015748031496062992 - nodes in this community are weakly interconnected._
+- **Why does `ErrorCode` connect `Backend Error Codes` to `negotiation.service.ts`, `.update`, `strus_backend_src_generated_prisma_enums`, `users/services/profile.service.ts`, `events-module.test.ts`, `project-asset-workflow.test.ts`, `submission.service.ts`, `WorkspaceCache`, `communication-remediation.test.ts`, `AppError`, `AppError`, `admin-user.dto.ts`, `ref_node_assert`, `platform-admin-management.service.ts`, `otp.service.ts`, `services/workspace.service.ts`, `milestone-extension.test.ts`, `cloudinary.service.ts`?**
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

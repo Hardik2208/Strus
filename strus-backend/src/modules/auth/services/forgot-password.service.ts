@@ -6,6 +6,7 @@ import { AppError } from "../../../core/errors/AppError.js";
 import { ErrorCode } from "../../../core/errors/ErrorCodes.js";
 import { JwtUtil } from "../utils/jwt.util.js";
 import { AuthRepository } from "../repositories/auth.repository.js";
+import { logger } from "../../../core/logger/logger.js";
 
 import { ForgotPasswordCacheService } from "../cache/forgot-password-cache.service.js";
 
@@ -92,13 +93,26 @@ export class ForgotPasswordService {
         session
       );
 
+      // Fire-and-forget email delivery. If the provider rejects the email,
+      // log the error for operators but do not reveal failure to the user
+      // (anti-enumeration: the client cannot distinguish between a successful
+      // send and a provider failure).
       void AuthEmailService
         .sendForgotPasswordOtp(
           user.email,
             "there",
           otp
         )
-        .catch(console.error);
+        .catch((emailError: unknown) => {
+          logger.error(
+            {
+              err: emailError,
+              email,
+              stage: "resend-forgot-password-otp",
+            },
+            "Forgot password OTP email delivery failed"
+          );
+        });
 
       return;
     }
@@ -133,13 +147,26 @@ export class ForgotPasswordService {
         ).toISOString(),
     });
 
+    // Fire-and-forget email delivery. If the provider rejects the email,
+    // log the error for operators but do not reveal failure to the user
+    // (anti-enumeration: the client cannot distinguish between a successful
+    // send and a provider failure).
     void AuthEmailService
       .sendForgotPasswordOtp(
         user.email,
           "there",
         otp
       )
-      .catch(console.error);
+      .catch((emailError: unknown) => {
+        logger.error(
+          {
+            err: emailError,
+            email,
+            stage: "send-forgot-password-otp",
+          },
+          "Forgot password OTP email delivery failed"
+        );
+      });
   }
 
   // ==================================================

@@ -1,6 +1,9 @@
+import {
+  Prisma,
+} from "../../../generated/prisma/client.js";
+
 import type {
   Milestone,
-  Prisma,
 } from "../../../generated/prisma/client.js";
 
 import {
@@ -186,7 +189,10 @@ private static async createExecutionPlanInternal(
   // Validation
   // ------------------------------------------
 
-  let totalAllocation = 0;
+  // Accumulate money with exact Decimal arithmetic. Using a JavaScript
+  // number here would introduce floating-point error across milestones and
+  // make the budget comparison unreliable for large or high-precision values.
+  let totalAllocation = new Prisma.Decimal(0);
 
   const participantIds = new Set<string>();
 
@@ -246,8 +252,9 @@ private static async createExecutionPlanInternal(
           milestone.revisionLimit
         );
 
-        totalAllocation +=
-          milestone.paymentAllocation;
+        totalAllocation = totalAllocation.plus(
+          new Prisma.Decimal(milestone.paymentAllocation)
+        );
 
         milestonesToCreate.push({
           projectId,
@@ -288,8 +295,7 @@ private static async createExecutionPlanInternal(
   }
 
   if (
-    Number(totalAllocation) !==
-    Number(agreement.budget)
+    !totalAllocation.equals(agreement.budget)
   ) {
     throw new AppError(
       "Milestone payment allocation must equal the agreement budget.",

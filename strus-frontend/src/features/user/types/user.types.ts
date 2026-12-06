@@ -30,6 +30,9 @@ export interface ProfileResponse {
 }
 
 export interface AvatarResponse {
+  // avatarUrl is intentionally null: permanent Cloudinary URLs are not
+  // exposed. Clients must fetch a short-lived signed URL through
+  // GET /users/me/avatar/access-url.
   avatarUrl: string | null;
   avatarPublicId: string | null;
 }

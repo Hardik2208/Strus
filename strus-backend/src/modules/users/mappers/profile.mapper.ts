@@ -12,7 +12,7 @@ export class ProfileMapper {
       firstName: profile.firstName,
       lastName: profile.lastName,
       bio: profile.bio,
-      avatarUrl: profile.avatarUrl,
+      avatarUrl: null,
       countryCode: profile.countryCode,
       timezone: profile.timezone,
       createdAt: profile.createdAt,
@@ -29,7 +29,7 @@ export class ProfileMapper {
       firstName: profile.firstName,
       lastName: profile.lastName,
       bio: profile.bio,
-      avatarUrl: profile.avatarUrl,
+      avatarUrl: null,
       countryCode: profile.countryCode,
       timezone: profile.timezone,
       createdAt: profile.createdAt,
@@ -41,8 +41,10 @@ export class ProfileMapper {
   profile: UserProfile
 ): AvatarResponse {
   return {
-    avatarUrl: profile.avatarUrl,
-
+    // avatarUrl is intentionally null: permanent Cloudinary URLs are not
+    // exposed. The client must fetch a short-lived signed URL through
+    // the avatar access-url endpoint.
+    avatarUrl: null,
     avatarPublicId: profile.avatarPublicId,
   };
 }

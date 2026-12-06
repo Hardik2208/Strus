@@ -1,15 +1,11 @@
-import { eventQueue } from "../../../core/queues/queues/event.queue.js";
+/**
+ * DEPRECATED — BullMQ event producer removed.
+ *
+ * The transactional outbox is the single authoritative delivery mechanism.
+ * See `core/queues/queue.service.ts` for the full rationale.
+ *
+ * New event notifications must use `enqueueEventJob` / `addEventJob` from
+ * `modules/event/utils/add-event-job.ts`.
+ */
 
-import type { EventJobDto } from "../dtos/event-job.dto.js";
-
-export class QueueService {
-  static async enqueueEvent(job: EventJobDto): Promise<void> {
-    await eventQueue.add(
-      job.type,
-      job,
-      {
-        jobId: crypto.randomUUID(),
-      }
-    );
-  }
-}
+export {};

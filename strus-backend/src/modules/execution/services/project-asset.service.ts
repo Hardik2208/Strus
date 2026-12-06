@@ -18,6 +18,10 @@ import { ProjectAssetValidator } from "../validators/project-asset.validator.js"
 import { ProjectAssetCache } from "../cache/project-asset.cache.js";
 import { ProjectAssetMapper } from "../mappers/project-asset.mapper.js";
 import {
+  DEFAULT_UPLOAD_CONCURRENCY,
+  withConcurrency,
+} from "../../../core/utils/concurrency.js";
+import {
   buildAssetFilePersistenceData,
   canViewAsset,
   getAssetDeliveryMode,
@@ -160,24 +164,39 @@ export class ProjectAssetService {
     const uploaded: UploadedAssetFile[] = [];
 
     try {
-      for (const file of files) {
-        const resourceType =
-          this.determineResourceType(file.mimetype);
+      const results = await withConcurrency(
+        files,
+        async (file) => {
+          const resourceType =
+            this.determineResourceType(file.mimetype);
 
-        const upload =
-          await CloudinaryService.upload(file.buffer, {
-            folder: PROJECT_ASSET_AUTHENTICATED_FOLDER,
-            resourceType,
-            // Server-generated public ID; never trust a client filename.
-            publicId: randomUUID(),
-            // Authenticated resources cannot be fetched by permanent URL.
-            type: "authenticated",
-          });
+          const upload =
+            await CloudinaryService.upload(file.buffer, {
+              folder: PROJECT_ASSET_AUTHENTICATED_FOLDER,
+              resourceType,
+              // Server-generated public ID; never trust a client filename.
+              publicId: randomUUID(),
+              // Authenticated resources cannot be fetched by permanent URL.
+              type: "authenticated",
+            });
 
-        uploaded.push({
-          upload,
-          file,
-        });
+          return { upload, file };
+        },
+        DEFAULT_UPLOAD_CONCURRENCY
+      );
+
+      // Collect successful uploads in input order for cleanup on failure.
+      for (const result of results) {
+        if (result.error === null && result.value) {
+          uploaded.push(result.value);
+        }
+      }
+
+      const firstError = results.find((r) => r.error !== null);
+
+      if (firstError) {
+        await this.cleanupUploads(uploaded);
+        throw firstError.error;
       }
 
       return uploaded;

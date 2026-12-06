@@ -25,4 +25,16 @@ router.delete(
   AvatarController.remove
 );
 
+router.get(
+  "/me/avatar/access-url",
+  authenticate,
+  AvatarController.getAccessUrl
+);
+
+router.get(
+  "/:userId/avatar/access-url",
+  authenticate,
+  AvatarController.getAccessUrlForUser
+);
+
 export default router;

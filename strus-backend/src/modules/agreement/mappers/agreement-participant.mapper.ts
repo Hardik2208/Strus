@@ -60,9 +60,8 @@ export class AgreementParticipantMapper {
                       participant.user.profile
                         .lastName,
 
-                    avatarUrl:
-                      participant.user.profile
-                        .avatarUrl,
+                    // Never expose the permanent Cloudinary URL.
+                    avatarUrl: null,
                   }
                 : null,
           }
@@ -171,8 +170,8 @@ export class AgreementParticipantMapper {
       lastName:
         inviterProfile?.lastName ?? null,
 
-      avatarUrl:
-        inviterProfile?.avatarUrl ?? null,
+      // Never expose the permanent Cloudinary URL.
+      avatarUrl: null,
     },
   };
 }

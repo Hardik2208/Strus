@@ -10,6 +10,21 @@ import type {
 
 export class SubmissionRepository {
   // ==================================================
+  // Transaction Boundary
+  // ==================================================
+
+  /**
+   * Opens a transaction for submission review orchestration. Keeping the
+   * transaction boundary in the repository lets the service compose atomic
+   * review operations without importing the global Prisma client.
+   */
+  static withTransaction<T>(
+    callback: (tx: Prisma.TransactionClient) => Promise<T>
+  ): Promise<T> {
+    return prisma.$transaction(callback);
+  }
+
+  // ==================================================
   // Create Submission
   // ==================================================
 

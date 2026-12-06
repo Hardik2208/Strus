@@ -33,7 +33,8 @@ function toProfile(
     firstName: profile.firstName,
     lastName: profile.lastName,
     fullName: fullName || profile.username,
-    avatarUrl: profile.avatarUrl,
+    // Never expose the permanent Cloudinary URL.
+    avatarUrl: null,
   };
 }
 
@@ -144,7 +145,8 @@ export class PlatformAdminManagementMapper {
             fullName:
               `${user.profile.firstName} ${user.profile.lastName}`.trim() ||
               user.profile.username,
-            avatarUrl: user.profile.avatarUrl,
+            // Never expose the permanent Cloudinary URL.
+            avatarUrl: null,
           }
         : null,
       platformAdmin: user.platformAdmin,

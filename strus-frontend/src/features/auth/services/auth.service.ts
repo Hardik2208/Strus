@@ -64,10 +64,41 @@ export const authService = {
     }
   },
   async logout() {
+    const refreshToken = tokenManager.getRefreshToken();
+    let sessionRevoked = false;
+
     try {
-      const refreshToken = tokenManager.getRefreshToken();
       await apiClient.post("/auth/logout", { refreshToken });
-    } finally {
+      // If we get any response (success or error), the backend processed the
+      // logout request. The session is revoked on the server.
+      sessionRevoked = true;
+    } catch (error: unknown) {
+      // Network error or other failure. We cannot know for certain whether
+      // the backend processed the logout before the connection failed.
+      // Attempt reconciliation: check if the session is still valid by
+      // calling /auth/me. If it succeeds, the session is still active and
+      // we must preserve local state. If it fails, the session was likely
+      // revoked and we can safely clear local state.
+      const axiosError = error as { response?: { status?: number } };
+
+      // If the backend returned ANY HTTP response, it processed the logout.
+      if (axiosError?.response) {
+        sessionRevoked = true;
+      } else {
+        // Network error — ambiguous outcome. Try to verify session validity.
+        try {
+          await apiClient.get("/auth/me");
+          // Session is still valid — preserve local state and report failure.
+          throw error;
+        } catch {
+          // /auth/me also failed — session is likely revoked.
+          // Clear local state for safety.
+          sessionRevoked = true;
+        }
+      }
+    }
+
+    if (sessionRevoked) {
       socketManager.disconnect();
       useAuthStore.getState().clearAuth();
       tokenManager.clearTokens();
@@ -76,9 +107,27 @@ export const authService = {
   },
 
   async logoutAll() {
+    let sessionRevoked = false;
+
     try {
       await apiClient.post("/auth/logout-all");
-    } finally {
+      sessionRevoked = true;
+    } catch (error: unknown) {
+      const axiosError = error as { response?: { status?: number } };
+
+      if (axiosError?.response) {
+        sessionRevoked = true;
+      } else {
+        try {
+          await apiClient.get("/auth/me");
+          throw error;
+        } catch {
+          sessionRevoked = true;
+        }
+      }
+    }
+
+    if (sessionRevoked) {
       socketManager.disconnect();
       useAuthStore.getState().clearAuth();
       tokenManager.clearTokens();

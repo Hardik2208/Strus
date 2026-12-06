@@ -41,8 +41,17 @@ export function areAttachmentsAllowedForConversation(
 }
 
 /**
- * Legacy rows store a public http(s) Cloudinary URL. New rows store an empty
- * URL because their assets are authenticated and need signed delivery.
+ * Determines the Cloudinary delivery type of a stored attachment.
+ *
+ * Legacy rows store a public http(s) Cloudinary URL and were uploaded with
+ * `type: "upload"`. New rows store an empty URL because their assets are
+ * authenticated and need signed delivery.
+ *
+ * IMPORTANT: this only selects the correct Cloudinary asset type for signing
+ * and deletion. It must never be used to decide whether to expose the stored
+ * URL. The attachment URL endpoint always returns a short-lived signed URL,
+ * even for legacy `upload` assets, so the permanent public URL is never
+ * returned by the API.
  */
 export function resolveMessageAttachmentDeliveryType(
   url: string | null | undefined

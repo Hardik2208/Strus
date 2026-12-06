@@ -26,12 +26,26 @@ import type { WorkspaceInvitationResponse } from "../interfaces/workspace-invita
 import type {InvitationListResponse} from "../interfaces/invitation-list-response.interface.js"
 import type { AuditQueryDto } from "../dtos/audit-query.dto.js";
 import type { WorkspaceAuditListResponse } from "../interfaces/workspace-audit-list-response.interface.js";
-import { WorkspaceAuditMapper } from "../mappers/workspace-audit.mapper.js";
+import {
+  WorkspaceAuditMapper,
+  getAuditTargetUserId,
+} from "../mappers/workspace-audit.mapper.js";
 import { WorkspaceAuditRepository } from "../repositories/workspace-audit.repository.js";
 import { AuditAction } from "../../../generated/prisma/enums.js";
 import { ConversationService } from "../../communication/services/conversation.service.js";
 import { ConversationParticipantRepository } from "../../communication/repositories/conversation-participant.repository.js";
 import { canListWorkspaceInvitations } from "../utils/invitation-access.js";
+
+import { prisma } from "../../../core/database/prisma.js";
+import { getIO } from "../../../core/socket/socket.js";
+import { SocketEvents } from "../../../core/socket/socket-events.js";
+import { leaveConversationRooms } from "../../../core/socket/leave-conversation-rooms.js";
+import { WorkspacePublisher } from "../../event/publishers/workspace.publisher.js";
+import { WorkspaceCache } from "../cache/workspace.cache.js";
+import { WorkspaceMemberCache } from "../cache/workspace-member.cache.js";
+import { WorkspaceInvitationCache } from "../cache/workspace-invitation.cache.js";
+import { ProjectCache } from "../../project/cache/project.cache.js";
+import { ConversationRepository } from "../../communication/repositories/conversation.repository.js";
 
 export class WorkspaceService {
 
@@ -742,8 +756,14 @@ await WorkspaceAuditRepository.create(tx, {
 
   entityId: invitation.id,
 
+  // Store minimal identity alongside the ID so activity rendering never
+  // needs to display a raw UUID. Historical records without these fields
+  // are resolved in the audit mapper.
   metadata: {
     invitedUserId: user.id,
+    invitedUsername: user.profile?.username ?? null,
+    invitedFirstName: user.profile?.firstName ?? null,
+    invitedLastName: user.profile?.lastName ?? null,
   },
 });
 
@@ -1376,6 +1396,11 @@ static async transferOwnership(
     WorkspaceRole.OWNER
   );
 
+  // Resolve the new owner's identity once so the audit event carries a
+  // human-readable label instead of a raw UUID.
+  const [newOwnerIdentity] =
+    await WorkspaceRepository.findUsersByIds([newOwnerId]);
+
   await WorkspaceAuditRepository.create(tx, {
   workspaceId,
   actorId: ownerId,
@@ -1386,6 +1411,12 @@ static async transferOwnership(
   metadata: {
     previousOwnerId: ownerId,
     newOwnerId,
+    newOwnerUsername:
+      newOwnerIdentity?.profile?.username ?? null,
+    newOwnerFirstName:
+      newOwnerIdentity?.profile?.firstName ?? null,
+    newOwnerLastName:
+      newOwnerIdentity?.profile?.lastName ?? null,
   },
 });
 
@@ -1429,10 +1460,76 @@ static async getAuditLogs(
       limit
     );
 
+  // Resolve target identities for historical records that stored only an ID.
+  // New records carry identity in metadata and are skipped here. One batch
+  // query per page, never per activity item.
+  const unresolvedTargetIds = new Set<string>();
+
+  for (const log of logs) {
+    const targetId =
+      getAuditTargetUserId(log);
+
+    if (!targetId) {
+      continue;
+    }
+
+    const metadata =
+      log.metadata &&
+      typeof log.metadata === "object" &&
+      !Array.isArray(log.metadata)
+        ? (log.metadata as Record<string, unknown>)
+        : {};
+
+    const hasStoredIdentity =
+      log.action === "INVITATION_CREATED"
+        ? Boolean(
+            metadata.invitedUsername ||
+              metadata.invitedFirstName ||
+              metadata.invitedLastName
+          )
+        : Boolean(
+            metadata.newOwnerUsername ||
+              metadata.newOwnerFirstName ||
+              metadata.newOwnerLastName
+          );
+
+    if (!hasStoredIdentity) {
+      unresolvedTargetIds.add(targetId);
+    }
+  }
+
+  const resolvedUsers =
+    new Map<
+      string,
+      {
+        id: string;
+        username: string | null;
+        firstName: string | null;
+        lastName: string | null;
+      }
+    >();
+
+  if (unresolvedTargetIds.size > 0) {
+    const users =
+      await WorkspaceRepository.findUsersByIds(
+        Array.from(unresolvedTargetIds)
+      );
+
+    for (const user of users) {
+      resolvedUsers.set(user.id, {
+        id: user.id,
+        username: user.profile?.username ?? null,
+        firstName: user.profile?.firstName ?? null,
+        lastName: user.profile?.lastName ?? null,
+      });
+    }
+  }
+
   return {
     logs:
       WorkspaceAuditMapper.toResponseList(
-        logs
+        logs,
+        resolvedUsers
       ),
 
     pagination: {
@@ -1486,8 +1583,8 @@ static async getPendingInvitationsForUser(
           invitation.workspace.owner.profile?.firstName ?? "",
         lastName:
           invitation.workspace.owner.profile?.lastName ?? "",
-        avatarUrl:
-          invitation.workspace.owner.profile?.avatarUrl ?? null,
+        // Never expose the permanent Cloudinary URL.
+        avatarUrl: null,
       },
     },
 
@@ -1499,9 +1596,413 @@ static async getPendingInvitationsForUser(
         invitation.invitedBy.profile?.firstName ?? "",
       lastName:
         invitation.invitedBy.profile?.lastName ?? "",
-      avatarUrl:
-        invitation.invitedBy.profile?.avatarUrl ?? null,
+      // Never expose the permanent Cloudinary URL.
+      avatarUrl: null,
     },
   }));
 }
+
+  // ==================================================
+  // Transactional Flows (controller orchestration moved here)
+  // ==================================================
+
+  static async createWorkspaceFlow(
+    userId: string,
+    dto: CreateWorkspaceDto
+  ) {
+    const workspace = await prisma.$transaction(
+      async (tx) =>
+        this.createTeamWorkspace(tx, userId, dto)
+    );
+
+    await WorkspacePublisher.publishWorkspaceCreated({
+      workspaceId: workspace.id,
+      workspaceName: workspace.name,
+      workspaceType: workspace.workspaceType,
+      ownerId: workspace.ownerId,
+      createdById: userId,
+      recipientIds: [workspace.ownerId],
+    });
+
+    await WorkspaceCache.invalidate(userId);
+    await WorkspaceCache.invalidateDashboard(userId);
+
+    return workspace;
+  }
+
+  static async updateWorkspaceFlow(
+    workspaceId: string,
+    userId: string,
+    dto: UpdateWorkspaceDto
+  ) {
+    const workspace = await prisma.$transaction(
+      async (tx) =>
+        this.updateWorkspace(tx, workspaceId, userId, dto)
+    );
+
+    await Promise.all([
+      WorkspaceCache.invalidate(userId),
+      WorkspaceCache.invalidateWorkspace(workspaceId),
+    ]);
+
+    getIO()
+      .to(`workspace:${workspaceId}`)
+      .emit(SocketEvents.WORKSPACE_UPDATED, {
+        workspaceId,
+      });
+
+    return workspace;
+  }
+
+  static async deleteWorkspaceFlow(
+    workspaceId: string,
+    userId: string
+  ) {
+    const deletedWorkspace = await prisma.$transaction(
+      async (tx) =>
+        this.deleteWorkspace(tx, workspaceId, userId)
+    );
+
+    getIO()
+      .to(`workspace:${workspaceId}`)
+      .emit(SocketEvents.WORKSPACE_DELETED, {
+        workspaceId,
+      });
+
+    const workspaceSockets = await getIO()
+      .in(`workspace:${workspaceId}`)
+      .fetchSockets();
+
+    for (const socket of workspaceSockets) {
+      socket.leave(`workspace:${workspaceId}`);
+    }
+
+    await WorkspacePublisher.publishWorkspaceDeleted({
+      workspaceId: deletedWorkspace.workspaceId,
+      workspaceName: deletedWorkspace.workspaceName,
+      createdById: userId,
+      recipientIds: deletedWorkspace.recipientIds,
+    });
+
+    const cacheUserIds = new Set([
+      userId,
+      ...deletedWorkspace.recipientIds,
+    ]);
+
+    await Promise.all([
+      ...Array.from(cacheUserIds).map((id) =>
+        WorkspaceCache.invalidate(id)
+      ),
+      WorkspaceCache.invalidateWorkspace(workspaceId),
+    ]);
+
+    return deletedWorkspace;
+  }
+
+  static async updateMemberRoleFlow(
+    workspaceId: string,
+    ownerId: string,
+    memberId: string,
+    dto: UpdateMemberRoleDto
+  ) {
+    await prisma.$transaction(
+      async (tx) =>
+        this.updateMemberRole(
+          tx,
+          workspaceId,
+          ownerId,
+          memberId,
+          dto
+        )
+    );
+
+    getIO()
+      .to(`workspace:${workspaceId}`)
+      .emit(SocketEvents.MEMBER_ROLE_UPDATED, {
+        workspaceId,
+        memberId,
+        role: dto.role,
+      });
+
+    await Promise.all([
+      WorkspaceMemberCache.invalidateWorkspace(workspaceId),
+      ProjectCache.invalidateWorkspace(workspaceId),
+    ]);
+  }
+
+  static async createInvitationFlow(
+    workspaceId: string,
+    ownerId: string,
+    dto: CreateWorkspaceInvitationDto
+  ) {
+    const invitation = await prisma.$transaction(
+      async (tx) =>
+        this.createInvitation(tx, workspaceId, ownerId, dto)
+    );
+
+    await WorkspaceInvitationCache.invalidateWorkspace(
+      workspaceId
+    );
+
+    getIO()
+      .to(`user:${invitation.invitedUserId}`)
+      .emit(SocketEvents.INVITATION_CREATED, invitation);
+
+    getIO()
+      .to(`workspace:${workspaceId}`)
+      .emit(SocketEvents.INVITATION_CREATED, {
+        workspaceId,
+        invitationId: invitation.id,
+      });
+
+    return invitation;
+  }
+
+  static async acceptInvitationFlow(
+    invitationId: string,
+    userId: string
+  ) {
+    const result = await prisma.$transaction(
+      async (tx) =>
+        this.acceptInvitation(tx, invitationId, userId)
+    );
+
+    if (result.expired) {
+      return result;
+    }
+
+    await WorkspacePublisher.publishWorkspaceMemberJoined({
+      createdById: userId,
+      workspaceId: result.workspaceId,
+      joinedUserId: userId,
+    });
+
+    const sockets = await getIO()
+      .in(`user:${userId}`)
+      .fetchSockets();
+
+    for (const socket of sockets) {
+      socket.join(`workspace:${result.workspaceId}`);
+    }
+
+    getIO()
+      .to(`workspace:${result.workspaceId}`)
+      .emit(SocketEvents.MEMBER_JOINED, {
+        workspaceId: result.workspaceId,
+        userId,
+      });
+
+    await Promise.all([
+      WorkspaceCache.invalidate(userId),
+      WorkspaceMemberCache.invalidateWorkspace(
+        result.workspaceId
+      ),
+      WorkspaceInvitationCache.invalidateWorkspace(
+        result.workspaceId
+      ),
+    ]);
+
+    return result;
+  }
+
+  static async declineInvitationFlow(
+    invitationId: string,
+    userId: string
+  ) {
+    const result = await prisma.$transaction(
+      async (tx) =>
+        this.declineInvitation(tx, invitationId, userId)
+    );
+
+    if (result.expired) {
+      return result;
+    }
+
+    getIO()
+      .to(`workspace:${result.workspaceId}`)
+      .emit(SocketEvents.INVITATION_DECLINED, {
+        workspaceId: result.workspaceId,
+        invitationId,
+      });
+
+    await WorkspaceInvitationCache.invalidateWorkspace(
+      result.workspaceId
+    );
+
+    return result;
+  }
+
+  static async cancelInvitationFlow(
+    workspaceId: string,
+    ownerId: string,
+    invitationId: string
+  ) {
+    const result = await prisma.$transaction(
+      async (tx) =>
+        this.cancelInvitation(
+          tx,
+          workspaceId,
+          ownerId,
+          invitationId
+        )
+    );
+
+    await WorkspaceInvitationCache.invalidateWorkspace(
+      workspaceId
+    );
+
+    getIO()
+      .to(`user:${result.invitedUserId}`)
+      .emit(SocketEvents.INVITATION_CANCELLED, {
+        invitationId,
+      });
+
+    getIO()
+      .to(`workspace:${workspaceId}`)
+      .emit(SocketEvents.INVITATION_CANCELLED, {
+        workspaceId,
+        invitationId,
+      });
+
+    return result;
+  }
+
+  static async removeMemberFlow(
+    workspaceId: string,
+    ownerId: string,
+    memberId: string
+  ) {
+    const conversation =
+      await ConversationRepository.findByWorkspaceId(
+        workspaceId,
+        memberId
+      );
+
+    await prisma.$transaction(
+      async (tx) =>
+        this.removeMember(
+          tx,
+          workspaceId,
+          ownerId,
+          memberId
+        )
+    );
+
+    await WorkspacePublisher.publishWorkspaceMemberRemoved({
+      createdById: ownerId,
+      workspaceId,
+      removedUserId: memberId,
+    });
+
+    getIO()
+      .to(`workspace:${workspaceId}`)
+      .emit(SocketEvents.MEMBER_REMOVED, {
+        workspaceId,
+        memberId,
+      });
+
+    const sockets = await getIO()
+      .in(`user:${memberId}`)
+      .fetchSockets();
+
+    for (const socket of sockets) {
+      socket.leave(`workspace:${workspaceId}`);
+    }
+
+    await leaveConversationRooms(
+      memberId,
+      conversation?.id
+    );
+
+    await Promise.all([
+      WorkspaceCache.invalidate(memberId),
+      WorkspaceMemberCache.invalidateWorkspace(workspaceId),
+      ProjectCache.invalidateWorkspace(workspaceId),
+    ]);
+  }
+
+  static async leaveWorkspaceFlow(
+    workspaceId: string,
+    userId: string
+  ) {
+    const conversation =
+      await ConversationRepository.findByWorkspaceId(
+        workspaceId,
+        userId
+      );
+
+    await prisma.$transaction(
+      async (tx) =>
+        this.leaveWorkspace(tx, workspaceId, userId)
+    );
+
+    await WorkspacePublisher.publishWorkspaceMemberLeft({
+      createdById: userId,
+      workspaceId,
+      leftUserId: userId,
+    });
+
+    getIO()
+      .to(`workspace:${workspaceId}`)
+      .emit(SocketEvents.MEMBER_LEFT, {
+        workspaceId,
+        userId,
+      });
+
+    const sockets = await getIO()
+      .in(`user:${userId}`)
+      .fetchSockets();
+
+    for (const socket of sockets) {
+      socket.leave(`workspace:${workspaceId}`);
+    }
+
+    await leaveConversationRooms(
+      userId,
+      conversation?.id
+    );
+
+    await Promise.all([
+      WorkspaceCache.invalidate(userId),
+      WorkspaceMemberCache.invalidateWorkspace(workspaceId),
+      ProjectCache.invalidateWorkspace(workspaceId),
+    ]);
+  }
+
+  static async transferOwnershipFlow(
+    workspaceId: string,
+    ownerId: string,
+    newOwnerId: string
+  ) {
+    await prisma.$transaction(
+      async (tx) =>
+        this.transferOwnership(
+          tx,
+          workspaceId,
+          ownerId,
+          newOwnerId
+        )
+    );
+
+    await WorkspacePublisher.publishWorkspaceOwnershipTransferred({
+      workspaceId,
+      previousOwnerId: ownerId,
+      newOwnerId,
+      createdById: ownerId,
+    });
+
+    getIO()
+      .to(`workspace:${workspaceId}`)
+      .emit(SocketEvents.OWNERSHIP_TRANSFERRED, {
+        workspaceId,
+        previousOwnerId: ownerId,
+        newOwnerId,
+      });
+
+    await Promise.all([
+      WorkspaceCache.invalidate(ownerId),
+      WorkspaceCache.invalidate(newOwnerId),
+      WorkspaceMemberCache.invalidateWorkspace(workspaceId),
+    ]);
+  }
 }

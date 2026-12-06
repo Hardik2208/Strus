@@ -1,6 +1,6 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Bell, Inbox } from 'lucide-react';
+import { Mail, Inbox } from 'lucide-react';
 
 import {
   usePendingAgreementInvitations,
@@ -80,11 +80,13 @@ export const InvitationsMenu: React.FC = () => {
         className={styles.bellButton}
         onClick={() => setIsOpen((previous) => !previous)}
         aria-label="View Invitations"
+        aria-expanded={isOpen}
+        aria-haspopup="dialog"
       >
-        <Bell size={20} />
+        <Mail size={20} aria-hidden="true" />
 
         {totalInvites > 0 && (
-          <span className={styles.badge}>
+          <span className={styles.badge} aria-hidden="true">
             {totalInvites > 9 ? '9+' : totalInvites}
           </span>
         )}

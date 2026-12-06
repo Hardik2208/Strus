@@ -2,38 +2,12 @@ import { Router } from "express";
 
 import { redis } from "../core/cache/redis.js";
 import { prisma } from "../core/database/prisma.js";
+import {
+  checkReadiness,
+  DEFAULT_READINESS_TIMEOUT_MS,
+} from "../core/health/readiness.js";
 
 const router = Router();
-
-const READINESS_TIMEOUT_MS = 2000;
-
-async function withTimeout<T>(
-  operation: Promise<T>,
-  timeoutMs: number
-): Promise<T> {
-  let timeout: NodeJS.Timeout | undefined;
-
-  try {
-    return await Promise.race([
-      operation,
-      new Promise<T>((_, reject) => {
-        timeout = setTimeout(
-          () =>
-            reject(
-              new Error(
-                "Readiness dependency timed out."
-              )
-            ),
-          timeoutMs
-        );
-      }),
-    ]);
-  } finally {
-    if (timeout) {
-      clearTimeout(timeout);
-    }
-  }
-}
 
 function liveStatus() {
   return {
@@ -63,35 +37,16 @@ router.get("/health", (_, res) => {
 // Readiness: only required runtime dependencies are checked. Optional
 // providers (SMTP, Google, Cloudinary) are deliberately excluded.
 router.get("/ready", async (_, res) => {
-  const [database, redisResult] = await Promise.allSettled([
-    withTimeout(
-      prisma.$queryRaw`SELECT 1`,
-      READINESS_TIMEOUT_MS
-    ),
-    withTimeout(
-      redis.ping(),
-      READINESS_TIMEOUT_MS
-    ),
-  ]);
+  const result = await checkReadiness({
+    checkDatabase: () => prisma.$queryRaw`SELECT 1`,
+    checkRedis: () => redis.ping(),
+    timeoutMs: DEFAULT_READINESS_TIMEOUT_MS,
+  });
 
-  const checks = {
-    database:
-      database.status === "fulfilled"
-        ? "up"
-        : "down",
-    redis:
-      redisResult.status === "fulfilled"
-        ? "up"
-        : "down",
-  };
-
-  const ready =
-    checks.database === "up" && checks.redis === "up";
-
-  res.status(ready ? 200 : 503).json({
-    status: ready ? "ready" : "not_ready",
+  res.status(result.ready ? 200 : 503).json({
+    status: result.status,
     service: "Strus Backend",
-    checks,
+    checks: result.checks,
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
   });

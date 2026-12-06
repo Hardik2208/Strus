@@ -29,7 +29,8 @@ export class ReadReceiptMapper {
       username: receipt.user.profile?.username ?? null,
       firstName: receipt.user.profile?.firstName ?? null,
       lastName: receipt.user.profile?.lastName ?? null,
-      avatarUrl: receipt.user.profile?.avatarUrl ?? null,
+      // Never expose the permanent Cloudinary URL.
+      avatarUrl: null,
       readAt: receipt.lastReadAt,
     };
   }

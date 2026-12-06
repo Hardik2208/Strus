@@ -26,25 +26,31 @@ test(
     try {
       const userId = randomUUID();
 
-      const received = new Promise<unknown>(
-        (resolve, reject) => {
-          const timeout = setTimeout(
-            () =>
-              reject(
-                new Error(
-                  "Timed out waiting for a user disconnect broadcast."
-                )
-              ),
-            5000
-          );
+      let resolveReceived: (value: unknown) => void = () => undefined;
+      let rejectReceived: (error: Error) => void = () => undefined;
 
-          void redisSubscriber.subscribe(
-            SOCKET_USER_DISCONNECT_CHANNEL,
-            (message) => {
-              clearTimeout(timeout);
-              resolve(JSON.parse(message));
-            }
-          );
+      const received = new Promise<unknown>((resolve, reject) => {
+        resolveReceived = resolve;
+        rejectReceived = reject;
+      });
+
+      const timeout = setTimeout(
+        () =>
+          rejectReceived(
+            new Error(
+              "Timed out waiting for a user disconnect broadcast."
+            )
+          ),
+        5000
+      );
+
+      // Await the subscription acknowledgement so the publish cannot race
+      // ahead of the subscriber and lose the message.
+      await redisSubscriber.subscribe(
+        SOCKET_USER_DISCONNECT_CHANNEL,
+        (message) => {
+          clearTimeout(timeout);
+          resolveReceived(JSON.parse(message));
         }
       );
 

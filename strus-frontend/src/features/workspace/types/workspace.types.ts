@@ -66,6 +66,13 @@ export interface WorkspaceInvitationsResponse {
   pagination: PaginationMeta;
 }
 
+export interface WorkspaceAuditTargetUser {
+  id: string;
+  username: string | null;
+  firstName: string | null;
+  lastName: string | null;
+}
+
 export interface WorkspaceAuditLog {
   id: string;
   action: string;
@@ -78,6 +85,7 @@ export interface WorkspaceAuditLog {
   };
   entityId: string | null;
   metadata: unknown;
+  targetUser: WorkspaceAuditTargetUser | null;
   createdAt: string;
 }
 

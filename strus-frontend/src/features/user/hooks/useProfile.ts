@@ -109,3 +109,32 @@ export const useDeleteAvatar = () => {
     },
   });
 };
+
+// Fetch a short-lived signed avatar URL for the authenticated user.
+// The URL is cached only until safely before expiry (5 minutes TTL on the
+// backend, so we cache for 4 minutes and refresh proactively).
+export const useAvatarUrl = (userId?: string | null) => {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const currentUserId = useAuthStore((state) => state.user?.id ?? null);
+
+  return useQuery<string | null>({
+    queryKey: userId
+      ? [...USER_QUERY_KEYS.profile, 'avatar-url', userId]
+      : [...USER_QUERY_KEYS.profile, 'avatar-url'],
+    queryFn: async () => {
+      // The /me endpoint is the only one that returns the current user's own
+      // avatar; the per-user endpoint intentionally returns null for self.
+      if (userId && userId !== currentUserId) {
+        const response = await avatarService.getAvatarAccessUrlForUser(userId);
+        return response.data.avatarUrl;
+      }
+
+      const response = await avatarService.getAvatarAccessUrl();
+      return response.data.avatarUrl;
+    },
+    enabled: isAuthenticated,
+    // Backend TTL is 5 minutes; cache for 4 minutes to refresh before expiry.
+    staleTime: 4 * 60 * 1000,
+    gcTime: 5 * 60 * 1000,
+  });
+};

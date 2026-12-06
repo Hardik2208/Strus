@@ -10,6 +10,11 @@ import {
 
 import { AdminController } from "../controllers/admin.controller.js";
 import { AdminUserController } from "../controllers/admin-user.controller.js";
+import { AdminDisputeController } from "../controllers/admin-dispute.controller.js";
+import { AdminAuditController } from "../controllers/admin-audit.controller.js";
+import { AdminDashboardController } from "../controllers/admin-dashboard.controller.js";
+import { AdminStatisticsController } from "../controllers/admin-statistics.controller.js";
+import { AdminWorkerMetricsController } from "../controllers/admin-worker-metrics.controller.js";
 import { PlatformAdminManagementController } from "../controllers/platform-admin-management.controller.js";
 
 import {
@@ -32,6 +37,78 @@ router.get(
   enforceAdminReadRateLimit,
   requirePlatformAdmin(),
   AdminController.me
+);
+
+// ==================================================
+// Worker Health Metrics (authenticated operators only)
+// ==================================================
+
+router.get(
+  "/workers/metrics",
+  authenticate,
+  enforceAdminReadRateLimit,
+  requirePlatformAdmin(),
+  AdminWorkerMetricsController.get
+);
+
+// ==================================================
+// Operational Dashboard
+// ==================================================
+
+router.get(
+  "/dashboard",
+  authenticate,
+  enforceAdminReadRateLimit,
+  requirePlatformAdmin(),
+  AdminDashboardController.get
+);
+
+// ==================================================
+// Platform Business Statistics
+// ==================================================
+
+router.get(
+  "/statistics",
+  authenticate,
+  enforceAdminReadRateLimit,
+  requirePlatformAdmin(),
+  AdminStatisticsController.get
+);
+
+// ==================================================
+// Dispute Administration
+// ==================================================
+
+router.get(
+  "/disputes",
+  authenticate,
+  enforceAdminReadRateLimit,
+  requirePlatformAdmin(),
+  AdminDisputeController.list
+);
+
+router.get(
+  "/disputes/:disputeId",
+  authenticate,
+  enforceAdminReadRateLimit,
+  requirePlatformAdmin(),
+  AdminDisputeController.getById
+);
+
+router.post(
+  "/disputes/:disputeId/review",
+  authenticate,
+  enforceAdminMutationRateLimit,
+  requirePlatformAdmin(),
+  AdminDisputeController.beginReview
+);
+
+router.get(
+  "/disputes/:disputeId/submissions/:submissionId/attachments/:attachmentId/url",
+  authenticate,
+  enforceAdminReadRateLimit,
+  requirePlatformAdmin(),
+  AdminDisputeController.evidenceUrl
 );
 
 // ==================================================
@@ -82,6 +159,34 @@ router.post(
     PlatformAdminRole.PLATFORM_SUPER_ADMIN
   ),
   AdminUserController.reactivate
+);
+
+// ==================================================
+// Platform Audit Viewer
+// ==================================================
+
+router.get(
+  "/audit-logs",
+  authenticate,
+  enforceAdminReadRateLimit,
+  requirePlatformAdmin(),
+  requirePlatformRole(
+    PlatformAdminRole.PLATFORM_SUPER_ADMIN,
+    PlatformAdminRole.PLATFORM_ADMIN
+  ),
+  AdminAuditController.list
+);
+
+router.get(
+  "/audit-logs/:auditId",
+  authenticate,
+  enforceAdminReadRateLimit,
+  requirePlatformAdmin(),
+  requirePlatformRole(
+    PlatformAdminRole.PLATFORM_SUPER_ADMIN,
+    PlatformAdminRole.PLATFORM_ADMIN
+  ),
+  AdminAuditController.getById
 );
 
 // ==================================================

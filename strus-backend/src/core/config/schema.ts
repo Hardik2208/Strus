@@ -180,6 +180,18 @@ export const envSchema = z.object({
       message: "CLOUDINARY_AUTH_TOKEN_KEY must not be all zeroes.",
     })
     .optional(),
+}).superRefine((value, ctx) => {
+  // Private avatar and message-attachment delivery depends on signed
+  // Cloudinary URLs. Production must fail fast at startup rather than
+  // serving 500s (or, worse, falling back to public URLs) at request time.
+  if (value.NODE_ENV === "production" && !value.CLOUDINARY_AUTH_TOKEN_KEY) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["CLOUDINARY_AUTH_TOKEN_KEY"],
+      message:
+        "CLOUDINARY_AUTH_TOKEN_KEY is required in production for private asset delivery.",
+    });
+  }
 });
 
 export type Env = z.infer<typeof envSchema>;

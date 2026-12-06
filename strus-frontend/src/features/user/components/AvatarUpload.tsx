@@ -7,7 +7,7 @@ import { AVATAR_CONSTRAINTS } from '../constants/user.constants';
 import { useDeleteAvatar, useUploadAvatar } from '../hooks/useProfile';
 
 interface AvatarUploadProps {
-  currentAvatarUrl?: string | null;
+  userId?: string | null;
   firstName?: string;
   lastName?: string;
 }
@@ -26,7 +26,7 @@ const getErrorMessage = (error: unknown, fallback: string): string => {
 };
 
 export const AvatarUpload: React.FC<AvatarUploadProps> = ({
-  currentAvatarUrl,
+  userId,
   firstName = '',
   lastName = '',
 }) => {
@@ -89,7 +89,7 @@ export const AvatarUpload: React.FC<AvatarUploadProps> = ({
     >
       <div style={{ position: 'relative' }}>
         <UserAvatar
-          src={currentAvatarUrl}
+          userId={userId ?? null}
           firstName={firstName}
           lastName={lastName}
           size="xl"
@@ -140,7 +140,7 @@ export const AvatarUpload: React.FC<AvatarUploadProps> = ({
           Change Avatar
         </button>
 
-        {currentAvatarUrl && (
+        {userId && (
           <button
             type="button"
             onClick={handleDelete}

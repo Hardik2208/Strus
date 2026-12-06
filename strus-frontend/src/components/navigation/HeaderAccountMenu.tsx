@@ -111,7 +111,7 @@ export const HeaderAccountMenu: React.FC = () => {
         onClick={() => setIsOpen((open) => !open)}
       >
         <UserAvatar
-          src={profile?.avatarUrl}
+          userId={profile?.id ?? null}
           firstName={firstName}
           lastName={lastName}
           size="sm"
@@ -135,7 +135,7 @@ export const HeaderAccountMenu: React.FC = () => {
           {/* User information */}
           <div className={styles.userSummary}>
             <UserAvatar
-              src={profile?.avatarUrl}
+              userId={profile?.id ?? null}
               firstName={firstName}
               lastName={lastName}
               size="md"

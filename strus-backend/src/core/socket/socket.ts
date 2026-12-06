@@ -48,8 +48,15 @@ export const SOCKET_USER_DISCONNECT_CHANNEL =
 const USER_DISCONNECT_UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const SOCKET_SESSION_RECHECK_MS =
-  60_000;
+
+/**
+ * Fallback revalidation interval for idle sockets. This is a safety net for
+ * missed Pub/Sub revocation events — it is NOT the primary revocation
+ * mechanism. Primary revocation is delivered via Redis Pub/Sub
+ * (SOCKET_USER_DISCONNECT_CHANNEL). Maximum revocation delay via this fallback
+ * is SOCKET_SESSION_FALLBACK_RECHECK_MS.
+ */
+const SOCKET_SESSION_FALLBACK_RECHECK_MS = 5 * 60 * 1000; // 5 minutes
 
 export interface SocketBroadcast {
   room: string;
@@ -120,6 +127,45 @@ function parseSocketUserDisconnect(
   }
 }
 
+/**
+ * Revalidates every locally connected socket after a Redis reconnection.
+ * This is a safety net for revocation events that were missed while the
+ * Pub/Sub subscriber was disconnected. Each socket is checked against the
+ * database; unauthorized sockets are disconnected.
+ */
+export async function revalidateAllSockets(): Promise<void> {
+  if (!io) {
+    return;
+  }
+
+  const sockets = io.sockets.sockets;
+
+  for (const [socketId, socket] of sockets) {
+    const userId = socket.data.user?.id as string | undefined;
+    const sessionId = socket.data.user?.sessionId as string | undefined;
+
+    if (!userId || !sessionId) {
+      continue;
+    }
+
+    try {
+      const stillAuthorized = await isSocketSessionStillAuthorized(
+        userId,
+        sessionId
+      );
+
+      if (!stillAuthorized) {
+        socket.disconnect(true);
+      }
+    } catch (error) {
+      logger.error(
+        { error, socketId, userId },
+        "Failed to revalidate socket after Redis reconnect."
+      );
+    }
+  }
+}
+
 export function isSocketInitialized(): boolean {
   return Boolean(io);
 }
@@ -156,10 +202,6 @@ export function initializeSocket(
     async (socket) => {
       const userId =
         socket.data.user.id;
-
-      let sessionCheck:
-        | NodeJS.Timeout
-        | null = null;
 
       try {
         // ==========================================
@@ -210,10 +252,18 @@ export function initializeSocket(
       }
 
       // ==========================================
-      // Periodic Session Authorization
+      // Fallback Session Revalidation
       // ==========================================
+      //
+      // Primary revocation is delivered via Redis Pub/Sub
+      // (SOCKET_USER_DISCONNECT_CHANNEL). This fallback interval is a safety
+      // net for missed events — maximum revocation delay via fallback is
+      // SOCKET_SESSION_FALLBACK_RECHECK_MS (5 minutes). Idle sockets produce
+      // no periodic database polling.
 
-      sessionCheck = setInterval(
+      let fallbackCheck: NodeJS.Timeout | null = null;
+
+      fallbackCheck = setInterval(
         async () => {
           try {
             const stillAuthorized =
@@ -232,14 +282,14 @@ export function initializeSocket(
                 socketId: socket.id,
                 userId,
               },
-              "Failed to recheck socket session."
+              "Failed to recheck socket session (fallback)."
             );
           }
         },
-        SOCKET_SESSION_RECHECK_MS
+        SOCKET_SESSION_FALLBACK_RECHECK_MS
       );
 
-      sessionCheck.unref?.();
+      fallbackCheck.unref?.();
 
       // ==========================================
       // Join Conversation
@@ -457,9 +507,9 @@ export function initializeSocket(
       socket.on(
         "disconnect",
         (reason) => {
-          if (sessionCheck) {
-            clearInterval(sessionCheck);
-            sessionCheck = null;
+          if (fallbackCheck) {
+            clearInterval(fallbackCheck);
+            fallbackCheck = null;
           }
 
           logger.info(
@@ -545,6 +595,14 @@ export function initializeSocket(
         );
       }
     })();
+
+    // On Redis (re)connection, revalidate all local sockets to recover from
+    // any revocation events missed while the subscriber was disconnected.
+    redisSubscriber.on("connect", async () => {
+      await revalidateAllSockets().catch((error) => {
+        logger.error({ error }, "Socket revalidation on Redis reconnect failed.");
+      });
+    });
   }
 
   return io;

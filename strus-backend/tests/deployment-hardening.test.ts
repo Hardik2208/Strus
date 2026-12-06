@@ -139,3 +139,41 @@ test("environment validation rejects placeholders and invalid schemes", () => {
     false
   );
 });
+
+test("production requires a Cloudinary auth token key for private delivery", () => {
+  const productionEnv = {
+    ...validTestEnv,
+    NODE_ENV: "production",
+  };
+
+  // Production without the key must fail fast at startup.
+  const withoutKey = { ...productionEnv };
+  delete (withoutKey as { CLOUDINARY_AUTH_TOKEN_KEY?: string })
+    .CLOUDINARY_AUTH_TOKEN_KEY;
+
+  const missing = envSchema.safeParse(withoutKey);
+  assert.equal(missing.success, false);
+
+  if (!missing.success) {
+    assert.ok(
+      missing.error.issues.some(
+        (issue) =>
+          issue.path.includes("CLOUDINARY_AUTH_TOKEN_KEY") &&
+          /required in production/i.test(issue.message)
+      ),
+      "production must report the missing Cloudinary auth token key"
+    );
+  }
+
+  // A malformed key is rejected in every environment.
+  assert.equal(
+    envSchema.safeParse({
+      ...productionEnv,
+      CLOUDINARY_AUTH_TOKEN_KEY: "not-a-valid-key",
+    }).success,
+    false
+  );
+
+  // A valid key satisfies production validation.
+  assert.equal(envSchema.safeParse(productionEnv).success, true);
+});

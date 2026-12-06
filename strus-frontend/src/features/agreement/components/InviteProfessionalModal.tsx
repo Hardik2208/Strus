@@ -8,6 +8,7 @@ import { Modal } from '../../../components/ui/Modal';
 import { logDevError } from '../../../lib/logging/dev-logger';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
+import { UserAvatar } from '../../user/components/UserAvatar';
 import toast from 'react-hot-toast';
 import { Search } from 'lucide-react';
 
@@ -191,15 +192,12 @@ export const InviteProfessionalModal: React.FC<
                 overflow: 'hidden',
               }}
             >
-              {selectedUser.avatarUrl ? (
-                <img
-                  src={selectedUser.avatarUrl}
-                  alt={selectedUser.firstName}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                  }}
+              {selectedUser?.id ? (
+                <UserAvatar
+                  userId={selectedUser.id}
+                  firstName={selectedUser.firstName}
+                  lastName={selectedUser.lastName}
+                  size="md"
                 />
               ) : (
                 selectedUser.firstName[0]?.toUpperCase()
@@ -376,15 +374,12 @@ export const InviteProfessionalModal: React.FC<
                         overflow: 'hidden',
                       }}
                     >
-                      {user.avatarUrl ? (
-                        <img
-                          src={user.avatarUrl}
-                          alt={user.firstName}
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover',
-                          }}
+                      {user.id ? (
+                        <UserAvatar
+                          userId={user.id}
+                          firstName={user.firstName}
+                          lastName={user.lastName}
+                          size="sm"
                         />
                       ) : (
                         user.firstName[0]?.toUpperCase()

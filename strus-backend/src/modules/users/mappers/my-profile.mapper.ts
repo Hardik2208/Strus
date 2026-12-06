@@ -41,7 +41,10 @@ export class MyProfileMapper {
       firstName: user.profile.firstName,
       lastName: user.profile.lastName,
       bio: user.profile.bio,
-      avatarUrl: user.profile.avatarUrl,
+      // Never expose the permanent Cloudinary URL. Legacy avatars still store
+      // a public URL in `avatarUrl`; clients must use the signed access-url
+      // endpoint instead.
+      avatarUrl: null,
       countryCode: user.profile.countryCode,
       timezone: user.profile.timezone,
       lastLoginAt: user.lastLoginAt,

@@ -1,4 +1,4 @@
-import type { Prisma } from "../../../generated/prisma/client.js";
+import { Prisma } from "../../../generated/prisma/client.js";
 
 import {
   ExecutionAuditAction,
@@ -78,17 +78,16 @@ export class ExecutionService {
       );
     }
 
-    let totalAllocation = 0;
+    let totalAllocation = new Prisma.Decimal(0);
 
     for (const milestone of milestones) {
-      totalAllocation += Number(
+      totalAllocation = totalAllocation.plus(
         milestone.paymentAllocation
       );
     }
 
     if (
-      totalAllocation !==
-      Number(agreement.budget)
+      !totalAllocation.equals(agreement.budget)
     ) {
       throw new AppError(
         "Milestone payment allocation must equal the agreement budget.",

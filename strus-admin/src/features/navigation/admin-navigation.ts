@@ -1,4 +1,5 @@
 import {
+  Activity,
   LayoutDashboard,
   Scale,
   ScrollText,
@@ -11,6 +12,7 @@ import type { PlatformAdminRole } from "../../features/admin/types/platform-admi
 
 export type AdminNavigationKey =
   | "dashboard"
+  | "statistics"
   | "users"
   | "disputes"
   | "administrators"
@@ -48,6 +50,14 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
     available: true,
   },
   {
+    key: "statistics",
+    label: "Statistics",
+    path: "/statistics",
+    description: "Platform-wide business and operational statistics.",
+    icon: Activity,
+    available: true,
+  },
+  {
     key: "users",
     label: "Users",
     path: "/users",
@@ -63,9 +73,14 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
     key: "disputes",
     label: "Disputes",
     path: "/disputes",
-    description: "Dispute administration and ruling workflow.",
+    description: "Triage disputes and inspect execution evidence.",
     icon: Scale,
-    available: false,
+    available: true,
+    requiredRoles: [
+      "PLATFORM_SUPER_ADMIN",
+      "PLATFORM_ADMIN",
+      "PLATFORM_REVIEWER",
+    ],
   },
   {
     key: "administrators",
@@ -81,9 +96,13 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
     key: "audit-logs",
     label: "Audit Logs",
     path: "/audit-logs",
-    description: "Append-only platform administration audit history.",
+    description: "Read-only platform administration audit history.",
     icon: ScrollText,
-    available: false,
+    available: true,
+    requiredRoles: [
+      "PLATFORM_SUPER_ADMIN",
+      "PLATFORM_ADMIN",
+    ],
   },
 ];
 

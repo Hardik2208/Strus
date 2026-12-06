@@ -1,4 +1,3 @@
-import { prisma } from "../../../core/database/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import type { MarkConversationReadDto } from "../dtos/mark-conversation-read.dto.js";
 import { ConversationParticipantRepository } from "../repositories/conversation-participant.repository.js";
@@ -116,7 +115,7 @@ export class MessageService {
 
   try {
   const message =
-    await prisma.$transaction(
+    await MessageRepository.withTransaction(
       async (tx: Prisma.TransactionClient) => {
         const sequence =
           await MessageRepository.getNextSequence(
@@ -345,7 +344,7 @@ static async updateMessage(
   // Database Transaction
   // ==================================================
 
-  const updatedMessage = await prisma.$transaction(
+  const updatedMessage = await MessageRepository.withTransaction(
     async (tx: Prisma.TransactionClient) => {
       // ----------------------------------------------
       // Store Previous Version
@@ -491,7 +490,7 @@ static async deleteMessage(
     );
 
   // 5. Soft-delete inside a transaction.
-  await prisma.$transaction(
+  await MessageRepository.withTransaction(
     async (tx: Prisma.TransactionClient) => {
       await MessageRepository.deleteAttachments(
         tx,
@@ -586,7 +585,7 @@ static async markConversationAsRead(
   // ==================================================
 
   const readUpdate =
-    await prisma.$transaction(
+    await MessageRepository.withTransaction(
       async (tx: Prisma.TransactionClient) =>
         ConversationParticipantRepository.updateLastRead(
           tx,
@@ -650,15 +649,16 @@ static async getMessageAttachmentUrl(
       attachment.url
     );
 
-  const url =
-    deliveryType === "upload" && attachment.url
-      ? attachment.url
-      : CloudinaryService.createSignedAccessUrl(
-          attachment.publicId,
-          attachment.extension,
-          attachment.mimeType,
-          deliveryType
-        );
+  // Always return a short-lived signed URL. Never return the permanent
+  // public URL stored on legacy rows: doing so would expose an asset that
+  // remains accessible without authorization. The delivery type still
+  // reflects the real Cloudinary asset type so the signature is valid.
+  const url = CloudinaryService.createSignedAccessUrl(
+    attachment.publicId,
+    attachment.extension,
+    attachment.mimeType,
+    deliveryType
+  );
 
   return {
     url,

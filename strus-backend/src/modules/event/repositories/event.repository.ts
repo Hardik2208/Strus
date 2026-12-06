@@ -37,6 +37,7 @@ const dashboardActivitySelect = {
           id: true,
           profile: {
             select: {
+              username: true,
               firstName: true,
               lastName: true,
               avatarUrl: true,
@@ -70,6 +71,7 @@ export class EventRepository {
         include: {
           profile: {
             select: {
+              username: true,
               firstName: true,
               lastName: true,
               avatarUrl: true,
@@ -96,6 +98,7 @@ export class EventRepository {
           include: {
             profile: {
               select: {
+                username: true,
                 firstName: true,
                 lastName: true,
                 avatarUrl: true,
@@ -127,6 +130,7 @@ export class EventRepository {
           include: {
             profile: {
               select: {
+                username: true,
                 firstName: true,
                 lastName: true,
                 avatarUrl: true,
