@@ -1,15 +1,26 @@
+/**
+ * Centralized API configuration for the Strus admin frontend.
+ *
+ * The backend origin and API base path come exclusively from
+ * `VITE_API_BASE_URL`. Every API client, service and page imports this
+ * module; none of them may define the backend origin themselves.
+ *
+ * The value is validated lazily on first access so a missing or malformed
+ * configuration fails clearly during application initialization instead of
+ * silently falling back to localhost in production.
+ */
+
 export interface AdminEnv {
   apiBaseUrl: string;
   userAppUrl: string;
 }
 
-export const DEFAULT_API_BASE_URL = "http://localhost:3000/api/v1";
-export const DEFAULT_USER_APP_URL = "http://localhost:5173";
-
 export interface AdminEnvSource {
   VITE_API_BASE_URL?: string;
   VITE_USER_APP_URL?: string;
 }
+
+const DEFAULT_USER_APP_URL = "http://localhost:5173";
 
 function normalizeHttpUrl(
   value: string | undefined,
@@ -38,18 +49,27 @@ function normalizeHttpUrl(
     );
   }
 
+  // Strip trailing slashes so callers can safely append `/path`.
   return trimmed.replace(/\/+$/, "");
+}
+
+function requireApiBaseUrl(value: string | undefined): string {
+  const trimmed = value?.trim();
+
+  if (!trimmed) {
+    throw new Error(
+      "VITE_API_BASE_URL is required. Set it in .env.development or .env.production."
+    );
+  }
+
+  return normalizeHttpUrl(trimmed, "", "VITE_API_BASE_URL");
 }
 
 export function createAdminEnv(
   source: AdminEnvSource = {}
 ): AdminEnv {
   return {
-    apiBaseUrl: normalizeHttpUrl(
-      source.VITE_API_BASE_URL,
-      DEFAULT_API_BASE_URL,
-      "VITE_API_BASE_URL"
-    ),
+    apiBaseUrl: requireApiBaseUrl(source.VITE_API_BASE_URL),
     userAppUrl: normalizeHttpUrl(
       source.VITE_USER_APP_URL,
       DEFAULT_USER_APP_URL,
@@ -64,4 +84,27 @@ const runtimeEnv = (
   }
 ).env;
 
-export const env = createAdminEnv(runtimeEnv ?? {});
+let cachedEnv: AdminEnv | null = null;
+
+/**
+ * Resolve the environment on first access. Vite always defines
+ * `import.meta.env` at build time; Node's test runner leaves it undefined and
+ * tests call `createAdminEnv` with an explicit source, so this module-level
+ * accessor is never reached in tests.
+ */
+export function getEnv(): AdminEnv {
+  if (!cachedEnv) {
+    cachedEnv = createAdminEnv(runtimeEnv ?? {});
+  }
+
+  return cachedEnv;
+}
+
+export const env: AdminEnv = {
+  get apiBaseUrl() {
+    return getEnv().apiBaseUrl;
+  },
+  get userAppUrl() {
+    return getEnv().userAppUrl;
+  },
+};

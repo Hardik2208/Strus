@@ -1,27 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import {
-  createAdminEnv,
-  DEFAULT_API_BASE_URL,
-  DEFAULT_USER_APP_URL,
-} from "../src/lib/config/env";
+import { createAdminEnv } from "../src/lib/config/env";
 
-test("falls back to local defaults when no environment is supplied", () => {
-  const env = createAdminEnv();
-
-  assert.equal(env.apiBaseUrl, DEFAULT_API_BASE_URL);
-  assert.equal(env.userAppUrl, DEFAULT_USER_APP_URL);
+test("requires VITE_API_BASE_URL", () => {
+  assert.throws(
+    () => createAdminEnv(),
+    /VITE_API_BASE_URL is required/
+  );
 });
 
-test("falls back to defaults for blank values", () => {
-  const env = createAdminEnv({
-    VITE_API_BASE_URL: "   ",
-    VITE_USER_APP_URL: "",
-  });
-
-  assert.equal(env.apiBaseUrl, DEFAULT_API_BASE_URL);
-  assert.equal(env.userAppUrl, DEFAULT_USER_APP_URL);
+test("rejects a blank VITE_API_BASE_URL", () => {
+  assert.throws(
+    () => createAdminEnv({ VITE_API_BASE_URL: "   " }),
+    /VITE_API_BASE_URL is required/
+  );
 });
 
 test("normalises valid http(s) URLs and strips trailing slashes", () => {
@@ -45,6 +38,14 @@ test("trims surrounding whitespace before validating", () => {
   assert.equal(env.apiBaseUrl, "http://localhost:3000/api/v1");
 });
 
+test("falls back to the default user app URL when it is absent", () => {
+  const env = createAdminEnv({
+    VITE_API_BASE_URL: "https://api.strus.example/api/v1",
+  });
+
+  assert.equal(env.userAppUrl, "http://localhost:5173");
+});
+
 test("rejects a malformed API base URL", () => {
   assert.throws(
     () =>
@@ -59,6 +60,7 @@ test("rejects non-http protocols", () => {
   assert.throws(
     () =>
       createAdminEnv({
+        VITE_API_BASE_URL: "https://api.strus.example/api/v1",
         VITE_USER_APP_URL: "javascript:alert(1)",
       }),
     /VITE_USER_APP_URL must use http or https/

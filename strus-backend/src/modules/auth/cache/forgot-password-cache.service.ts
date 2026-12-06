@@ -21,11 +21,15 @@ end
 session.otpHash = ""
 session.attemptCount = 0
 session.resetTokenHash = ARGV[2]
+session.expiresAt = ARGV[4]
 
 local encoded = cjson.encode(session)
-local ttl = redis.call("TTL", KEYS[1])
+local ttl = tonumber(ARGV[3])
 
-if ttl > 0 then
+-- Start a fresh reset window from verification time. Inheriting the OTP
+-- request's remaining TTL would leave almost no time to submit the new
+-- password when the code is verified near the end of the OTP window.
+if ttl and ttl > 0 then
   redis.call("SET", KEYS[1], encoded, "EX", ttl)
 else
   redis.call("DEL", KEYS[1])
@@ -151,11 +155,23 @@ export class ForgotPasswordCacheService {
     otpHash: string,
     resetTokenHash: string
   ): Promise<ForgotPasswordSession | null> {
+    const ttlSeconds =
+      AuthConstants.FORGOT_PASSWORD_TTL_SECONDS;
+
+    const expiresAt = new Date(
+      Date.now() + ttlSeconds * 1000
+    ).toISOString();
+
     const value = await redis.eval(
       CONSUME_OTP_SCRIPT,
       {
         keys: [this.key(email)],
-        arguments: [otpHash, resetTokenHash],
+        arguments: [
+          otpHash,
+          resetTokenHash,
+          String(ttlSeconds),
+          expiresAt,
+        ],
       }
     );
 

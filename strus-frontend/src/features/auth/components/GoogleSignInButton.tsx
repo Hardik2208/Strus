@@ -49,7 +49,9 @@ export const GoogleSignInButton: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    if (!env.GOOGLE_CLIENT_ID) {
+    const googleClientId = env.GOOGLE_CLIENT_ID;
+
+    if (!googleClientId) {
       toast.error("Google Client ID is not configured.");
       return;
     }
@@ -71,7 +73,7 @@ export const GoogleSignInButton: React.FC = () => {
       buttonRef.current.replaceChildren();
 
       google.accounts.id.initialize({
-        client_id: env.GOOGLE_CLIENT_ID,
+        client_id: googleClientId,
         callback: async (response) => {
           if (processingRef.current) return;
 

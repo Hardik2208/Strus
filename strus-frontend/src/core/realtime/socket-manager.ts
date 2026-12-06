@@ -34,7 +34,9 @@ class SocketManager {
       return;
     }
 
-    const baseUrl = env.API_BASE_URL.replace(/\/api\/v1$/, "");
+    // The socket connects to the backend origin, derived centrally from
+    // VITE_API_BASE_URL. No module defines the backend host independently.
+    const baseUrl = env.API_ORIGIN;
 
     const socket = io(baseUrl, {
       auth: (callback) => {

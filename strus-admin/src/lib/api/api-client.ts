@@ -165,7 +165,38 @@ export function createApiClient({
   };
 }
 
-export const apiClient = createApiClient({
-  baseURL: env.apiBaseUrl,
-  tokens: tokenManager,
-});
+let cachedApiClient: AdminApiClient | null = null;
+
+function getApiClient(): AdminApiClient {
+  if (!cachedApiClient) {
+    cachedApiClient = createApiClient({
+      baseURL: env.apiBaseUrl,
+      tokens: tokenManager,
+    });
+  }
+
+  return cachedApiClient;
+}
+
+/**
+ * Lazily constructed client. The real instance is created on first method
+ * access so importing this module does not require a resolved environment
+ * (the Node test runner has no `import.meta.env`). In a Vite build the
+ * environment is resolved on the first API call and fails clearly if
+ * `VITE_API_BASE_URL` is missing or invalid.
+ */
+export const apiClient: AdminApiClient = new Proxy(
+  {} as AdminApiClient,
+  {
+    get(_target, property) {
+      const client = getApiClient();
+      const value = (
+        client as unknown as Record<string | symbol, unknown>
+      )[property];
+
+      return typeof value === "function"
+        ? value.bind(client)
+        : value;
+    },
+  }
+);
