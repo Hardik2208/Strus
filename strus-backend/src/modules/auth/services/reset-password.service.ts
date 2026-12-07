@@ -60,7 +60,11 @@ export class ResetPasswordService {
 
     const user = await AuthRepository.findUserByEmail(payload.email);
 
-    if (!user || !user.passwordHash) {
+    // A verified OTP proves ownership of the email, so an account without an
+    // existing password (for example an OAuth-only account) must still be able
+    // to set one here. Requiring `passwordHash` would reject those accounts
+    // after a successful verification with a misleading "invalid token" error.
+    if (!user) {
       throw new AppError("Invalid reset token.", 400, ErrorCode.INVALID_TOKEN);
     }
 

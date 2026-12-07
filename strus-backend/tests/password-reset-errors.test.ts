@@ -121,6 +121,44 @@ test("password reset email failures are logged without leaking secrets", () => {
   );
 });
 
+test("forgot-password dispatches the OTP email after persisting the session", () => {
+  const source = readFileSync(forgotPasswordPath, "utf-8");
+
+  // Both the new-session and resend paths must dispatch an email. A regression
+  // that drops the send (or moves it before persistence) would leave the user
+  // with a stored OTP they never receive.
+  const emailCalls = [...source.matchAll(/sendForgotPasswordOtp\(/g)].map(
+    (match) => match.index ?? -1
+  );
+
+  assert.ok(
+    emailCalls.length >= 2,
+    "both the new-session and resend paths must dispatch an OTP email"
+  );
+
+  const saveIndex = source.indexOf("ForgotPasswordCacheService.save(");
+  const updateIndex = source.indexOf("ForgotPasswordCacheService.update(");
+
+  assert.ok(saveIndex > -1, "new-session path must persist the session");
+  assert.ok(updateIndex > -1, "resend path must persist the session");
+
+  assert.ok(
+    emailCalls.some((index) => index > saveIndex),
+    "new-session email must be dispatched after the session is saved"
+  );
+
+  assert.ok(
+    emailCalls.some((index) => index > updateIndex),
+    "resend email must be dispatched after the session is updated"
+  );
+
+  // The email must carry the freshly generated OTP, not a stale value.
+  assert.ok(
+    /sendForgotPasswordOtp\([\s\S]{0,80}?\botp\b/.test(source),
+    "email must be sent with the generated OTP"
+  );
+});
+
 test("email delivery failures do not change the client response", () => {
   const forgotSource = readFileSync(forgotPasswordPath, "utf-8");
 
